@@ -1,0 +1,110 @@
+# CIEP – Sistema Integral
+
+Centro ambulatorio de rehabilitación y acompañamiento (psicología, psicopedagogía y afines), sin internación.
+Dos formas de trabajo: **Centro** (turnos en sede o virtuales) y **DAI** (acompañamiento en la institución del paciente).
+Un solo sistema con varios portales (CENTRO CIEP, DAI; luego Administración y Familias). Cada usuario ve los portales que tiene habilitados.
+Guarda **datos de salud mental**: son datos sensibles.
+Cliente: CIEP. Desarrollo: VM Software Solutions.
+
+Prompt maestro: `docs/PROMPT_CIEP_MAESTRO.md`. **Si este archivo o `docs/` contradicen al prompt, manda el prompt** y se avisa.
+
+## Fase y estado
+
+La fase activa y la etapa actual están **siempre** en `docs/PROGRESO.md` (primera línea). No dependas de la memoria de sesiones anteriores: si algo no está en el repo, en este archivo o en `PROGRESO.md`, no está decidido.
+
+## Forma de trabajo
+
+1. Al empezar una sesión: leer el prompt maestro, este archivo y `docs/PROGRESO.md`; confirmar fase activa, etapa actual, pendientes y qué se va a hacer; **esperar el "ok"** antes de tocar código.
+2. Trabajar **solo en la fase activa**. Nunca implementar funcionalidades de otra fase; sí no bloquearlas (A.5 y A.6 del prompt).
+3. **Una etapa por vez.** Al cerrarla, detenerse y presentar el cierre (A.9). Seguir solo con "aprobado, seguí con la etapa N".
+4. Una fase nueva empieza por su etapa de plan y espera aprobación. No se activa sola: la activa el usuario con "activá la Fase N" y su validación previa (D0, I0, F0) debe figurar aprobada en `PROGRESO.md`.
+5. Ambigüedad: elegir la opción más simple y segura, anotarla en `docs/DECISIONES.md` y seguir. Preguntar **solo** si es difícil de revertir (modelo de datos, permisos, seguridad, dinero).
+6. Commits chicos y descriptivos que citen IDs (`RF-40`, `RN-D10`). Nunca subir secretos ni datos reales.
+
+## Documentación (`docs/`)
+
+| Archivo | Contenido |
+| --- | --- |
+| `PROMPT_CIEP_MAESTRO.md` | Reglas permanentes y fases |
+| `fase-1-centro.md` | Fase 1: RF, RNF, CU, RN, AD |
+| `fase-2-dai.md` | Fase 2: RF-D, RNF-D, CU-D, RN-D, AD-D |
+| `fases-3-4-5.md` | Fase 3 (RF-I…), Fase 4 (RF-F…), Fase 5 (no se desarrolla) |
+| `PROGRESO.md` | Fase activa, estado por etapa, requisitos cubiertos, pendientes, próxima tarea |
+| `DECISIONES.md` | Cada decisión con fecha, motivo y alternativas descartadas |
+| `CUMPLIMIENTO.md` | Medidas técnicas vinculadas a la normativa; lo que requiere validación legal o contable |
+| `modelo-datos.md` | Modelo entidad–relación en Mermaid, actualizado fase por fase |
+
+## Stack (se mantiene en todas las fases)
+
+- **Lenguaje:** TypeScript en API, web y `packages/shared`.
+- **Backend:** Node 22 LTS, Express 5, validación con zod, pino para logs, argon2id, otplib (TOTP).
+- **Base:** PostgreSQL 16. **Kysely** + migraciones SQL escritas a mano con **node-pg-migrate** + kysely-codegen. Sin ORM pesado (ver `DECISIONES.md`).
+- **Frontend:** React + Vite + React Router. Rutas por portal (`/centro`, `/dai`, luego `/admin`, `/familias`). UI sobria, responsive, español de Argentina.
+- **Pruebas:** Vitest + Supertest contra una base de prueba real. ESLint + Prettier.
+- **Despliegue:** VPS de Hostinger con Docker Compose y Caddy (HTTPS). En la Fase 3 se suma n8n en su propio contenedor.
+
+## Estructura del repo
+
+```
+apps/api/        API (src/core transversal, src/modules por área, src/jobs)
+apps/web/        Frontend (portals/selector, portals/centro, portals/dai)
+packages/shared/ Esquemas zod, tipos y catálogo recurso/acción
+db/migrations/   SQL versionado, aditivo entre fases
+db/seeds/        Datos ficticios por fase
+infra/           caddy, backup, monitoring, n8n (vacío hasta la Fase 3)
+docs/            Documentación y archivos de trabajo
+```
+
+Cada módulo de la API tiene `routes`, `service`, `repo`, `schema`, `policy` y sus tests. Los módulos se hablan por servicios exportados, no importando repos ajenos.
+
+## Arquitectura (AD-01 a AD-10 y ajustes A1 a A12)
+
+- Monolito modular: **una API y una base** para todos los portales.
+- Acceso **usuario – portal – rol** (rol distinto por portal). Un usuario sin rol en un portal no entra (RN-21).
+- Permisos validados **siempre en el servidor**; el frontend solo oculta opciones.
+- **Auditoría de solo agregado**: sin UPDATE ni DELETE (trigger + permisos de la base).
+- **Borrado lógico y versionado** de todo lo clínico. Nada clínico se elimina físicamente.
+- Fechas en **UTC** en la base y `America/Argentina/Cordoba` en pantalla.
+- `sede_id` reservado en paciente, profesional, turno y consultorio, sin lógica activa.
+- **Migraciones aditivas por fase**; la suite de las fases previas tiene que seguir pasando.
+- Sesiones en servidor (cookie httpOnly + CSRF), expiran a los 30 min sin actividad, con cierre remoto.
+- **Sin Botmaker**: WhatsApp solo con n8n (Fase 3), y n8n nunca accede a la base.
+
+## Ajustes vigentes (resumen de A.6)
+
+- **A1** Administrador **no** ve lo clínico; Dirección tiene **lectura** clínica auditada. Configurable por rol desde la interfaz, sin tocar código.
+- **A2** Un único vínculo persona–paciente (`vinculo_paciente`) con marcas `es_responsable_legal`, `es_responsable_pago`, `accede_portal`, `recibe_avisos` y vigencia.
+- **A3/A4** `notificacion` genérica (usuario o contacto externo; canal, tipo, estado, intentos, clave de idempotencia) que además es la **outbox**: se crea en la misma transacción que el hecho. Fase 1 usa solo el canal "en la app".
+- **A5** Catálogo mínimo de `financiador` y `cobertura_paciente` con vigencia.
+- **A6** El turno guarda la cobertura vigente al realizarse y el profesional que efectivamente atendió.
+- **A7** La evaluación de admisión es un tipo de turno.
+- **A8** En turnos grupales, asistencia y cobertura **por paciente** (`turno_participante`).
+- **A9** `portal` admite códigos nuevos (ADMIN, FAMILIAS).
+- **A10** TOTP obligatorio para Administrador, Dirección y, desde la Fase 4, Facturación.
+- **A11** `/health` (API y base; n8n desde la Fase 3), logs estructurados sin datos clínicos ni personales, alerta documentada si el sistema cae.
+- **A12** Sin Botmaker ni otras plataformas de bots.
+
+## Requisitos transversales
+
+- Seguridad: HTTPS, OWASP Top 10, secretos fuera del código.
+- Privacidad: mínimo dato en listados; lo clínico solo en la ficha; **nada clínico ni personal en logs**.
+- Auditoría: accesos, altas, cambios, exportaciones, accesos de emergencia y operaciones financieras, con usuario, fecha, hora e IP.
+- Respaldo: volcado diario, copia fuera del servidor, restauración documentada y probada.
+- Calidad: toda regla RN tiene al menos un test. Tests unitarios de reglas, de integración de la API, lint y formato.
+- Datos de ejemplo: seed ficticio por fase. **Nunca datos reales**, ni en desarrollo ni en pruebas.
+- Cumplimiento: `CUMPLIMIENTO.md` lista medidas técnicas; **no se afirma que el sistema cumple la ley**. Lo que requiere asesor legal o contador se marca.
+
+## Convenciones
+
+- Nombres de dominio y UI en español (AR); código y mensajes de commit en español.
+- Identificadores de requisito (RF, RN, CU, AD) en commits, tests y comentarios cuando aplican.
+- Dinero (Fase 4): `NUMERIC(14,2)`, nunca coma flotante.
+- Tiempo: toda conversión pasa por `apps/api/src/core/time` y `apps/web/src/shared/fechas`.
+
+## Comandos
+
+*(Se completan en la Etapa 1: levantar, testear, migrar, sembrar.)*
+
+## Cierre de etapa (A.9)
+
+Qué se hizo y qué RF/RN cubre · cómo probarlo (comandos + recorrido corto) · resultado de los tests, incluidos los de fases anteriores · migraciones y cambios al modelo · pendientes y deuda técnica · `CLAUDE.md` y `docs/PROGRESO.md` actualizados y commiteados.

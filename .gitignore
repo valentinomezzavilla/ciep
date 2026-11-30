@@ -1,0 +1,32 @@
+# Secretos y entorno
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Dependencias y builds
+node_modules/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Datos locales: nunca se versionan
+storage/
+adjuntos/
+backups/
+*.dump
+*.sql.gz
+pgdata/
+
+# Logs
+*.log
+logs/
+
+# Sistema / editores
+.DS_Store
+.idea/
+.vscode/

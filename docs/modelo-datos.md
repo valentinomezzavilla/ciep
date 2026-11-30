@@ -1,0 +1,161 @@
+# Modelo de datos
+
+Modelo entidad–relación de la **Fase 1**, con los ajustes A2 a A9. Se actualiza fase por fase. Última actualización: 2026-11-30 (Etapa 0, plan; todavía no hay migraciones).
+
+## Convenciones
+
+- Claves primarias `uuid`, salvo `evento_auditoria` (`bigint`, secuencial, para tener un orden estable).
+- Fechas y horas en `timestamptz` (UTC). La conversión a `America/Argentina/Cordoba` se hace solo en pantalla.
+- Nombres de tablas y columnas en español, en singular y en `snake_case`.
+- Nada clínico se elimina: llevan `archivado_en` y se versionan.
+- `sede_id` nullable y sin lógica en `paciente`, `profesional`, `turno` y `consultorio` (AD-10).
+- Las migraciones de una fase son aditivas (ver `PROMPT_CIEP_MAESTRO.md`, A.5).
+
+## Diagrama
+
+```mermaid
+erDiagram
+  USUARIO ||--o{ ACCESO_USUARIO : tiene
+  PORTAL ||--o{ ACCESO_USUARIO : habilita
+  ROL ||--o{ ACCESO_USUARIO : asigna
+  ROL ||--o{ ROL_PERMISO : define
+  PERMISO ||--o{ ROL_PERMISO : "recurso+accion"
+  USUARIO ||--o{ SESION : abre
+  USUARIO |o--o| PROFESIONAL : "se vincula"
+  USUARIO ||--o{ EVENTO_AUDITORIA : genera
+
+  PERSONA ||--o| PACIENTE : es
+  PERSONA ||--o| PROFESIONAL : es
+  PERSONA ||--o{ VINCULO_PACIENTE : "A2"
+  PACIENTE ||--o{ VINCULO_PACIENTE : tiene
+  FINANCIADOR ||--o{ COBERTURA_PACIENTE : "A5"
+  PACIENTE ||--o{ COBERTURA_PACIENTE : tiene
+  PROFESIONAL }o--o{ ESPECIALIDAD : ejerce
+  PROFESIONAL ||--o{ DISPONIBILIDAD : declara
+  PROFESIONAL ||--o{ LICENCIA : registra
+
+  PACIENTE ||--o{ ADMISION : inicia
+  ADMISION ||--o{ CAMBIO_ESTADO_ADMISION : historial
+  PACIENTE ||--o{ CONSENTIMIENTO : firma
+  CONSENTIMIENTO_TIPO ||--o{ CONSENTIMIENTO : clasifica
+  PACIENTE ||--o{ ASIGNACION_PACIENTE : caseload
+  PROFESIONAL ||--o{ ASIGNACION_PACIENTE : atiende
+  EQUIPO ||--o{ ASIGNACION_PACIENTE : atiende
+
+  CONSULTORIO ||--o{ TURNO : aloja
+  PROFESIONAL ||--o{ TURNO : agenda
+  TIPO_TURNO ||--o{ TURNO : "A7"
+  SERIE_TURNO ||--o{ TURNO : agrupa
+  TURNO ||--|{ TURNO_PARTICIPANTE : "A8"
+  PACIENTE ||--o{ TURNO_PARTICIPANTE : participa
+  COBERTURA_PACIENTE ||--o{ TURNO_PARTICIPANTE : "A6 vigente al realizarse"
+  TURNO ||--o{ TURNO_HISTORIAL : "RN-05"
+  TURNO_PARTICIPANTE ||--o| ASISTENCIA : resulta
+
+  REGLA_ALERTA ||--o{ ALERTA : dispara
+  PACIENTE ||--o{ ALERTA : tiene
+  ALERTA ||--o{ GESTION_ALERTA : registra
+
+  PACIENTE ||--o{ ENTRADA_CLINICA : tiene
+  TURNO ||--o{ ENTRADA_CLINICA : "origina RN-07"
+  ENTRADA_CLINICA ||--o{ VERSION_ENTRADA : "RN-08"
+  PACIENTE ||--o{ PLAN_TERAPEUTICO : tiene
+  PLAN_TERAPEUTICO ||--o{ OBJETIVO : contiene
+  ADJUNTO }o--o| ENTRADA_CLINICA : adjunta
+  ADJUNTO }o--o| CONSENTIMIENTO : respalda
+  PACIENTE ||--o{ ACCESO_EMERGENCIA : "RF-07"
+  USUARIO ||--o{ ACCESO_EMERGENCIA : solicita
+
+  EQUIPO ||--o{ INTEGRANTE_EQUIPO : "RN-19 superior_id"
+  EQUIPO ||--o{ ACCION_PERMITIDA : "RF-62"
+  CONVERSACION ||--o{ MENSAJE : contiene
+  CONVERSACION ||--o{ PARTICIPANTE_CONVERSACION : integra
+  EQUIPO ||--o{ AVISO : "RF-65 o todo el centro"
+  USUARIO ||--o{ NOTIFICACION : "A3/A4 outbox"
+
+  PERSONA { uuid id PK
+    text documento
+    date nacimiento
+    text contacto }
+  PACIENTE { uuid persona_id PK
+    text estado "incluye RIESGO_ABANDONO"
+    text institucion_educativa_texto
+    uuid sede_id "AD-10"
+    timestamptz archivado_en }
+  VINCULO_PACIENTE { uuid paciente_id
+    uuid persona_id
+    text tipo_vinculo
+    bool es_responsable_legal
+    bool es_responsable_pago
+    bool accede_portal
+    bool recibe_avisos
+    date desde
+    date hasta }
+  PROFESIONAL { uuid persona_id PK
+    text matricula
+    text tipo "CENTRO|DAI"
+    uuid sede_id }
+  TURNO { uuid id PK
+    uuid profesional_id
+    uuid profesional_atendio_id "A6"
+    uuid consultorio_id
+    tstzrange rango "EXCLUDE gist"
+    text modalidad
+    text enlace
+    text estado
+    uuid sede_id }
+  TURNO_PARTICIPANTE { uuid turno_id
+    uuid paciente_id
+    tstzrange rango "EXCLUDE paciente"
+    uuid cobertura_id "A6/A8"
+    text asistencia_resultado }
+  NOTIFICACION { uuid id PK
+    uuid usuario_id "o contacto_externo"
+    text canal
+    text tipo
+    text estado
+    int intentos
+    text clave_idempotencia UK }
+  EVENTO_AUDITORIA { bigint id PK
+    uuid usuario_id
+    text accion
+    text recurso
+    uuid paciente_id
+    inet ip
+    timestamptz fecha "solo INSERT" }
+```
+
+## Tablas de apoyo (no dibujadas)
+
+| Tabla | Para qué |
+| --- | --- |
+| `horario_centro` | Horario de atención por día de la semana (RN-04). Configurable |
+| `configuracion` | Parámetros del sistema: plazo de edición de evolutivas (48 h), duración del acceso de emergencia (2 h), tiempo de sesión, bloqueo por intentos |
+| `consentimiento_tipo` | Catálogo de consentimientos requeridos para el ingreso (RN-12) |
+| `aviso` | Avisos generales o por equipo (RF-65) |
+| `codigo_recuperacion` | Recuperación de contraseña, con vencimiento y un solo uso |
+| `usuario_totp` | Secreto TOTP cifrado y códigos de recuperación con hash (A10) |
+| `catalogo_*` | Estados y tipos con CHECK abierto cuando la fase siguiente puede sumar valores (A9) |
+
+## Notas por ajuste
+
+| Ajuste | Cómo se refleja |
+| --- | --- |
+| A1 | Es dato del seed: `rol_permiso` del Administrador sin permisos clínicos; Dirección con lectura clínica auditada |
+| A2 | `vinculo_paciente` reemplaza a `responsable_legal` |
+| A3 / A4 | `notificacion` con CHECK de destinatario único y `clave_idempotencia`; es la outbox |
+| A5 | `financiador` incluye "Particular"; `cobertura_paciente` con vigencia y EXCLUDE sobre (paciente, financiador, rango) |
+| A6 | `turno.profesional_id` agendado y `turno.profesional_atendio_id` efectivo; la cobertura se fija al marcar realizado |
+| A7 | `tipo_turno.codigo = 'EVALUACION_ADMISION'` junto a individual, grupal y taller |
+| A8 | `turno_participante` con asistencia y cobertura por paciente; todo turno tiene al menos uno |
+| A9 | `portal.codigo` sin CHECK cerrado; seed con `CENTRO` y `DAI` |
+| AD-10 | `sede_id` nullable reservado |
+
+## Invariantes a nivel base de datos
+
+- **Solapamientos** (RN-01, RN-02, RN-03): `EXCLUDE USING gist` sobre profesional, consultorio y paciente con `tstzrange`, ignorando turnos cancelados. Requiere `btree_gist`.
+- **Auditoría de solo agregado** (AD-05): trigger BEFORE UPDATE/DELETE que lanza error y sin permisos de UPDATE/DELETE para el rol de la aplicación.
+- **Sin borrado físico de lo clínico** (RN-18): sin DELETE para el rol de la aplicación en tablas clínicas.
+- **Jerarquía** (RN-19): un solo `superior_id` por integrante y equipo; los ciclos se rechazan en el servicio con una consulta recursiva y tienen test.
+- **Cobertura**: una sola vigente por paciente y financiador.
+- **Notificación**: exactamente un destinatario (usuario o contacto externo) y clave de idempotencia única.
