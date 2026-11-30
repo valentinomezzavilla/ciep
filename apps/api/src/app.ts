@@ -1,0 +1,49 @@
+import cookieParser from 'cookie-parser';
+import express, { Router, type Express, type RequestHandler } from 'express';
+import helmet from 'helmet';
+import { sql } from 'kysely';
+import type { Deps } from './core/http/deps';
+import { manejarErrores, rutaNoEncontrada } from './core/http/errores';
+import { logDePeticiones } from './core/http/logger';
+import { guardaOrigen } from './core/http/middleware';
+import { rutasAuth } from './modules/acceso/auth.routes';
+import { rutasCatalogos } from './modules/acceso/catalogos.routes';
+import { rutasUsuarios } from './modules/acceso/usuarios.routes';
+
+/** A11: responde si la API y la base están vivas. Sin datos del sistema ni de las personas. */
+const salud =
+  (deps: Deps): RequestHandler =>
+  async (_req, res) => {
+    try {
+      await sql`select 1`.execute(deps.db);
+      res.json({ estado: 'ok', base: 'ok' });
+    } catch {
+      res.status(503).json({ estado: 'degradado', base: 'error' });
+    }
+  };
+
+/** Monolito modular (AD-01): una sola API para todos los portales. */
+export function crearApp(deps: Deps): Express {
+  const app = express();
+  app.disable('x-powered-by');
+  app.set('trust proxy', deps.config.trustProxy);
+
+  app.use(helmet());
+  app.use(logDePeticiones(deps.logger));
+  app.use(express.json({ limit: '100kb' }));
+  app.use(cookieParser());
+  app.use(guardaOrigen(deps));
+
+  const api = Router();
+  api.get('/health', salud(deps));
+  api.use('/auth', rutasAuth(deps));
+  api.use('/usuarios', rutasUsuarios(deps));
+  api.use('/', rutasCatalogos(deps));
+
+  app.get('/health', salud(deps));
+  app.use('/api/v1', api);
+
+  app.use(rutaNoEncontrada);
+  app.use(manejarErrores(deps.logger));
+  return app;
+}

@@ -1,0 +1,14 @@
+import { Kysely, PostgresDialect } from 'kysely';
+import pg from 'pg';
+import type { DB } from './tipos';
+
+export type Db = Kysely<DB>;
+
+/**
+ * Las fechas se guardan en UTC (timestamptz) y salen como `Date`.
+ * La conversión a America/Argentina/Cordoba se hace solo en pantalla (AD-09).
+ */
+export function crearDb(databaseUrl: string): Db {
+  const pool = new pg.Pool({ connectionString: databaseUrl, max: 10 });
+  return new Kysely<DB>({ dialect: new PostgresDialect({ pool }) });
+}

@@ -1,0 +1,55 @@
+import { z } from 'zod';
+
+/** Las variables vacías (p. ej. `SMTP_USER=`) se tratan como no definidas. */
+const vacioComoUndefined = (valor: unknown) => (valor === '' ? undefined : valor);
+
+const esquemaEntorno = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  API_PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+  DATABASE_URL: z.string().min(1, 'DATABASE_URL es obligatoria'),
+  APP_URL: z.url().default('http://localhost:5173'),
+  TRUST_PROXY: z.coerce.number().int().min(0).default(0),
+  SESSION_IDLE_MINUTES: z.coerce.number().int().min(1).default(30),
+  SESSION_ABSOLUTE_HOURS: z.coerce.number().int().min(1).default(12),
+  LOGIN_MAX_ATTEMPTS: z.coerce.number().int().min(1).default(5),
+  LOGIN_LOCK_MINUTES: z.coerce.number().int().min(1).default(15),
+  SMTP_HOST: z.string().default('localhost'),
+  SMTP_PORT: z.coerce.number().int().default(1025),
+  SMTP_USER: z.preprocess(vacioComoUndefined, z.string().optional()),
+  SMTP_PASSWORD: z.preprocess(vacioComoUndefined, z.string().optional()),
+  MAIL_FROM: z.string().default('CIEP <no-responder@ciep.example>'),
+});
+
+export interface Config {
+  entorno: 'development' | 'test' | 'production';
+  puerto: number;
+  databaseUrl: string;
+  appUrl: string;
+  trustProxy: number;
+  sesion: { inactividadMin: number; absolutaHoras: number };
+  login: { maxIntentos: number; bloqueoMin: number };
+  smtp: { host: string; port: number; user?: string; password?: string; from: string };
+  /** Limitador de intentos por IP. Se desactiva solo en los tests de integración. */
+  limitarIntentos: boolean;
+}
+
+export function cargarConfig(env: NodeJS.ProcessEnv = process.env): Config {
+  const e = esquemaEntorno.parse(env);
+  return {
+    entorno: e.NODE_ENV,
+    puerto: e.API_PORT,
+    databaseUrl: e.DATABASE_URL,
+    appUrl: e.APP_URL,
+    trustProxy: e.TRUST_PROXY,
+    sesion: { inactividadMin: e.SESSION_IDLE_MINUTES, absolutaHoras: e.SESSION_ABSOLUTE_HOURS },
+    login: { maxIntentos: e.LOGIN_MAX_ATTEMPTS, bloqueoMin: e.LOGIN_LOCK_MINUTES },
+    smtp: {
+      host: e.SMTP_HOST,
+      port: e.SMTP_PORT,
+      user: e.SMTP_USER,
+      password: e.SMTP_PASSWORD,
+      from: e.MAIL_FROM,
+    },
+    limitarIntentos: e.NODE_ENV !== 'test',
+  };
+}

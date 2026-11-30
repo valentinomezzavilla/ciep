@@ -1,0 +1,23 @@
+import { crearApp } from './app';
+import { cargarConfig } from './config/env';
+import { crearDb } from './core/db';
+import { crearLogger } from './core/http/logger';
+import { crearMailerSmtp } from './core/mail/mailer';
+
+const config = cargarConfig();
+const logger = crearLogger(config);
+const db = crearDb(config.databaseUrl);
+const app = crearApp({ db, config, logger, mailer: crearMailerSmtp(config.smtp) });
+
+const servidor = app.listen(config.puerto, () => {
+  logger.info({ puerto: config.puerto }, 'API de CIEP escuchando');
+});
+
+async function apagar(senal: string) {
+  logger.info({ senal }, 'apagando');
+  servidor.close();
+  await db.destroy();
+  process.exit(0);
+}
+process.on('SIGTERM', () => void apagar('SIGTERM'));
+process.on('SIGINT', () => void apagar('SIGINT'));
