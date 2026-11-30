@@ -61,3 +61,41 @@ Cada decisión lleva fecha, motivo y alternativas descartadas. Si una decisión 
 ### D-012 · Repositorio y despliegue de desarrollo
 - **Decisión:** repositorio privado `valentinomezzavilla/ciep` en GitHub, rama `main`. Monorepo con npm workspaces. En desarrollo, el correo sale a Mailpit.
 - **Motivo:** un solo lockfile y un solo comando para levantar todo. Los commits cumplen A.1.7.
+
+## Etapa 1 · Fase 1 (2026-11-30)
+
+### D-013 · Permisos mínimos ya como dato en la Etapa 1
+- **Decisión:** las tablas `permiso` y `rol_permiso` se crean en la Etapa 1, sembradas solo con el recurso `usuarios` (matriz sección 11: Administrador V C E A, Dirección V). La ausencia de fila significa "sin acceso"; `alcance` admite `todos` o `propio` (se descarta `ninguno` como valor).
+- **Motivo:** la gestión de usuarios (RF-05) necesita un control de permisos desde el primer día; así no hay un chequeo de rol fijo en el código que luego haya que reemplazar. La Etapa 2 completa la matriz, la interfaz de roles y el alcance `propio`.
+- **Descartado:** comparar el código del rol en el middleware (provisorio y difícil de quitar).
+
+### D-014 · TypeScript 6.0 fijado (no 7)
+- **Decisión:** `typescript ~6.0.3` en todo el monorepo.
+- **Motivo:** `typescript-eslint` aún declara compatibilidad con TypeScript menor que 6.1; con la versión 7 `npm install` falla por dependencias entre paquetes.
+- **Seguimiento:** subir a 7 cuando `typescript-eslint` lo soporte.
+
+### D-015 · Alta de usuarios por invitación, sin contraseña inicial
+- **Decisión:** el administrador no define contraseñas. Al crear un usuario queda `PENDIENTE` sin `password_hash` y recibe por correo un enlace de un solo uso (72 h) para definirla; al usarlo pasa a `ACTIVO`. Las recuperaciones usan el mismo mecanismo con 60 min. Los tokens se guardan con hash SHA-256 y un token nuevo invalida los anteriores.
+- **Motivo:** nadie, ni el administrador, conoce la contraseña de otra persona; no hay contraseñas temporales circulando.
+- **Descartado:** contraseña temporal generada por el administrador.
+
+### D-016 · Inicio de sesión sin pistas y bloqueo temporal
+- **Decisión:** correo inexistente, contraseña errónea, cuenta inactiva, pendiente o bloqueada dan **la misma respuesta** (401, mismo mensaje) y tardan lo mismo (verificación contra un hash ficticio). 5 intentos fallidos bloquean 15 minutos (configurable por variables de entorno); al vencer el bloqueo se reinician los intentos. Recuperación de contraseña siempre responde 204. Límite por IP: 10 intentos por minuto en login.
+- **Motivo:** evitar la enumeración de cuentas (OWASP). El costo es que el usuario bloqueado no ve un aviso específico; el mensaje le sugiere recuperar la contraseña o hablar con un administrador.
+
+### D-017 · Mismo origen, CSRF por cabecera y validación de Origin
+- **Decisión:** el navegador solo habla con el origen del frontend (en desarrollo Vite reenvía `/api`; en producción lo hará Caddy). Cookie `ciep_sid` httpOnly, SameSite=Lax y Secure en producción. Toda petición que modifica datos exige `X-CSRF-Token` (ligado a la sesión) y, si el navegador envía `Origin`, debe ser `APP_URL`.
+- **Motivo:** defensa en profundidad contra CSRF sin abrir CORS.
+- **Sesión:** vence a los 30 min sin actividad y a las 12 h como máximo absoluto; la renovación se escribe como mucho cada 30 s.
+
+### D-018 · Auditoría y segundo factor quedan para la Etapa 2
+- **Decisión:** en la Etapa 1 todavía no existen `evento_auditoria` ni el TOTP. Los roles Administrador y Dirección ya tienen `requiere_2fa = true`, pero **no se hace cumplir hasta la Etapa 2**. Mientras tanto la base solo tiene usuarios ficticios y ningún dato clínico ni personal real.
+- **Riesgo aceptado y acotado:** no usar el entorno con datos reales hasta cerrar la Etapa 2.
+
+### D-019 · Un solo usuario de base de datos en la Etapa 1
+- **Decisión:** API y migraciones usan el mismo usuario de PostgreSQL. La separación (rol de migraciones con todos los permisos y rol de la aplicación sin UPDATE/DELETE en la auditoría) se hace en la Etapa 2 junto con la tabla de auditoría.
+- **Motivo:** la restricción solo tiene sentido cuando existe la tabla a proteger.
+
+### D-020 · Entorno de desarrollo y pruebas
+- **Decisión:** `docker compose up` levanta base, base de pruebas (en memoria, puerto 5433), Mailpit, migraciones, API y web. Los tests de integración corren desde la máquina del desarrollador contra la base de pruebas, aplican las migraciones al iniciar y limpian solo los usuarios entre tests (los catálogos de portales, roles y permisos son parte de las migraciones).
+- **Motivo:** tests sobre PostgreSQL real (las restricciones del diseño viven en la base) sin tocar los datos de desarrollo.

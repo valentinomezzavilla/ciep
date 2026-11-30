@@ -23,16 +23,16 @@ La fase activa y la etapa actual están **siempre** en `docs/PROGRESO.md` (prime
 
 ## Documentación (`docs/`)
 
-| Archivo | Contenido |
-| --- | --- |
-| `PROMPT_CIEP_MAESTRO.md` | Reglas permanentes y fases |
-| `fase-1-centro.md` | Fase 1: RF, RNF, CU, RN, AD |
-| `fase-2-dai.md` | Fase 2: RF-D, RNF-D, CU-D, RN-D, AD-D |
-| `fases-3-4-5.md` | Fase 3 (RF-I…), Fase 4 (RF-F…), Fase 5 (no se desarrolla) |
-| `PROGRESO.md` | Fase activa, estado por etapa, requisitos cubiertos, pendientes, próxima tarea |
-| `DECISIONES.md` | Cada decisión con fecha, motivo y alternativas descartadas |
-| `CUMPLIMIENTO.md` | Medidas técnicas vinculadas a la normativa; lo que requiere validación legal o contable |
-| `modelo-datos.md` | Modelo entidad–relación en Mermaid, actualizado fase por fase |
+| Archivo                  | Contenido                                                                               |
+| ------------------------ | --------------------------------------------------------------------------------------- |
+| `PROMPT_CIEP_MAESTRO.md` | Reglas permanentes y fases                                                              |
+| `fase-1-centro.md`       | Fase 1: RF, RNF, CU, RN, AD                                                             |
+| `fase-2-dai.md`          | Fase 2: RF-D, RNF-D, CU-D, RN-D, AD-D                                                   |
+| `fases-3-4-5.md`         | Fase 3 (RF-I…), Fase 4 (RF-F…), Fase 5 (no se desarrolla)                               |
+| `PROGRESO.md`            | Fase activa, estado por etapa, requisitos cubiertos, pendientes, próxima tarea          |
+| `DECISIONES.md`          | Cada decisión con fecha, motivo y alternativas descartadas                              |
+| `CUMPLIMIENTO.md`        | Medidas técnicas vinculadas a la normativa; lo que requiere validación legal o contable |
+| `modelo-datos.md`        | Modelo entidad–relación en Mermaid, actualizado fase por fase                           |
 
 ## Stack (se mantiene en todas las fases)
 
@@ -103,7 +103,13 @@ Cada módulo de la API tiene `routes`, `service`, `repo`, `schema`, `policy` y s
 
 ## Comandos
 
-*(Se completan en la Etapa 1: levantar, testear, migrar, sembrar.)*
+Detalle completo en `README.md`.
+
+- Levantar todo: `cp .env.example .env` (una vez) y `npm run up`. Web `:5173`, API `:3000`, Mailpit `:8025`.
+- Solo infraestructura: `npm run dev:infra`. Tests: `npm test` (necesita `db_test`).
+- Migrar: `npm run db:migrate` · Tipos de Kysely: `npm run db:tipos` · Seed ficticio: `npm run db:seed`.
+- Calidad: `npm run lint`, `npm run format:check`, `npm run typecheck`.
+- Migraciones: SQL a mano en `db/migrations` con marcas `-- Up Migration` / `-- Down Migration`; nombre `AAAAMMDDHHMMSS_descripcion.sql`.
 
 ## Cierre de etapa (A.9)
 

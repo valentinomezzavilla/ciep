@@ -159,3 +159,21 @@ erDiagram
 - **Jerarquía** (RN-19): un solo `superior_id` por integrante y equipo; los ciclos se rechazan en el servicio con una consulta recursiva y tienen test.
 - **Cobertura**: una sola vigente por paciente y financiador.
 - **Notificación**: exactamente un destinatario (usuario o contacto externo) y clave de idempotencia única.
+
+## Estado de implementación
+
+### Etapa 1 (migraciones `20261130120000` y `20261130120100`)
+
+Implementado: `portal`, `rol`, `usuario`, `acceso_usuario`, `sesion`, `codigo_recuperacion`, `permiso`, `rol_permiso`. El resto del diagrama sigue siendo plan.
+
+Diferencias respecto del plan de la Etapa 0:
+
+- `portal.disponible` (boolean): `false` muestra "Próximamente" (RF-04). DAI está en `false` hasta la Fase 2.
+- `rol.codigo` (único) y `rol.requiere_2fa`, `rol.es_sistema`. El seed de roles forma parte de la migración (catálogo del sistema, no dato de ejemplo).
+- `usuario.estado` ∈ `PENDIENTE` (invitado, sin contraseña), `ACTIVO`, `INACTIVO`. Un `ACTIVO` siempre tiene `password_hash` (CHECK). `usuario.correo` es `citext` único (no distingue mayúsculas).
+- `usuario.intentos_fallidos` y `usuario.bloqueado_hasta` implementan el bloqueo temporal (RF-02).
+- `sesion` guarda solo el hash SHA-256 del token, el token CSRF, IP, agente, última actividad, vencimiento absoluto y revocación.
+- `codigo_recuperacion.tipo` ∈ `RECUPERACION`, `INVITACION`; se guarda solo el hash del token.
+- `rol_permiso.alcance` ∈ `todos`, `propio`; la ausencia de fila significa "sin acceso" (D-013).
+- Todas las claves foráneas son `RESTRICT`: nada se borra en cascada. Los usuarios se desactivan, no se eliminan.
+- Todavía **no** existen `evento_auditoria` ni la tabla de TOTP (Etapa 2).

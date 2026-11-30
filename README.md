@@ -1,0 +1,64 @@
+# CIEP – Sistema Integral
+
+Sistema para CIEP, centro ambulatorio de rehabilitación y acompañamiento. Un solo sistema con varios portales (CENTRO CIEP, DAI y más adelante Administración y Familias).
+
+> Guardá datos de salud mental: **nunca** uses datos reales en desarrollo ni en pruebas.
+
+Documentación: `docs/` (empezá por `docs/PROGRESO.md` y `docs/PROMPT_CIEP_MAESTRO.md`). Reglas de trabajo: `CLAUDE.md`.
+
+## Requisitos
+
+- Node.js 22 LTS y npm
+- Docker con Docker Compose (Docker Desktop, Colima u OrbStack)
+
+## Levantar el entorno de desarrollo (un comando)
+
+```bash
+cp .env.example .env      # solo la primera vez; no se versiona
+npm install               # solo la primera vez (para los tests y las herramientas locales)
+npm run up                # = docker compose up --build
+```
+
+Levanta PostgreSQL, una base descartable para tests, Mailpit, las migraciones, la API y la web.
+
+| Qué | Dónde |
+| --- | --- |
+| Web | http://localhost:5173 |
+| API | http://localhost:3000 (`/health`) |
+| Correos de desarrollo (Mailpit) | http://localhost:8025 |
+
+Cargá los usuarios ficticios (una vez, con el entorno levantado):
+
+```bash
+npm run db:seed
+```
+
+Usuarios de ejemplo (todos con la contraseña `SEED_PASSWORD` de tu `.env`): `admin@`, `direccion@`, `coordinacion@`, `recepcion@`, `profesional@` y `profesional.dai@ciep.example`; además `baja@` (inactivo) y `pendiente@` (sin contraseña).
+
+## Comandos
+
+| Comando | Qué hace |
+| --- | --- |
+| `npm run up` / `npm run down` | Levanta / baja todo el entorno |
+| `npm run dev:infra` | Solo base, base de pruebas y Mailpit (para correr API y web en tu máquina) |
+| `npm run dev:api` / `npm run dev:web` | API y web en tu máquina |
+| `npm run db:migrate` | Aplica las migraciones pendientes de `db/migrations` |
+| `npm run db:tipos` | Regenera los tipos de Kysely desde la base |
+| `npm run db:seed` | Carga los datos ficticios de la Fase 1 |
+| `npm test` | Tests (necesita `db_test` levantada: `npm run dev:infra`) |
+| `npm run lint` · `npm run format:check` · `npm run typecheck` | Calidad |
+| `npm run build` | Compila API y web |
+
+## Estructura
+
+```
+apps/api/        API (Node + Express + Kysely)
+apps/web/        Frontend (React + Vite)
+packages/shared/ Esquemas zod, tipos y utilidades compartidas
+db/migrations/   Migraciones SQL versionadas (aditivas entre fases)
+db/seeds/        Datos ficticios por fase
+infra/           Caddy, respaldo, monitoreo y n8n (se completan en etapas posteriores)
+docs/            Documentación y archivos de trabajo
+```
+
+El despliegue en el VPS (Docker Compose de producción, Caddy y HTTPS) se documenta en la Etapa 9.
