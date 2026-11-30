@@ -1,6 +1,6 @@
 # PROGRESO
 
-**Fase activa: 1 · Núcleo y portal CENTRO CIEP** · **Etapa actual: 0 · Plan (terminada, a la espera de aprobación del cierre)**
+**Fase activa: 1 · Núcleo y portal CENTRO CIEP** · **Etapa actual: 0 · Plan (aprobada); a la espera de "aprobado, seguí con la etapa 1"**
 
 Última actualización: 2026-11-30
 
@@ -12,7 +12,7 @@ Estados: pendiente · en curso · terminada · aprobada.
 
 | Etapa | Contenido | Estado |
 | --- | --- | --- |
-| 0 | Plan, y creación de los archivos de trabajo | terminada (plan aprobado el 2026-11-30) |
+| 0 | Plan, y creación de los archivos de trabajo | aprobada (2026-11-30) |
 | 1 | Base del proyecto, Docker Compose, migraciones, `/health`, login, selector de portal, usuarios | pendiente |
 | 2 | Roles, permisos, auditoría y segundo factor | pendiente |
 | 3 | Profesionales, pacientes, vínculos y coberturas | pendiente |
@@ -50,4 +50,4 @@ Ver `docs/DECISIONES.md` (D-001 a D-012). Las más importantes: TypeScript, Kyse
 
 ## Próxima tarea concreta
 
-Esperar el "aprobado, seguí con la etapa 1". Alcance de la Etapa 1: monorepo con workspaces, Docker Compose (db, db_test, api, web, mailpit), migraciones base, `/health`, login con sesión y bloqueo por intentos fallidos, selector de portal (DAI = "Próximamente"), alta/edición/desactivación de usuarios. Cubre RF-01 a RF-05 y RN-21. Criterio: el entorno levanta con un comando y cada usuario ve solo sus portales.
+Esperar el "aprobado, seguí con la etapa 1" (el cierre de la Etapa 0 ya está aprobado). Alcance de la Etapa 1: monorepo con workspaces, Docker Compose (db, db_test, api, web, mailpit), migraciones base, `/health`, login con sesión y bloqueo por intentos fallidos, selector de portal (DAI = "Próximamente"), alta/edición/desactivación de usuarios. Cubre RF-01 a RF-05 y RN-21. Criterio: el entorno levanta con un comando y cada usuario ve solo sus portales.
