@@ -1,0 +1,147 @@
+/**
+ * Seed de la Fase 1: usuarios FICTICIOS para desarrollo y demostración (A.7: nunca datos reales).
+ * Es idempotente: se puede correr varias veces. Los catálogos (portales, roles, permisos) los crean las migraciones.
+ *
+ *   npm run db:seed
+ */
+import { crearDb } from '../../../apps/api/src/core/db';
+import { hashearPassword } from '../../../apps/api/src/core/auth/passwords';
+
+interface UsuarioSeed {
+  correo: string;
+  nombre: string;
+  apellido: string;
+  estado: 'ACTIVO' | 'INACTIVO' | 'PENDIENTE';
+  accesos: { portal: string; rol: string }[];
+}
+
+const USUARIOS: UsuarioSeed[] = [
+  {
+    correo: 'admin@ciep.example',
+    nombre: 'Alma',
+    apellido: 'Administradora',
+    estado: 'ACTIVO',
+    accesos: [
+      { portal: 'CENTRO', rol: 'ADMINISTRADOR' },
+      { portal: 'DAI', rol: 'ADMINISTRADOR' },
+    ],
+  },
+  {
+    correo: 'direccion@ciep.example',
+    nombre: 'Darío',
+    apellido: 'Dirección',
+    estado: 'ACTIVO',
+    accesos: [
+      { portal: 'CENTRO', rol: 'DIRECCION' },
+      { portal: 'DAI', rol: 'DIRECCION' },
+    ],
+  },
+  {
+    correo: 'coordinacion@ciep.example',
+    nombre: 'Camila',
+    apellido: 'Coordinación',
+    estado: 'ACTIVO',
+    accesos: [{ portal: 'CENTRO', rol: 'COORDINACION' }],
+  },
+  {
+    correo: 'recepcion@ciep.example',
+    nombre: 'Rocío',
+    apellido: 'Recepción',
+    estado: 'ACTIVO',
+    accesos: [{ portal: 'CENTRO', rol: 'ADMINISTRATIVO' }],
+  },
+  {
+    correo: 'profesional@ciep.example',
+    nombre: 'Pablo',
+    apellido: 'Profesional',
+    estado: 'ACTIVO',
+    accesos: [{ portal: 'CENTRO', rol: 'PROFESIONAL' }],
+  },
+  {
+    correo: 'profesional.dai@ciep.example',
+    nombre: 'Delfina',
+    apellido: 'Acompañante',
+    estado: 'ACTIVO',
+    accesos: [{ portal: 'DAI', rol: 'PROFESIONAL' }],
+  },
+  {
+    correo: 'baja@ciep.example',
+    nombre: 'Bruno',
+    apellido: 'Inactivo',
+    estado: 'INACTIVO',
+    accesos: [],
+  },
+  {
+    correo: 'pendiente@ciep.example',
+    nombre: 'Paula',
+    apellido: 'Pendiente',
+    estado: 'PENDIENTE',
+    accesos: [],
+  },
+];
+
+async function main() {
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('El seed de desarrollo no se ejecuta en producción.');
+  }
+  const databaseUrl = process.env.DATABASE_URL;
+  const password = process.env.SEED_PASSWORD;
+  if (!databaseUrl) throw new Error('Falta DATABASE_URL');
+  if (!password || password.length < 12)
+    throw new Error('SEED_PASSWORD debe tener al menos 12 caracteres');
+
+  const db = crearDb(databaseUrl);
+  const hash = await hashearPassword(password);
+  try {
+    for (const u of USUARIOS) {
+      const existente = await db
+        .selectFrom('usuario')
+        .select('id')
+        .where('correo', '=', u.correo)
+        .executeTakeFirst();
+      const id =
+        existente?.id ??
+        (
+          await db
+            .insertInto('usuario')
+            .values({
+              correo: u.correo,
+              nombre: u.nombre,
+              apellido: u.apellido,
+              estado: u.estado,
+              password_hash: u.estado === 'PENDIENTE' ? null : hash,
+            })
+            .returning('id')
+            .executeTakeFirstOrThrow()
+        ).id;
+
+      for (const acceso of u.accesos) {
+        const portal = await db
+          .selectFrom('portal')
+          .select('id')
+          .where('codigo', '=', acceso.portal)
+          .executeTakeFirstOrThrow();
+        const rol = await db
+          .selectFrom('rol')
+          .select('id')
+          .where('codigo', '=', acceso.rol)
+          .executeTakeFirstOrThrow();
+        await db
+          .insertInto('acceso_usuario')
+          .values({ usuario_id: id, portal_id: portal.id, rol_id: rol.id })
+          .onConflict((oc) => oc.columns(['usuario_id', 'portal_id']).doNothing())
+          .execute();
+      }
+    }
+    console.log(
+      `Seed de la Fase 1 listo: ${USUARIOS.length} usuarios ficticios (contraseña = SEED_PASSWORD).`,
+    );
+  } finally {
+    await db.destroy();
+  }
+}
+
+main().catch((err) => {
+  console.error(err instanceof Error ? err.message : err);
+  process.exit(1);
+});
