@@ -1,0 +1,145 @@
+import { z } from 'zod';
+
+/** Códigos de portal (A9: la tabla admite códigos nuevos; estos son los conocidos). */
+export const PORTALES = {
+  CENTRO: 'CENTRO',
+  DAI: 'DAI',
+  ADMIN: 'ADMIN',
+  FAMILIAS: 'FAMILIAS',
+} as const;
+
+export const ESTADOS_USUARIO = ['PENDIENTE', 'ACTIVO', 'INACTIVO'] as const;
+export type EstadoUsuario = (typeof ESTADOS_USUARIO)[number];
+
+export const ACCIONES = ['ver', 'crear', 'editar', 'archivar'] as const;
+export type Accion = (typeof ACCIONES)[number];
+
+/** Recursos con permisos. La Etapa 2 agrega el resto del catálogo (sección 11 de la doc). */
+export const RECURSOS = { USUARIOS: 'usuarios' } as const;
+
+export const LARGO_MIN_PASSWORD = 12;
+
+export const correoSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .max(254, 'El correo es demasiado largo')
+  .pipe(z.email('Ingresá un correo válido'));
+
+export const passwordSchema = z
+  .string()
+  .min(LARGO_MIN_PASSWORD, `La contraseña debe tener al menos ${LARGO_MIN_PASSWORD} caracteres`)
+  .max(128, 'La contraseña es demasiado larga')
+  .refine((valor) => valor.trim().length > 0, 'La contraseña no puede estar vacía');
+
+const nombreSchema = z.string().trim().min(1, 'Obligatorio').max(100, 'Máximo 100 caracteres');
+
+export const loginSchema = z.object({
+  correo: correoSchema,
+  password: z.string().min(1, 'Ingresá tu contraseña').max(128),
+});
+
+export const recuperarSchema = z.object({ correo: correoSchema });
+
+export const restablecerSchema = z.object({
+  token: z.string().min(20).max(200),
+  password: passwordSchema,
+});
+
+export const accesoInputSchema = z.object({
+  portal: z.string().regex(/^[A-Z_]{2,30}$/, 'Código de portal inválido'),
+  rolId: z.uuid('Rol inválido'),
+});
+export type AccesoInput = z.infer<typeof accesoInputSchema>;
+
+const accesosSinRepetirSchema = z
+  .array(accesoInputSchema)
+  .max(10)
+  .refine(
+    (accesos) => new Set(accesos.map((a) => a.portal)).size === accesos.length,
+    'Un usuario solo puede tener un rol por portal',
+  );
+
+export const crearUsuarioSchema = z.object({
+  correo: correoSchema,
+  nombre: nombreSchema,
+  apellido: nombreSchema,
+  accesos: accesosSinRepetirSchema.default([]),
+});
+export type CrearUsuarioInput = z.infer<typeof crearUsuarioSchema>;
+
+export const actualizarUsuarioSchema = z
+  .object({
+    correo: correoSchema.optional(),
+    nombre: nombreSchema.optional(),
+    apellido: nombreSchema.optional(),
+  })
+  .refine((v) => Object.keys(v).length > 0, 'No hay cambios para guardar');
+export type ActualizarUsuarioInput = z.infer<typeof actualizarUsuarioSchema>;
+
+export const reemplazarAccesosSchema = z.object({ accesos: accesosSinRepetirSchema });
+
+export const listarUsuariosQuerySchema = z.object({
+  q: z.string().trim().max(100).optional(),
+  estado: z.enum(ESTADOS_USUARIO).optional(),
+  pagina: z.coerce.number().int().min(1).default(1),
+  porPagina: z.coerce.number().int().min(1).max(100).default(20),
+});
+
+/** Respuestas de la API (contratos compartidos con el frontend). */
+export interface PortalDelUsuario {
+  codigo: string;
+  nombre: string;
+  disponible: boolean;
+  rol: { id: string; codigo: string; nombre: string };
+  /** Permisos del rol en este portal, como "recurso.accion". Solo para ocultar opciones: el servidor decide. */
+  permisos: string[];
+}
+
+export interface SesionActual {
+  usuario: { id: string; correo: string; nombre: string; apellido: string };
+  portales: PortalDelUsuario[];
+  csrfToken: string;
+}
+
+export interface UsuarioListado {
+  id: string;
+  correo: string;
+  nombre: string;
+  apellido: string;
+  estado: EstadoUsuario;
+  ultimoIngreso: string | null;
+  accesos: { portal: string; rolId: string; rol: string }[];
+}
+
+export interface Pagina<T> {
+  items: T[];
+  total: number;
+  pagina: number;
+  porPagina: number;
+}
+
+export interface RolCatalogo {
+  id: string;
+  codigo: string;
+  nombre: string;
+}
+
+export interface PortalCatalogo {
+  codigo: string;
+  nombre: string;
+  disponible: boolean;
+}
+
+export interface SesionListada {
+  id: string;
+  creadaEn: string;
+  ultimaActividadEn: string;
+  ip: string | null;
+  userAgent: string | null;
+  esActual: boolean;
+}
+
+export interface ErrorApi {
+  error: { code: string; message: string; campos?: Record<string, string> };
+}
