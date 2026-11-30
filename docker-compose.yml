@@ -1,0 +1,104 @@
+# Entorno de desarrollo: `docker compose up --build` (o `npm run up`).
+# Levanta base, base de pruebas, correo de desarrollo, migraciones, API y web.
+# Los valores por defecto sirven sin .env; si existe .env en la raíz, Compose lo usa.
+
+name: ciep
+
+x-node-dev: &node-dev
+  build:
+    context: .
+    dockerfile: Dockerfile.dev
+  working_dir: /app
+  volumes:
+    - .:/app
+    # Los node_modules viven en volúmenes: los de la Mac (binarios de macOS) no pisan los del contenedor.
+    - node_modules_root:/app/node_modules
+    - node_modules_api:/app/apps/api/node_modules
+    - node_modules_web:/app/apps/web/node_modules
+    - node_modules_shared:/app/packages/shared/node_modules
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-ciep}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ciep_dev}
+      POSTGRES_DB: ${POSTGRES_DB:-ciep}
+    ports:
+      - '5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-ciep} -d ${POSTGRES_DB:-ciep}']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # Base descartable para los tests de integración (datos en memoria).
+  db_test:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ciep
+      POSTGRES_PASSWORD: ciep_test
+      POSTGRES_DB: ciep_test
+    ports:
+      - '5433:5432'
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ciep -d ciep_test']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # Correo de desarrollo: bandeja en http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - '1025:1025'
+      - '8025:8025'
+
+  migrate:
+    <<: *node-dev
+    command: npm run db:migrate
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-ciep}:${POSTGRES_PASSWORD:-ciep_dev}@db:5432/${POSTGRES_DB:-ciep}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    <<: *node-dev
+    command: npm run dev -w @ciep/api
+    environment:
+      NODE_ENV: development
+      API_PORT: 3000
+      DATABASE_URL: postgres://${POSTGRES_USER:-ciep}:${POSTGRES_PASSWORD:-ciep_dev}@db:5432/${POSTGRES_DB:-ciep}
+      APP_URL: ${APP_URL:-http://localhost:5173}
+      SMTP_HOST: mailpit
+      SMTP_PORT: 1025
+      MAIL_FROM: ${MAIL_FROM:-CIEP <no-responder@ciep.example>}
+    ports:
+      - '${API_PORT:-3000}:3000'
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      mailpit:
+        condition: service_started
+
+  web:
+    <<: *node-dev
+    command: npm run dev -w @ciep/web -- --host 0.0.0.0
+    environment:
+      VITE_API_TARGET: http://api:3000
+    ports:
+      - '${WEB_PORT:-5173}:5173'
+    depends_on:
+      - api
+
+volumes:
+  pgdata:
+  node_modules_root:
+  node_modules_api:
+  node_modules_web:
+  node_modules_shared:

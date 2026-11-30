@@ -1,0 +1,7 @@
+node_modules
+dist
+coverage
+package-lock.json
+docs
+db/migrations
+apps/api/src/core/db/tipos.ts

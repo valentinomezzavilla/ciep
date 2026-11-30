@@ -1,0 +1,38 @@
+{
+  "name": "ciep",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "CIEP – Sistema Integral",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "up": "docker compose up --build",
+    "down": "docker compose down",
+    "dev:infra": "docker compose up -d db db_test mailpit",
+    "db:migrate": "npm run db:migrate -w @ciep/api",
+    "db:seed": "npm run db:seed -w @ciep/api",
+    "db:tipos": "npm run db:tipos -w @ciep/api",
+    "dev:api": "npm run dev -w @ciep/api",
+    "dev:web": "npm run dev -w @ciep/web",
+    "build": "npm run build -w @ciep/api && npm run build -w @ciep/web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "npm run test --workspaces --if-present"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "prettier": "^3.10.1",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0"
+  }
+}
