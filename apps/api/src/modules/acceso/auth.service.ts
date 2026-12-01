@@ -1,10 +1,13 @@
 import type { SesionActual } from '@ciep/shared';
 import { sql } from 'kysely';
+import { auditar, type Actor } from '../../core/audit/auditoria';
 import { hashearPassword, verificarFicticio, verificarPassword } from '../../core/auth/passwords';
 import { crearSesion, revocarSesionesDeUsuario } from '../../core/auth/sesiones';
 import { ErrorApp } from '../../core/http/errores';
 import type { Deps } from '../../core/http/deps';
 import { cargarPortalesDelUsuario } from '../../core/permissions/permisos';
+import { registrarFalloDeCredencial } from './bloqueo';
+import { estadoPendiente, requisitoSegundoFactor } from './segundo-factor.service';
 import { consumirToken, emitirToken } from './tokens';
 
 /** Mensaje único para correo inexistente, clave errónea, cuenta inactiva o bloqueada (no revela cuál). */
@@ -20,6 +23,7 @@ export async function iniciarSesion(
   datos: { correo: string; password: string; ip?: string; userAgent?: string },
 ) {
   const { db, config } = deps;
+  const actorAnonimo: Actor = { usuarioId: null, ip: datos.ip };
   const usuario = await db
     .selectFrom('usuario')
     .select([
@@ -32,8 +36,20 @@ export async function iniciarSesion(
     .where('correo', '=', datos.correo)
     .executeTakeFirst();
 
+  // Se audita el motivo real, pero nunca el correo ingresado (puede ser una contraseña mal tipeada, RNF-04).
+  const fallido = (motivo: string, extra: Record<string, unknown> = {}) =>
+    auditar(db, {
+      accion: 'LOGIN_FALLIDO',
+      actor: { ...actorAnonimo, usuarioId: usuario?.id ?? null },
+      resultado: 'FALLIDO',
+      detalle: { motivo, ...extra },
+    });
+
   if (!usuario || usuario.estado !== 'ACTIVO' || !usuario.password_hash || usuario.bloqueado) {
     await verificarFicticio(datos.password);
+    await fallido(
+      !usuario ? 'CUENTA_INEXISTENTE' : usuario.bloqueado ? 'CUENTA_BLOQUEADA' : 'CUENTA_NO_ACTIVA',
+    );
     throw credencialesInvalidas();
   }
 
@@ -48,15 +64,8 @@ export async function iniciarSesion(
 
   const correcta = await verificarPassword(usuario.password_hash, datos.password);
   if (!correcta) {
-    await db
-      .updateTable('usuario')
-      .set({
-        intentos_fallidos: sql<number>`intentos_fallidos + 1`,
-        bloqueado_hasta: sql<Date | null>`case when intentos_fallidos + 1 >= ${config.login.maxIntentos}
-          then now() + make_interval(mins => ${config.login.bloqueoMin}) else bloqueado_hasta end`,
-      })
-      .where('id', '=', usuario.id)
-      .execute();
+    const bloqueada = await registrarFalloDeCredencial(db, usuario.id, config.login);
+    await fallido('PASSWORD_INCORRECTA', { bloqueada });
     throw credencialesInvalidas();
   }
 
@@ -66,21 +75,49 @@ export async function iniciarSesion(
     .where('id', '=', usuario.id)
     .execute();
 
+  // A10: con segundo factor exigido (o activado) la sesión nace a medias y solo puede completarlo.
+  const { requerido, enrolado } = await requisitoSegundoFactor(db, usuario.id);
+  const necesitaSegundoFactor = requerido || enrolado;
   const sesion = await crearSesion(
     db,
-    { usuarioId: usuario.id, ip: datos.ip, userAgent: datos.userAgent },
+    {
+      usuarioId: usuario.id,
+      ip: datos.ip,
+      userAgent: datos.userAgent,
+      segundoFactorCompleto: !necesitaSegundoFactor,
+    },
     config.sesion,
   );
-  return { usuarioId: usuario.id, token: sesion.token, csrfToken: sesion.csrfToken };
+  await auditar(db, {
+    accion: 'LOGIN_OK',
+    actor: { ...actorAnonimo, usuarioId: usuario.id },
+    detalle: { segundoFactorPendiente: necesitaSegundoFactor },
+  });
+  return {
+    usuarioId: usuario.id,
+    token: sesion.token,
+    csrfToken: sesion.csrfToken,
+    segundoFactorPendiente: necesitaSegundoFactor,
+  };
 }
 
+/** Sesión actual. Con el segundo factor pendiente no se revelan los portales ni los permisos (A10). */
 export async function armarSesionActual(
   deps: Deps,
   usuario: SesionActual['usuario'],
   csrfToken: string,
+  segundoFactorPendiente: boolean,
 ): Promise<SesionActual> {
+  if (segundoFactorPendiente) {
+    return {
+      usuario,
+      portales: [],
+      csrfToken,
+      segundoFactor: await estadoPendiente(deps.db, usuario.id),
+    };
+  }
   const portales = await cargarPortalesDelUsuario(deps.db, usuario.id);
-  return { usuario, portales, csrfToken };
+  return { usuario, portales, csrfToken, segundoFactor: null };
 }
 
 export function enlaceDeToken(deps: Deps, token: string): string {
@@ -88,7 +125,11 @@ export function enlaceDeToken(deps: Deps, token: string): string {
 }
 
 /** RF-01: recuperar la contraseña por correo. Siempre responde igual, exista o no la cuenta. */
-export async function solicitarRecuperacion(deps: Deps, correo: string): Promise<void> {
+export async function solicitarRecuperacion(
+  deps: Deps,
+  correo: string,
+  ip?: string,
+): Promise<void> {
   const usuario = await deps.db
     .selectFrom('usuario')
     .select(['id', 'correo', 'nombre', 'estado'])
@@ -98,6 +139,12 @@ export async function solicitarRecuperacion(deps: Deps, correo: string): Promise
 
   const tipo = usuario.estado === 'PENDIENTE' ? 'INVITACION' : 'RECUPERACION';
   const token = await emitirToken(deps.db, usuario.id, tipo);
+  await auditar(deps.db, {
+    accion: 'PASSWORD_RECUPERACION_SOLICITADA',
+    actor: { usuarioId: null, ip },
+    recurso: 'usuarios',
+    recursoId: usuario.id,
+  });
   try {
     await deps.mailer.enviar({
       para: usuario.correo,
@@ -127,6 +174,7 @@ export async function restablecerPassword(
   deps: Deps,
   token: string,
   password: string,
+  ip?: string,
 ): Promise<void> {
   const hash = await hashearPassword(password);
   await deps.db.transaction().execute(async (trx) => {
@@ -163,5 +211,9 @@ export async function restablecerPassword(
       .where('id', '=', usuario.id)
       .execute();
     await revocarSesionesDeUsuario(trx, usuario.id);
+    await auditar(trx, {
+      accion: 'PASSWORD_DEFINIDA',
+      actor: { usuarioId: usuario.id, ip },
+    });
   });
 }

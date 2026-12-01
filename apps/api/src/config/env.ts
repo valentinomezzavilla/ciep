@@ -18,6 +18,14 @@ const esquemaEntorno = z.object({
   SMTP_USER: z.preprocess(vacioComoUndefined, z.string().optional()),
   SMTP_PASSWORD: z.preprocess(vacioComoUndefined, z.string().optional()),
   MAIL_FROM: z.string().default('CIEP <no-responder@ciep.example>'),
+  /** A10: clave AES-256-GCM de los secretos TOTP, 32 bytes en base64. Sin valor por defecto: es un secreto. */
+  TOTP_ENCRYPTION_KEY: z
+    .string({ error: 'TOTP_ENCRYPTION_KEY es obligatoria' })
+    .refine(
+      (v) => Buffer.from(v, 'base64').length === 32,
+      'TOTP_ENCRYPTION_KEY debe ser de 32 bytes en base64',
+    ),
+  TOTP_ISSUER: z.string().min(1).max(40).default('CIEP'),
 });
 
 export interface Config {
@@ -29,6 +37,7 @@ export interface Config {
   sesion: { inactividadMin: number; absolutaHoras: number };
   login: { maxIntentos: number; bloqueoMin: number };
   smtp: { host: string; port: number; user?: string; password?: string; from: string };
+  totp: { claveCifrado: Buffer; emisor: string };
   /** Limitador de intentos por IP. Se desactiva solo en los tests de integración. */
   limitarIntentos: boolean;
 }
@@ -50,6 +59,7 @@ export function cargarConfig(env: NodeJS.ProcessEnv = process.env): Config {
       password: e.SMTP_PASSWORD,
       from: e.MAIL_FROM,
     },
+    totp: { claveCifrado: Buffer.from(e.TOTP_ENCRYPTION_KEY, 'base64'), emisor: e.TOTP_ISSUER },
     limitarIntentos: e.NODE_ENV !== 'test',
   };
 }

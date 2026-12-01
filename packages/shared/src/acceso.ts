@@ -14,8 +14,13 @@ export type EstadoUsuario = (typeof ESTADOS_USUARIO)[number];
 export const ACCIONES = ['ver', 'crear', 'editar', 'archivar'] as const;
 export type Accion = (typeof ACCIONES)[number];
 
-/** Recursos con permisos. La Etapa 2 agrega el resto del catálogo (sección 11 de la doc). */
-export const RECURSOS = { USUARIOS: 'usuarios' } as const;
+/** Recursos con permisos usados en el código (el catálogo completo está en `permisos.ts`). */
+export const RECURSOS = {
+  USUARIOS: 'usuarios',
+  AUDITORIA: 'auditoria',
+  HISTORIAL_CLINICO: 'historial_clinico',
+  PLAN_TERAPEUTICO: 'plan_terapeutico',
+} as const;
 
 export const LARGO_MIN_PASSWORD = 12;
 
@@ -94,12 +99,17 @@ export interface PortalDelUsuario {
   rol: { id: string; codigo: string; nombre: string };
   /** Permisos del rol en este portal, como "recurso.accion". Solo para ocultar opciones: el servidor decide. */
   permisos: string[];
+  /** Alcance de cada permiso ("recurso.accion" → todos o propio). */
+  alcances: Record<string, 'todos' | 'propio'>;
 }
 
 export interface SesionActual {
   usuario: { id: string; correo: string; nombre: string; apellido: string };
+  /** Vacío mientras el segundo factor está pendiente: no se revelan los portales hasta completarlo. */
   portales: PortalDelUsuario[];
   csrfToken: string;
+  /** A10: si no es null, la sesión solo puede completar el segundo factor. */
+  segundoFactor: 'ENROLAR' | 'VERIFICAR' | null;
 }
 
 export interface UsuarioListado {
@@ -109,6 +119,8 @@ export interface UsuarioListado {
   apellido: string;
   estado: EstadoUsuario;
   ultimoIngreso: string | null;
+  /** Tiene el segundo factor activado (A10). */
+  segundoFactorActivo: boolean;
   accesos: { portal: string; rolId: string; rol: string }[];
 }
 

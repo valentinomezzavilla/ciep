@@ -9,4 +9,6 @@ export interface Deps {
   config: Config;
   mailer: Mailer;
   logger: Logger;
+  /** Hora actual en milisegundos. Solo la usa la verificación del segundo factor; los tests la controlan. */
+  reloj: () => number;
 }

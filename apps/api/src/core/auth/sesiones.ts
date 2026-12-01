@@ -13,12 +13,20 @@ export interface SesionValida {
   sesionId: string;
   csrfToken: string;
   usuario: { id: string; correo: string; nombre: string; apellido: string };
+  /** A10: la contraseña ya se verificó pero falta el segundo factor. */
+  segundoFactorPendiente: boolean;
 }
 
 /** Crea una sesión en servidor. El token solo se guarda con hash (D-003). */
 export async function crearSesion(
   db: Db,
-  datos: { usuarioId: string; ip?: string; userAgent?: string },
+  datos: {
+    usuarioId: string;
+    ip?: string;
+    userAgent?: string;
+    /** false = la sesión queda a medias hasta completar el segundo factor (A10). */
+    segundoFactorCompleto: boolean;
+  },
   opciones: OpcionesSesion,
 ): Promise<{ token: string; csrfToken: string; sesionId: string }> {
   const token = tokenAleatorio(32);
@@ -32,6 +40,7 @@ export async function crearSesion(
       ip: datos.ip ?? null,
       user_agent: datos.userAgent?.slice(0, 300) ?? null,
       expira_absoluta_en: sql<Date>`now() + make_interval(hours => ${opciones.absolutaHoras})`,
+      segundo_factor_en: datos.segundoFactorCompleto ? sql<Date>`now()` : null,
     })
     .returning('id')
     .executeTakeFirstOrThrow();
@@ -53,6 +62,7 @@ export async function validarSesion(
     .select([
       'sesion.id as sesionId',
       'sesion.csrf_token as csrfToken',
+      'sesion.segundo_factor_en as segundoFactorEn',
       'usuario.id as usuarioId',
       'usuario.correo',
       'usuario.nombre',
@@ -79,6 +89,7 @@ export async function validarSesion(
   return {
     sesionId: fila.sesionId,
     csrfToken: fila.csrfToken,
+    segundoFactorPendiente: fila.segundoFactorEn === null,
     usuario: {
       id: fila.usuarioId,
       correo: fila.correo,

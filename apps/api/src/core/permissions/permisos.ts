@@ -23,6 +23,7 @@ export async function cargarPortalesDelUsuario(
       'r.nombre as rolNombre',
     ])
     .where('au.usuario_id', '=', usuarioId)
+    .where('r.activo', '=', true)
     .orderBy('p.orden')
     .execute();
   if (accesos.length === 0) return [];
@@ -30,7 +31,7 @@ export async function cargarPortalesDelUsuario(
   const permisos = await db
     .selectFrom('rol_permiso as rp')
     .innerJoin('permiso as pe', 'pe.id', 'rp.permiso_id')
-    .select(['rp.rol_id as rolId', 'pe.recurso', 'pe.accion'])
+    .select(['rp.rol_id as rolId', 'pe.recurso', 'pe.accion', 'rp.alcance'])
     .where(
       'rp.rol_id',
       'in',
@@ -47,8 +48,17 @@ export async function cargarPortalesDelUsuario(
       .filter((p) => p.rolId === a.rolId)
       .map((p) => `${p.recurso}.${p.accion}`)
       .sort(),
+    alcances: Object.fromEntries(
+      permisos
+        .filter((p) => p.rolId === a.rolId)
+        .map((p) => [`${p.recurso}.${p.accion}`, p.alcance as 'todos' | 'propio']),
+    ),
   }));
 }
 
 export const tienePermiso = (portal: PortalDelUsuario, recurso: string, accion: string) =>
   portal.permisos.includes(`${recurso}.${accion}`);
+
+/** Alcance del permiso (todos o propio), o null si el rol no lo tiene. Lo usan los módulos de pacientes, agenda e historial. */
+export const alcanceDe = (portal: PortalDelUsuario, recurso: string, accion: string) =>
+  portal.alcances[`${recurso}.${accion}`] ?? null;

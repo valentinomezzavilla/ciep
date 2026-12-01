@@ -1,13 +1,8 @@
-import {
-  PORTALES,
-  RECURSOS,
-  type PortalCatalogo,
-  type RolCatalogo,
-  type SesionListada,
-} from '@ciep/shared';
+import { PORTALES, RECURSOS, type PortalCatalogo, type SesionListada } from '@ciep/shared';
 import { sql } from 'kysely';
 import { Router } from 'express';
 import { z } from 'zod';
+import { actorDe, auditar } from '../../core/audit/auditoria';
 import { revocarSesion } from '../../core/auth/sesiones';
 import type { Deps } from '../../core/http/deps';
 import { noEncontrado, prohibido, validar } from '../../core/http/errores';
@@ -45,20 +40,6 @@ export function rutasCatalogos(deps: Deps): Router {
         .execute();
       const portales: PortalCatalogo[] = filas;
       res.json(portales);
-    },
-  );
-
-  router.get(
-    '/roles',
-    exigirPermiso(deps, PORTALES.CENTRO, RECURSOS.USUARIOS, 'ver'),
-    async (_req, res) => {
-      const filas = await deps.db
-        .selectFrom('rol')
-        .select(['id', 'codigo', 'nombre'])
-        .orderBy('nombre')
-        .execute();
-      const roles: RolCatalogo[] = filas;
-      res.json(roles);
     },
   );
 
@@ -101,6 +82,13 @@ export function rutasCatalogos(deps: Deps): Router {
       if (!portal || !tienePermiso(portal, RECURSOS.USUARIOS, 'editar')) throw prohibido();
     }
     await revocarSesion(deps.db, id);
+    await auditar(deps.db, {
+      accion: 'SESION_CERRADA',
+      actor: actorDe(req),
+      recurso: 'sesiones',
+      recursoId: id,
+      detalle: { propia: sesion.usuario_id === req.auth!.usuario.id },
+    });
     res.status(204).end();
   });
 

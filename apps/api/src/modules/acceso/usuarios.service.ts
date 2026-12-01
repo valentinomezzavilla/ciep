@@ -7,11 +7,13 @@ import type {
   UsuarioListado,
 } from '@ciep/shared';
 import { sql } from 'kysely';
+import { auditar, type Actor } from '../../core/audit/auditoria';
 import { revocarSesionesDeUsuario } from '../../core/auth/sesiones';
 import type { Db } from '../../core/db';
 import { ErrorApp, noEncontrado } from '../../core/http/errores';
 import type { Deps } from '../../core/http/deps';
 import { enlaceDeToken } from './auth.service';
+import { requisitoSegundoFactor } from './segundo-factor.service';
 import { emitirToken } from './tokens';
 
 const esViolacionUnica = (err: unknown) => (err as { code?: string })?.code === '23505';
@@ -49,6 +51,17 @@ async function aListado(db: Db, usuarioIds: string[]) {
   return porUsuario;
 }
 
+async function conSegundoFactor(db: Db, usuarioIds: string[]): Promise<Set<string>> {
+  if (usuarioIds.length === 0) return new Set();
+  const filas = await db
+    .selectFrom('usuario_totp')
+    .select('usuario_id')
+    .where('usuario_id', 'in', usuarioIds)
+    .where('confirmado_en', 'is not', null)
+    .execute();
+  return new Set(filas.map((f) => f.usuario_id));
+}
+
 type FilaUsuario = {
   id: string;
   correo: string;
@@ -58,7 +71,11 @@ type FilaUsuario = {
   ultimo_ingreso_en: Date | null;
 };
 
-function mapear(fila: FilaUsuario, accesos: UsuarioListado['accesos']): UsuarioListado {
+function mapear(
+  fila: FilaUsuario,
+  accesos: UsuarioListado['accesos'],
+  segundoFactorActivo: boolean,
+): UsuarioListado {
   return {
     id: fila.id,
     correo: fila.correo,
@@ -66,6 +83,7 @@ function mapear(fila: FilaUsuario, accesos: UsuarioListado['accesos']): UsuarioL
     apellido: fila.apellido,
     estado: fila.estado as EstadoUsuario,
     ultimoIngreso: fila.ultimo_ingreso_en ? fila.ultimo_ingreso_en.toISOString() : null,
+    segundoFactorActivo,
     accesos,
   };
 }
@@ -98,12 +116,10 @@ export async function listarUsuarios(
     .limit(filtros.porPagina)
     .offset((filtros.pagina - 1) * filtros.porPagina)
     .execute();
-  const accesos = await aListado(
-    db,
-    filas.map((f) => f.id),
-  );
+  const ids = filas.map((f) => f.id);
+  const [accesos, con2fa] = await Promise.all([aListado(db, ids), conSegundoFactor(db, ids)]);
   return {
-    items: filas.map((f) => mapear(f, accesos.get(f.id) ?? [])),
+    items: filas.map((f) => mapear(f, accesos.get(f.id) ?? [], con2fa.has(f.id))),
     total: Number(total),
     pagina: filtros.pagina,
     porPagina: filtros.porPagina,
@@ -117,8 +133,8 @@ export async function obtenerUsuario(db: Db, id: string): Promise<UsuarioListado
     .where('id', '=', id)
     .executeTakeFirst();
   if (!fila) throw noEncontrado('No se encontró el usuario');
-  const accesos = await aListado(db, [id]);
-  return mapear(fila, accesos.get(id) ?? []);
+  const [accesos, con2fa] = await Promise.all([aListado(db, [id]), conSegundoFactor(db, [id])]);
+  return mapear(fila, accesos.get(id) ?? [], con2fa.has(id));
 }
 
 /** Resuelve portal (código) y rol (id) a ids; falla si alguno no existe. */
@@ -136,6 +152,7 @@ async function resolverAccesos(db: Db, accesos: AccesoInput[]) {
   const roles = await db
     .selectFrom('rol')
     .select('id')
+    .where('activo', '=', true)
     .where(
       'id',
       'in',
@@ -179,7 +196,7 @@ async function enviarInvitacion(
 }
 
 /** RF-05: alta con acceso y rol por portal. El usuario define su contraseña desde la invitación. */
-export async function crearUsuario(deps: Deps, datos: CrearUsuarioInput) {
+export async function crearUsuario(deps: Deps, datos: CrearUsuarioInput, actor: Actor) {
   const accesos = await resolverAccesos(deps.db, datos.accesos);
   let usuarioId: string;
   try {
@@ -195,6 +212,13 @@ export async function crearUsuario(deps: Deps, datos: CrearUsuarioInput) {
           .values(accesos.map((a) => ({ ...a, usuario_id: nuevo.id })))
           .execute();
       }
+      await auditar(trx, {
+        accion: 'USUARIO_CREADO',
+        actor,
+        recurso: 'usuarios',
+        recursoId: nuevo.id,
+        detalle: { accesos: datos.accesos.map((a) => ({ portal: a.portal, rolId: a.rolId })) },
+      });
       return nuevo.id;
     });
   } catch (err) {
@@ -209,14 +233,29 @@ export async function crearUsuario(deps: Deps, datos: CrearUsuarioInput) {
   return { usuario: await obtenerUsuario(deps.db, usuarioId), invitacionEnviada };
 }
 
-export async function actualizarUsuario(db: Db, id: string, cambios: ActualizarUsuarioInput) {
+export async function actualizarUsuario(
+  db: Db,
+  id: string,
+  cambios: ActualizarUsuarioInput,
+  actor: Actor,
+) {
   try {
-    const resultado = await db
-      .updateTable('usuario')
-      .set({ ...cambios, actualizado_en: sql<Date>`now()` })
-      .where('id', '=', id)
-      .executeTakeFirst();
-    if (Number(resultado.numUpdatedRows) === 0) throw noEncontrado('No se encontró el usuario');
+    await db.transaction().execute(async (trx) => {
+      const resultado = await trx
+        .updateTable('usuario')
+        .set({ ...cambios, actualizado_en: sql<Date>`now()` })
+        .where('id', '=', id)
+        .executeTakeFirst();
+      if (Number(resultado.numUpdatedRows) === 0) throw noEncontrado('No se encontró el usuario');
+      // Solo los nombres de los campos: el valor (correo, nombre) es un dato personal.
+      await auditar(trx, {
+        accion: 'USUARIO_EDITADO',
+        actor,
+        recurso: 'usuarios',
+        recursoId: id,
+        detalle: { campos: Object.keys(cambios) },
+      });
+    });
   } catch (err) {
     if (esViolacionUnica(err)) throw correoDuplicado();
     throw err;
@@ -227,8 +266,8 @@ export async function actualizarUsuario(db: Db, id: string, cambios: ActualizarU
 const noAutoModificar = (mensaje: string) => new ErrorApp(400, 'NO_AUTOCAMBIO', mensaje);
 
 /** Baja lógica (nada se borra): corta las sesiones y los enlaces pendientes. */
-export async function desactivarUsuario(db: Db, id: string, actorId: string) {
-  if (id === actorId) throw noAutoModificar('No podés desactivar tu propia cuenta');
+export async function desactivarUsuario(db: Db, id: string, actor: Actor) {
+  if (id === actor.usuarioId) throw noAutoModificar('No podés desactivar tu propia cuenta');
   await db.transaction().execute(async (trx) => {
     const r = await trx
       .updateTable('usuario')
@@ -243,11 +282,17 @@ export async function desactivarUsuario(db: Db, id: string, actorId: string) {
       .where('usuario_id', '=', id)
       .where('usado_en', 'is', null)
       .execute();
+    await auditar(trx, {
+      accion: 'USUARIO_DESACTIVADO',
+      actor,
+      recurso: 'usuarios',
+      recursoId: id,
+    });
   });
   return obtenerUsuario(db, id);
 }
 
-export async function activarUsuario(db: Db, id: string) {
+export async function activarUsuario(db: Db, id: string, actor: Actor) {
   const r = await db
     .updateTable('usuario')
     .set({
@@ -263,16 +308,12 @@ export async function activarUsuario(db: Db, id: string) {
     await obtenerUsuario(db, id); // 404 si no existe
     throw new ErrorApp(400, 'ESTADO_INVALIDO', 'El usuario no está desactivado');
   }
+  await auditar(db, { accion: 'USUARIO_ACTIVADO', actor, recurso: 'usuarios', recursoId: id });
   return obtenerUsuario(db, id);
 }
 
-export async function reemplazarAccesos(
-  db: Db,
-  id: string,
-  accesos: AccesoInput[],
-  actorId: string,
-) {
-  if (id === actorId) throw noAutoModificar('No podés cambiar tus propios accesos');
+export async function reemplazarAccesos(db: Db, id: string, accesos: AccesoInput[], actor: Actor) {
+  if (id === actor.usuarioId) throw noAutoModificar('No podés cambiar tus propios accesos');
   const filas = await resolverAccesos(db, accesos);
   await db.transaction().execute(async (trx) => {
     const existe = await trx
@@ -282,6 +323,12 @@ export async function reemplazarAccesos(
       .forUpdate()
       .executeTakeFirst();
     if (!existe) throw noEncontrado('No se encontró el usuario');
+    const antes = await trx
+      .selectFrom('acceso_usuario as au')
+      .innerJoin('portal as p', 'p.id', 'au.portal_id')
+      .select(['p.codigo as portal', 'au.rol_id as rolId'])
+      .where('au.usuario_id', '=', id)
+      .execute();
     await trx.deleteFrom('acceso_usuario').where('usuario_id', '=', id).execute();
     if (filas.length > 0) {
       await trx
@@ -289,11 +336,24 @@ export async function reemplazarAccesos(
         .values(filas.map((f) => ({ ...f, usuario_id: id })))
         .execute();
     }
+    // A10: si ahora tiene un rol que exige el segundo factor y todavía no lo activó, vuelve a ingresar para activarlo.
+    const { requerido, enrolado } = await requisitoSegundoFactor(trx, id);
+    if (requerido && !enrolado) await revocarSesionesDeUsuario(trx, id);
+    await auditar(trx, {
+      accion: 'USUARIO_ACCESOS_CAMBIADOS',
+      actor,
+      recurso: 'usuarios',
+      recursoId: id,
+      detalle: {
+        antes,
+        despues: accesos.map((a) => ({ portal: a.portal, rolId: a.rolId })),
+      },
+    });
   });
   return obtenerUsuario(db, id);
 }
 
-export async function reenviarInvitacion(deps: Deps, id: string) {
+export async function reenviarInvitacion(deps: Deps, id: string, actor: Actor) {
   const usuario = await deps.db
     .selectFrom('usuario')
     .select(['id', 'correo', 'nombre', 'estado'])
@@ -307,11 +367,26 @@ export async function reenviarInvitacion(deps: Deps, id: string) {
       'Solo se puede reenviar la invitación a usuarios pendientes',
     );
   }
-  return { invitacionEnviada: await enviarInvitacion(deps, usuario) };
+  const invitacionEnviada = await enviarInvitacion(deps, usuario);
+  await auditar(deps.db, {
+    accion: 'USUARIO_INVITACION_REENVIADA',
+    actor,
+    recurso: 'usuarios',
+    recursoId: id,
+  });
+  return { invitacionEnviada };
 }
 
 /** Cierre remoto de todas las sesiones de un usuario (RNF-02). */
-export async function cerrarSesionesDeUsuario(db: Db, id: string): Promise<number> {
+export async function cerrarSesionesDeUsuario(db: Db, id: string, actor: Actor): Promise<number> {
   await obtenerUsuario(db, id);
-  return revocarSesionesDeUsuario(db, id);
+  const cerradas = await revocarSesionesDeUsuario(db, id);
+  await auditar(db, {
+    accion: 'USUARIO_SESIONES_CERRADAS',
+    actor,
+    recurso: 'usuarios',
+    recursoId: id,
+    detalle: { cantidad: cerradas },
+  });
+  return cerradas;
 }

@@ -7,7 +7,13 @@ import { crearMailerSmtp } from './core/mail/mailer';
 const config = cargarConfig();
 const logger = crearLogger(config);
 const db = crearDb(config.databaseUrl);
-const app = crearApp({ db, config, logger, mailer: crearMailerSmtp(config.smtp) });
+const app = crearApp({
+  db,
+  config,
+  logger,
+  mailer: crearMailerSmtp(config.smtp),
+  reloj: Date.now,
+});
 
 const servidor = app.listen(config.puerto, () => {
   logger.info({ puerto: config.puerto }, 'API de CIEP escuchando');

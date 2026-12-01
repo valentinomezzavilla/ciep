@@ -1,0 +1,266 @@
+import { z } from 'zod';
+import { ACCIONES, type Accion } from './acceso';
+
+/** Alcance de un permiso: todos los registros o solo los propios (sus pacientes, su equipo, sus turnos). */
+export const ALCANCES = ['todos', 'propio'] as const;
+export type Alcance = (typeof ALCANCES)[number];
+
+export interface RecursoDelCatalogo {
+  recurso: string;
+  etiqueta: string;
+  acciones: readonly Accion[];
+  /** Contenido clínico: se muestra aparte en la matriz y sus cambios se auditan con detalle (A1, RN-16, RN-17). */
+  clinico?: boolean;
+}
+
+/**
+ * Catálogo recurso/acción (sección 11 de fase-1-centro.md). Las filas de `permiso` en la base lo
+ * replican (hay un test que verifica que coinciden). Los módulos nuevos agregan sus recursos acá y en una migración.
+ */
+export const CATALOGO_PERMISOS: readonly RecursoDelCatalogo[] = [
+  {
+    recurso: 'usuarios',
+    etiqueta: 'Usuarios y roles',
+    acciones: ['ver', 'crear', 'editar', 'archivar'],
+  },
+  { recurso: 'auditoria', etiqueta: 'Auditoría', acciones: ['ver'] },
+  {
+    recurso: 'reglas_alerta',
+    etiqueta: 'Reglas de alerta (configuración)',
+    acciones: ['ver', 'crear', 'editar'],
+  },
+  {
+    recurso: 'profesionales',
+    etiqueta: 'Profesionales (fichas)',
+    acciones: ['ver', 'crear', 'editar', 'archivar'],
+  },
+  {
+    recurso: 'profesionales_datos_basicos',
+    etiqueta: 'Profesionales (solo datos básicos)',
+    acciones: ['ver'],
+  },
+  {
+    recurso: 'pacientes',
+    etiqueta: 'Pacientes (datos administrativos)',
+    acciones: ['ver', 'crear', 'editar', 'archivar'],
+  },
+  {
+    recurso: 'admisiones',
+    etiqueta: 'Admisiones y lista de espera',
+    acciones: ['ver', 'crear', 'editar', 'archivar'],
+  },
+  { recurso: 'consentimientos', etiqueta: 'Consentimientos', acciones: ['ver', 'crear', 'editar'] },
+  {
+    recurso: 'historial_clinico',
+    etiqueta: 'Historial clínico (evolutivas, informes)',
+    acciones: ['ver', 'crear', 'editar'],
+    clinico: true,
+  },
+  {
+    recurso: 'plan_terapeutico',
+    etiqueta: 'Plan terapéutico',
+    acciones: ['ver', 'crear', 'editar'],
+    clinico: true,
+  },
+  {
+    recurso: 'agenda',
+    etiqueta: 'Agenda y turnos',
+    acciones: ['ver', 'crear', 'editar', 'archivar'],
+  },
+  {
+    recurso: 'asistencia',
+    etiqueta: 'Check-in y asistencia',
+    acciones: ['ver', 'crear', 'editar'],
+  },
+  {
+    recurso: 'alertas',
+    etiqueta: 'Alertas de asistencia (gestión)',
+    acciones: ['ver', 'crear', 'editar'],
+  },
+  {
+    recurso: 'consultorios',
+    etiqueta: 'Consultorios y salas',
+    acciones: ['ver', 'crear', 'editar', 'archivar'],
+  },
+  {
+    recurso: 'equipos',
+    etiqueta: 'Equipos y organigrama',
+    acciones: ['ver', 'crear', 'editar', 'archivar'],
+  },
+  { recurso: 'mensajes', etiqueta: 'Mensajes y avisos', acciones: ['ver', 'crear'] },
+  { recurso: 'reportes', etiqueta: 'Reportes', acciones: ['ver'] },
+];
+
+export const RECURSOS_CLINICOS = CATALOGO_PERMISOS.filter((r) => r.clinico).map((r) => r.recurso);
+
+export const permisoValido = (recurso: string, accion: string): boolean =>
+  CATALOGO_PERMISOS.some(
+    (r) => r.recurso === recurso && (r.acciones as readonly string[]).includes(accion),
+  );
+
+export interface PermisoAsignado {
+  recurso: string;
+  accion: Accion;
+  alcance: Alcance;
+}
+
+export interface RolDetalle {
+  id: string;
+  codigo: string;
+  nombre: string;
+  descripcion: string | null;
+  requiere2fa: boolean;
+  esSistema: boolean;
+  activo: boolean;
+  cantidadUsuarios: number;
+  permisos: PermisoAsignado[];
+}
+
+const permisoAsignadoSchema = z
+  .object({
+    recurso: z.string().min(1).max(60),
+    accion: z.enum(ACCIONES),
+    alcance: z.enum(ALCANCES),
+  })
+  .refine((p) => permisoValido(p.recurso, p.accion), 'Ese recurso no admite esa acción');
+
+const permisosSinRepetirSchema = z
+  .array(permisoAsignadoSchema)
+  .max(200)
+  .refine(
+    (permisos) => new Set(permisos.map((p) => `${p.recurso}.${p.accion}`)).size === permisos.length,
+    'Hay permisos repetidos',
+  );
+
+const nombreRolSchema = z
+  .string()
+  .trim()
+  .min(2, 'Mínimo 2 caracteres')
+  .max(60, 'Máximo 60 caracteres');
+const descripcionRolSchema = z.string().trim().max(300, 'Máximo 300 caracteres').nullish();
+
+export const crearRolSchema = z.object({
+  nombre: nombreRolSchema,
+  descripcion: descripcionRolSchema,
+  requiere2fa: z.boolean().default(false),
+  permisos: permisosSinRepetirSchema,
+});
+export type CrearRolInput = z.infer<typeof crearRolSchema>;
+
+export const actualizarRolSchema = z.object({
+  nombre: nombreRolSchema,
+  descripcion: descripcionRolSchema,
+  requiere2fa: z.boolean(),
+  permisos: permisosSinRepetirSchema,
+});
+export type ActualizarRolInput = z.infer<typeof actualizarRolSchema>;
+
+/** Segundo factor (A10). */
+export type SegundoFactorPendiente = 'ENROLAR' | 'VERIFICAR';
+
+export const codigo2faSchema = z.object({
+  codigo: z
+    .string()
+    .trim()
+    .min(6, 'Ingresá el código')
+    .max(20, 'El código es demasiado largo')
+    .regex(/^[A-Za-z0-9 -]+$/, 'El código solo lleva letras, números y guiones'),
+});
+
+export interface Enrolamiento2fa {
+  /** Secreto en base32, para cargarlo a mano en la app de autenticación. */
+  secreto: string;
+  /** URI otpauth:// para generar el QR. */
+  uri: string;
+}
+
+export interface ConfirmacionEnrolamiento2fa {
+  /** Se muestran una sola vez. En la base solo queda su hash. */
+  codigosRespaldo: string[];
+}
+
+/** Auditoría (RF-08). */
+export const CATEGORIAS_AUDITORIA = [
+  'ACCESO',
+  'CAMBIO',
+  'LECTURA_CLINICA',
+  'EXPORTACION',
+  'EMERGENCIA',
+  'SEGURIDAD',
+] as const;
+export type CategoriaAuditoria = (typeof CATEGORIAS_AUDITORIA)[number];
+
+export const RESULTADOS_AUDITORIA = ['OK', 'FALLIDO', 'DENEGADO'] as const;
+export type ResultadoAuditoria = (typeof RESULTADOS_AUDITORIA)[number];
+
+/** Acciones auditadas, con su categoría y la etiqueta que se muestra. */
+export const ACCIONES_AUDITORIA = {
+  LOGIN_OK: { categoria: 'ACCESO', etiqueta: 'Ingreso al sistema' },
+  LOGIN_FALLIDO: { categoria: 'ACCESO', etiqueta: 'Intento de ingreso fallido' },
+  LOGOUT: { categoria: 'ACCESO', etiqueta: 'Cierre de sesión' },
+  SESION_CERRADA: { categoria: 'ACCESO', etiqueta: 'Sesión cerrada de forma remota' },
+  PASSWORD_RECUPERACION_SOLICITADA: {
+    categoria: 'ACCESO',
+    etiqueta: 'Recuperación de contraseña solicitada',
+  },
+  PASSWORD_DEFINIDA: { categoria: 'ACCESO', etiqueta: 'Contraseña definida' },
+  AUDITORIA_CONSULTADA: { categoria: 'ACCESO', etiqueta: 'Consulta de la auditoría' },
+  SEGUNDO_FACTOR_ENROLADO: { categoria: 'SEGURIDAD', etiqueta: 'Segundo factor activado' },
+  SEGUNDO_FACTOR_OK: { categoria: 'SEGURIDAD', etiqueta: 'Segundo factor verificado' },
+  SEGUNDO_FACTOR_FALLIDO: { categoria: 'SEGURIDAD', etiqueta: 'Segundo factor fallido' },
+  SEGUNDO_FACTOR_CODIGO_RESPALDO: { categoria: 'SEGURIDAD', etiqueta: 'Código de respaldo usado' },
+  SEGUNDO_FACTOR_REINICIADO: { categoria: 'SEGURIDAD', etiqueta: 'Segundo factor reiniciado' },
+  PERMISO_DENEGADO: { categoria: 'SEGURIDAD', etiqueta: 'Acceso denegado por permisos' },
+  USUARIO_CREADO: { categoria: 'CAMBIO', etiqueta: 'Usuario creado' },
+  USUARIO_EDITADO: { categoria: 'CAMBIO', etiqueta: 'Usuario editado' },
+  USUARIO_ACCESOS_CAMBIADOS: { categoria: 'CAMBIO', etiqueta: 'Accesos de usuario cambiados' },
+  USUARIO_DESACTIVADO: { categoria: 'CAMBIO', etiqueta: 'Usuario desactivado' },
+  USUARIO_ACTIVADO: { categoria: 'CAMBIO', etiqueta: 'Usuario reactivado' },
+  USUARIO_INVITACION_REENVIADA: { categoria: 'CAMBIO', etiqueta: 'Invitación reenviada' },
+  USUARIO_SESIONES_CERRADAS: { categoria: 'CAMBIO', etiqueta: 'Sesiones de un usuario cerradas' },
+  ROL_CREADO: { categoria: 'CAMBIO', etiqueta: 'Rol creado' },
+  ROL_EDITADO: { categoria: 'CAMBIO', etiqueta: 'Rol y permisos editados' },
+  ROL_ARCHIVADO: { categoria: 'CAMBIO', etiqueta: 'Rol archivado' },
+  ROL_REACTIVADO: { categoria: 'CAMBIO', etiqueta: 'Rol reactivado' },
+  LECTURA_CLINICA: { categoria: 'LECTURA_CLINICA', etiqueta: 'Lectura de contenido clínico' },
+  ACCESO_EMERGENCIA: { categoria: 'EMERGENCIA', etiqueta: 'Acceso de emergencia a un paciente' },
+  EXPORTACION: { categoria: 'EXPORTACION', etiqueta: 'Exportación de datos' },
+} as const satisfies Record<string, { categoria: CategoriaAuditoria; etiqueta: string }>;
+export type AccionAuditoria = keyof typeof ACCIONES_AUDITORIA;
+
+export const consultarAuditoriaQuerySchema = z
+  .object({
+    usuarioId: z.uuid('Usuario inválido').optional(),
+    pacienteId: z.uuid('Paciente inválido').optional(),
+    accion: z
+      .string()
+      .refine((a) => a in ACCIONES_AUDITORIA, 'Acción desconocida')
+      .optional(),
+    categoria: z.enum(CATEGORIAS_AUDITORIA).optional(),
+    resultado: z.enum(RESULTADOS_AUDITORIA).optional(),
+    /** Día (AAAA-MM-DD) en hora de Córdoba, inclusive. */
+    desde: z.iso.date('Fecha inválida').optional(),
+    hasta: z.iso.date('Fecha inválida').optional(),
+    pagina: z.coerce.number().int().min(1).default(1),
+    porPagina: z.coerce.number().int().min(1).max(100).default(50),
+  })
+  .refine((q) => !q.desde || !q.hasta || q.desde <= q.hasta, {
+    message: 'La fecha "desde" no puede ser posterior a "hasta"',
+    path: ['desde'],
+  });
+export type ConsultarAuditoriaQuery = z.infer<typeof consultarAuditoriaQuerySchema>;
+
+export interface EventoAuditoriaListado {
+  id: string;
+  ocurrioEn: string;
+  usuario: { id: string; nombre: string; apellido: string; correo: string } | null;
+  accion: string;
+  categoria: CategoriaAuditoria;
+  resultado: ResultadoAuditoria;
+  portal: string | null;
+  recurso: string | null;
+  recursoId: string | null;
+  pacienteId: string | null;
+  ip: string | null;
+  detalle: Record<string, unknown>;
+}

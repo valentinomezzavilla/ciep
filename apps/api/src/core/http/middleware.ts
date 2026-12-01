@@ -2,6 +2,7 @@ import type { Accion } from '@ciep/shared';
 import type { Request, RequestHandler } from 'express';
 import { COOKIE_SESION, validarSesion } from '../auth/sesiones';
 import { igualesEnTiempoConstante } from '../auth/passwords';
+import { actorDe, auditar } from '../audit/auditoria';
 import { cargarPortalesDelUsuario, tienePermiso } from '../permissions/permisos';
 import { noAutenticado, prohibido, ErrorApp } from './errores';
 import type { Deps } from './deps';
@@ -24,9 +25,13 @@ export const guardaOrigen = (deps: Deps): RequestHandler => {
   };
 };
 
-/** Exige sesión válida (AD-04: el servidor decide). Responde 401 si no hay sesión o venció. */
+/**
+ * Exige sesión válida (AD-04: el servidor decide). Responde 401 si no hay sesión o venció.
+ * Una sesión con el segundo factor pendiente (A10) solo pasa en las rutas que lo permiten
+ * expresamente (completar el segundo factor, ver la sesión, salir): en el resto responde 403.
+ */
 export const autenticar =
-  (deps: Deps): RequestHandler =>
+  (deps: Deps, opciones: { permitirSegundoFactorPendiente?: boolean } = {}): RequestHandler =>
   async (req, res, next) => {
     const token = req.cookies?.[COOKIE_SESION] as string | undefined;
     if (!token) throw noAutenticado();
@@ -39,7 +44,14 @@ export const autenticar =
       usuario: sesion.usuario,
       sesionId: sesion.sesionId,
       csrfToken: sesion.csrfToken,
+      segundoFactorPendiente: sesion.segundoFactorPendiente,
     };
+    if (sesion.segundoFactorPendiente && !opciones.permitirSegundoFactorPendiente) {
+      throw prohibido(
+        'SEGUNDO_FACTOR_REQUERIDO',
+        'Completá la verificación en dos pasos para continuar',
+      );
+    }
     next();
   };
 
@@ -86,7 +98,22 @@ export const exigirPermiso =
     if (!portal.disponible) {
       throw new ErrorApp(403, 'PORTAL_NO_DISPONIBLE', 'Este portal todavía no está disponible');
     }
-    if (!tienePermiso(portal, recurso, accion)) throw prohibido();
+    if (!tienePermiso(portal, recurso, accion)) {
+      // Los intentos fuera de permiso quedan registrados (revisión de seguridad). Si el registro falla, igual se deniega.
+      await auditar(deps.db, {
+        accion: 'PERMISO_DENEGADO',
+        actor: actorDe(req, codigoPortal),
+        resultado: 'DENEGADO',
+        recurso,
+        detalle: { accion },
+      }).catch((err: unknown) =>
+        deps.logger.error(
+          { err: { message: (err as Error).message } },
+          'no se pudo auditar un acceso denegado',
+        ),
+      );
+      throw prohibido();
+    }
     next();
   };
 
