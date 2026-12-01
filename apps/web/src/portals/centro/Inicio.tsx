@@ -13,13 +13,23 @@ export function Inicio() {
         Esta es la base del portal CENTRO CIEP. Los módulos de pacientes, agenda e historial se
         suman en las próximas etapas.
       </div>
-      {puede(PORTALES.CENTRO, RECURSOS.USUARIOS, 'ver') && (
-        <p>
-          <Link className="boton" to="/centro/usuarios">
-            Gestionar usuarios
+      <p className="acciones-inicio">
+        {puede(PORTALES.CENTRO, RECURSOS.USUARIOS, 'ver') && (
+          <>
+            <Link className="boton" to="/centro/usuarios">
+              Gestionar usuarios
+            </Link>
+            <Link className="boton" to="/centro/roles">
+              Roles y permisos
+            </Link>
+          </>
+        )}
+        {puede(PORTALES.CENTRO, RECURSOS.AUDITORIA, 'ver') && (
+          <Link className="boton" to="/centro/auditoria">
+            Consultar la auditoría
           </Link>
-        </p>
-      )}
+        )}
+      </p>
     </>
   );
 }

@@ -34,6 +34,12 @@ export function CentroLayout() {
           {puede(PORTALES.CENTRO, RECURSOS.USUARIOS, 'ver') && (
             <NavLink to="/centro/usuarios">Usuarios</NavLink>
           )}
+          {puede(PORTALES.CENTRO, RECURSOS.USUARIOS, 'ver') && (
+            <NavLink to="/centro/roles">Roles</NavLink>
+          )}
+          {puede(PORTALES.CENTRO, RECURSOS.AUDITORIA, 'ver') && (
+            <NavLink to="/centro/auditoria">Auditoría</NavLink>
+          )}
         </nav>
         <div className="barra-usuario">
           <span>

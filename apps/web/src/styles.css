@@ -412,3 +412,114 @@ tr:last-child td {
     align-items: stretch;
   }
 }
+
+/* Etapa 2 · segundo factor, roles y auditoría */
+.qr {
+  display: block;
+  margin: 0.5rem auto 1rem;
+  border: 1px solid #d5dbe3;
+  border-radius: 8px;
+  background: #fff;
+}
+.secreto {
+  display: block;
+  margin: 0.5rem 0 1rem;
+  padding: 0.5rem 0.75rem;
+  background: #f1f4f8;
+  border-radius: 6px;
+  word-break: break-all;
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+}
+.pasos {
+  margin: 0.5rem 0;
+  padding-left: 1.25rem;
+}
+.codigos-respaldo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem 1rem;
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
+  list-style: none;
+  background: #f1f4f8;
+  border-radius: 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 1rem;
+}
+.boton.separado {
+  margin-top: 0.5rem;
+}
+.casilla {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.5rem 0 1rem;
+  font-weight: 400;
+}
+.casilla input {
+  width: auto;
+}
+.acciones-inicio {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.dialogo-ancho {
+  width: min(960px, 96vw);
+}
+.matriz th,
+.matriz td {
+  padding: 0.35rem 0.5rem;
+  white-space: nowrap;
+}
+.matriz th[scope='row'] {
+  text-align: left;
+  font-weight: 500;
+  white-space: normal;
+}
+.matriz select {
+  width: auto;
+  min-width: 5.5rem;
+}
+.fila-clinica {
+  background: #fff8e6;
+}
+.fila-archivada {
+  opacity: 0.6;
+}
+.filtros-auditoria {
+  flex-wrap: wrap;
+}
+.filtros-auditoria select,
+.filtros-auditoria input {
+  width: auto;
+  min-width: 10rem;
+}
+.filtro-fecha {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  font-size: 0.85rem;
+}
+.resultado-ok {
+  background: #e6f4ea;
+  color: #1e6b34;
+}
+.resultado-fallido {
+  background: #fdecea;
+  color: #a12a1f;
+}
+.resultado-denegado {
+  background: #fff3d6;
+  color: #7a5200;
+}
+.detalle {
+  max-width: 28rem;
+  margin: 0.4rem 0 0;
+  padding: 0.5rem;
+  overflow: auto;
+  background: #f1f4f8;
+  border-radius: 6px;
+  font-size: 0.8rem;
+}

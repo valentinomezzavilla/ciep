@@ -132,6 +132,7 @@ export function UsuariosPage() {
                   <th>Correo</th>
                   <th>Estado</th>
                   <th>Accesos</th>
+                  <th>Dos pasos</th>
                   <th>Último ingreso</th>
                   <th>
                     <span className="solo-lectores">Acciones</span>
@@ -141,7 +142,7 @@ export function UsuariosPage() {
               <tbody>
                 {datos.items.length === 0 && (
                   <tr>
-                    <td colSpan={6} className="vacio">
+                    <td colSpan={7} className="vacio">
                       No hay usuarios que coincidan con la búsqueda.
                     </td>
                   </tr>
@@ -169,6 +170,7 @@ export function UsuariosPage() {
                               </div>
                             ))}
                       </td>
+                      <td>{u.segundoFactorActivo ? 'Activo' : '—'}</td>
                       <td>{formatearFechaHora(u.ultimoIngreso)}</td>
                       <td className="acciones">
                         {puedeEditar && !esYo && (
@@ -198,6 +200,24 @@ export function UsuariosPage() {
                             }
                           >
                             Cerrar sesiones
+                          </button>
+                        )}
+                        {puedeEditar && u.segundoFactorActivo && !esYo && (
+                          <button
+                            className="enlace"
+                            onClick={() => {
+                              if (
+                                window.confirm(
+                                  `¿Reiniciar la verificación en dos pasos de ${u.nombre} ${u.apellido}? Se cierran sus sesiones y tendrá que activarla de nuevo al ingresar.`,
+                                )
+                              ) {
+                                void accion('Verificación en dos pasos reiniciada.', () =>
+                                  api('POST', `/usuarios/${u.id}/reiniciar-2fa`),
+                                );
+                              }
+                            }}
+                          >
+                            Reiniciar dos pasos
                           </button>
                         )}
                         {puedeArchivar && u.estado !== 'INACTIVO' && !esYo && (

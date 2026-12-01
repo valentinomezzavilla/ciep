@@ -9,9 +9,12 @@ export interface Actor {
   portal?: string;
 }
 
+/** Detrás de Docker o del proxy, Node entrega IPv4 como ::ffff:a.b.c.d; se guarda la IPv4 limpia. */
+export const ipDe = (req: Request) => req.ip?.replace(/^::ffff:/, '');
+
 export const actorDe = (req: Request, portal?: string): Actor => ({
   usuarioId: req.auth?.usuario.id ?? null,
-  ip: req.ip,
+  ip: ipDe(req),
   portal,
 });
 

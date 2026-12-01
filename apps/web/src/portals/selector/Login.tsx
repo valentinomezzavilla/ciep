@@ -15,6 +15,7 @@ export function Login() {
   const [enviando, setEnviando] = useState(false);
 
   if (estado === 'autenticado') return <Navigate to="/portales" replace />;
+  if (estado === 'segundo-factor') return <Navigate to="/segundo-factor" replace />;
 
   async function enviar(e: FormEvent) {
     e.preventDefault();

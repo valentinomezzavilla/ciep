@@ -10,7 +10,8 @@ import {
 } from 'react';
 import { alVencerLaSesion, api, ErrorDeApi, fijarCsrf } from '../api/cliente';
 
-type Estado = 'cargando' | 'anonimo' | 'autenticado';
+/** `segundo-factor`: la contraseña ya se verificó pero falta el segundo paso (A10). */
+type Estado = 'cargando' | 'anonimo' | 'segundo-factor' | 'autenticado';
 
 interface ValorAuth {
   estado: Estado;
@@ -18,6 +19,10 @@ interface ValorAuth {
   /** Aviso para mostrar en el login (p. ej. la sesión venció por inactividad). */
   aviso: string | null;
   iniciarSesion: (correo: string, password: string) => Promise<void>;
+  /** Completa el segundo factor con el código de la app o uno de respaldo. */
+  verificarSegundoFactor: (codigo: string) => Promise<void>;
+  /** Vuelve a pedir la sesión al servidor (p. ej. tras activar el segundo factor). */
+  refrescarSesion: () => Promise<void>;
   cerrarSesion: () => Promise<void>;
   portal: (codigo: string) => PortalDelUsuario | undefined;
   puede: (codigoPortal: string, recurso: string, accion: string) => boolean;
@@ -33,7 +38,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const aplicar = useCallback((nueva: SesionActual | null) => {
     fijarCsrf(nueva?.csrfToken ?? null);
     setSesion(nueva);
-    setEstado(nueva ? 'autenticado' : 'anonimo');
+    setEstado(!nueva ? 'anonimo' : nueva.segundoFactor ? 'segundo-factor' : 'autenticado');
   }, []);
 
   useEffect(() => {
@@ -59,6 +64,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       async iniciarSesion(correo, password) {
         aplicar(await api<SesionActual>('POST', '/auth/login', { correo, password }));
         setAviso(null);
+      },
+      async verificarSegundoFactor(codigo) {
+        aplicar(await api<SesionActual>('POST', '/auth/2fa/verificar', { codigo }));
+      },
+      async refrescarSesion() {
+        aplicar(await api<SesionActual>('GET', '/auth/me'));
       },
       async cerrarSesion() {
         try {

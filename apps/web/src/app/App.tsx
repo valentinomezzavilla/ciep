@@ -2,11 +2,14 @@ import { PORTALES, RECURSOS } from '@ciep/shared';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { CentroLayout } from '../portals/centro/CentroLayout';
 import { Inicio } from '../portals/centro/Inicio';
+import { AuditoriaPage } from '../portals/centro/auditoria/AuditoriaPage';
+import { RolesPage } from '../portals/centro/roles/RolesPage';
 import { UsuariosPage } from '../portals/centro/usuarios/UsuariosPage';
 import { ProximamenteDai } from '../portals/dai/ProximamenteDai';
 import { Login } from '../portals/selector/Login';
 import { Recuperar } from '../portals/selector/Recuperar';
 import { Restablecer } from '../portals/selector/Restablecer';
+import { SegundoFactor } from '../portals/selector/SegundoFactor';
 import { SelectorPortal } from '../portals/selector/SelectorPortal';
 import { AuthProvider, useAuth } from '../shared/auth/AuthContext';
 import { Cargando } from '../shared/ui/componentes';
@@ -17,6 +20,7 @@ function RequiereSesion({ children }: { children: React.ReactNode }) {
   if (estado === 'cargando') return <Cargando />;
   if (estado === 'anonimo')
     return <Navigate to="/login" replace state={{ desde: ubicacion.pathname }} />;
+  if (estado === 'segundo-factor') return <Navigate to="/segundo-factor" replace />;
   return <>{children}</>;
 }
 
@@ -41,6 +45,7 @@ function RequierePermiso({
 function Raiz() {
   const { estado } = useAuth();
   if (estado === 'cargando') return <Cargando />;
+  if (estado === 'segundo-factor') return <Navigate to="/segundo-factor" replace />;
   return <Navigate to={estado === 'autenticado' ? '/portales' : '/login'} replace />;
 }
 
@@ -58,6 +63,7 @@ export function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/recuperar" element={<Recuperar />} />
           <Route path="/restablecer" element={<Restablecer />} />
+          <Route path="/segundo-factor" element={<SegundoFactor />} />
           <Route
             path="/portales"
             element={
@@ -80,6 +86,22 @@ export function App() {
               element={
                 <RequierePermiso recurso={RECURSOS.USUARIOS} accion="ver">
                   <UsuariosPage />
+                </RequierePermiso>
+              }
+            />
+            <Route
+              path="roles"
+              element={
+                <RequierePermiso recurso={RECURSOS.USUARIOS} accion="ver">
+                  <RolesPage />
+                </RequierePermiso>
+              }
+            />
+            <Route
+              path="auditoria"
+              element={
+                <RequierePermiso recurso={RECURSOS.AUDITORIA} accion="ver">
+                  <AuditoriaPage />
                 </RequierePermiso>
               }
             />

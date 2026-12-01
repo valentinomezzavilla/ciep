@@ -1,7 +1,7 @@
 import { codigo2faSchema, loginSchema, recuperarSchema, restablecerSchema } from '@ciep/shared';
 import { Router, type CookieOptions } from 'express';
 import { rateLimit } from 'express-rate-limit';
-import { actorDe, auditar } from '../../core/audit/auditoria';
+import { actorDe, auditar, ipDe } from '../../core/audit/auditoria';
 import { COOKIE_SESION, revocarSesion } from '../../core/auth/sesiones';
 import type { Deps } from '../../core/http/deps';
 import { validar } from '../../core/http/errores';
@@ -51,7 +51,7 @@ export function rutasAuth(deps: Deps): Router {
     const datos = validar(loginSchema, req.body);
     const resultado = await iniciarSesion(deps, {
       ...datos,
-      ip: req.ip,
+      ip: ipDe(req),
       userAgent: req.get('user-agent'),
     });
     res.cookie(COOKIE_SESION, resultado.token, cookie);
@@ -67,13 +67,13 @@ export function rutasAuth(deps: Deps): Router {
 
   router.post('/recuperar', limitar(5), async (req, res) => {
     const { correo } = validar(recuperarSchema, req.body);
-    await solicitarRecuperacion(deps, correo, req.ip);
+    await solicitarRecuperacion(deps, correo, ipDe(req));
     res.status(204).end();
   });
 
   router.post('/restablecer', limitar(10), async (req, res) => {
     const { token, password } = validar(restablecerSchema, req.body);
-    await restablecerPassword(deps, token, password, req.ip);
+    await restablecerPassword(deps, token, password, ipDe(req));
     res.status(204).end();
   });
 
