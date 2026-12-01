@@ -1,6 +1,6 @@
 # Modelo de datos
 
-Modelo entidad–relación de la **Fase 1**, con los ajustes A2 a A9. Se actualiza fase por fase. Última actualización: 2026-11-30 (Etapa 0, plan; todavía no hay migraciones).
+Modelo entidad–relación de la **Fase 1**, con los ajustes A2 a A9. Se actualiza fase por fase. Última actualización: 2026-12-01 (Etapa 2 implementada).
 
 ## Convenciones
 
@@ -134,7 +134,7 @@ erDiagram
 | `consentimiento_tipo` | Catálogo de consentimientos requeridos para el ingreso (RN-12) |
 | `aviso` | Avisos generales o por equipo (RF-65) |
 | `codigo_recuperacion` | Recuperación de contraseña, con vencimiento y un solo uso |
-| `usuario_totp` | Secreto TOTP cifrado y códigos de recuperación con hash (A10) |
+| `usuario_totp` y `codigo_respaldo_2fa` | Secreto TOTP cifrado y códigos de respaldo con hash (A10). Implementadas en la Etapa 2 |
 | `catalogo_*` | Estados y tipos con CHECK abierto cuando la fase siguiente puede sumar valores (A9) |
 
 ## Notas por ajuste
@@ -176,4 +176,15 @@ Diferencias respecto del plan de la Etapa 0:
 - `codigo_recuperacion.tipo` ∈ `RECUPERACION`, `INVITACION`; se guarda solo el hash del token.
 - `rol_permiso.alcance` ∈ `todos`, `propio`; la ausencia de fila significa "sin acceso" (D-013).
 - Todas las claves foráneas son `RESTRICT`: nada se borra en cascada. Los usuarios se desactivan, no se eliminan.
-- Todavía **no** existen `evento_auditoria` ni la tabla de TOTP (Etapa 2).
+
+### Etapa 2 (migraciones `20261201100000`, `20261201100100` y `20261201100200`)
+
+Implementado: `evento_auditoria`, `usuario_totp`, `codigo_respaldo_2fa`, `configuracion`, `acceso_emergencia`, más columnas nuevas en `sesion` y `rol`, y la matriz completa de `permiso` y `rol_permiso`.
+
+- `evento_auditoria`: `id` bigint identity, `ocurrio_en`, `usuario_id`, `accion` (mayúsculas y guiones bajos), `categoria` ∈ ACCESO, CAMBIO, LECTURA_CLINICA, EXPORTACION, EMERGENCIA, SEGURIDAD; `resultado` ∈ OK, FALLIDO, DENEGADO; `portal`, `recurso`, `recurso_id`, `paciente_id`, `ip` (inet) y `detalle` jsonb (objeto, máx. 4 KB). Sin claves foráneas (D-022). Trigger `rechazar_modificacion` en UPDATE, DELETE y TRUNCATE; el rol de la aplicación solo tiene SELECT e INSERT. Índices por fecha, usuario, paciente y acción.
+- `acceso_emergencia`: usuario, paciente (sin FK hasta la Etapa 3), motivo (10 a 500 caracteres), `concedido_en`, `expira_en` (mayor que el otorgamiento) e IP. Mismas protecciones de solo agregado.
+- `usuario_totp`: secreto cifrado con AES-256-GCM, `confirmado_en` (nulo = enrolamiento sin terminar) y `ultimo_paso` (anti repetición). `codigo_respaldo_2fa`: solo hash, `usado_en`.
+- `sesion.segundo_factor_en` (nulo = sesión a medias) e `intentos_2fa`.
+- `configuracion`: clave, valor jsonb, descripción. Clave inicial `acceso_emergencia_minutos` = 120.
+- `rol.activo` y nombre único sin distinguir mayúsculas; `rol.codigo` admite dígitos. `permiso`: 17 recursos y 51 combinaciones recurso/acción (incluye `profesionales_datos_basicos`).
+- Roles de base de datos: `ciep_app` (grupo, sin login) y `ciep_api` (login de la API, creado por `db:rol-app`). Ver D-021.

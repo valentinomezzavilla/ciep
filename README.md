@@ -21,11 +21,11 @@ npm run up                # = docker compose up --build
 
 Levanta PostgreSQL, una base descartable para tests, Mailpit, las migraciones, la API y la web.
 
-| Qué | Dónde |
-| --- | --- |
-| Web | http://localhost:5173 |
-| API | http://localhost:3000 (`/health`) |
-| Correos de desarrollo (Mailpit) | http://localhost:8025 |
+| Qué                             | Dónde                             |
+| ------------------------------- | --------------------------------- |
+| Web                             | http://localhost:5173             |
+| API                             | http://localhost:3000 (`/health`) |
+| Correos de desarrollo (Mailpit) | http://localhost:8025             |
 
 Cargá los usuarios ficticios (una vez, con el entorno levantado):
 
@@ -33,21 +33,24 @@ Cargá los usuarios ficticios (una vez, con el entorno levantado):
 npm run db:seed
 ```
 
+Los roles Administrador y Dirección exigen **verificación en dos pasos**: la primera vez que ingresan la app les pide activarla (QR + código de 6 dígitos + códigos de respaldo). Si cambiás de máquina o actualizás desde la Etapa 1, recreá los volúmenes de `node_modules` de Compose: `npm run down` y `docker volume rm ciep_node_modules_root ciep_node_modules_api ciep_node_modules_web ciep_node_modules_shared`.
+
 Usuarios de ejemplo (todos con la contraseña `SEED_PASSWORD` de tu `.env`): `admin@`, `direccion@`, `coordinacion@`, `recepcion@`, `profesional@` y `profesional.dai@ciep.example`; además `baja@` (inactivo) y `pendiente@` (sin contraseña).
 
 ## Comandos
 
-| Comando | Qué hace |
-| --- | --- |
-| `npm run up` / `npm run down` | Levanta / baja todo el entorno |
-| `npm run dev:infra` | Solo base, base de pruebas y Mailpit (para correr API y web en tu máquina) |
-| `npm run dev:api` / `npm run dev:web` | API y web en tu máquina |
-| `npm run db:migrate` | Aplica las migraciones pendientes de `db/migrations` |
-| `npm run db:tipos` | Regenera los tipos de Kysely desde la base |
-| `npm run db:seed` | Carga los datos ficticios de la Fase 1 |
-| `npm test` | Tests (necesita `db_test` levantada: `npm run dev:infra`) |
-| `npm run lint` · `npm run format:check` · `npm run typecheck` | Calidad |
-| `npm run build` | Compila API y web |
+| Comando                                                       | Qué hace                                                                                                                                             |
+| ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run up` / `npm run down`                                 | Levanta / baja todo el entorno                                                                                                                       |
+| `npm run dev:infra`                                           | Solo base, base de pruebas y Mailpit (para correr API y web en tu máquina)                                                                           |
+| `npm run dev:api` / `npm run dev:web`                         | API y web en tu máquina                                                                                                                              |
+| `npm run db:migrate`                                          | Aplica las migraciones pendientes de `db/migrations` (con el usuario dueño de la base)                                                               |
+| `npm run db:rol-app`                                          | Crea o actualiza el usuario de base de la API (`ciep_api`), sin permiso para modificar la auditoría. Se corre después de migrar (Compose ya lo hace) |
+| `npm run db:tipos`                                            | Regenera los tipos de Kysely desde la base                                                                                                           |
+| `npm run db:seed`                                             | Carga los datos ficticios de la Fase 1                                                                                                               |
+| `npm test`                                                    | Tests (necesita `db_test` levantada: `npm run dev:infra`)                                                                                            |
+| `npm run lint` · `npm run format:check` · `npm run typecheck` | Calidad                                                                                                                                              |
+| `npm run build`                                               | Compila API y web                                                                                                                                    |
 
 ## Estructura
 

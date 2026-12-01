@@ -1,8 +1,8 @@
 # PROGRESO
 
-**Fase activa: 1 · Núcleo y portal CENTRO CIEP** · **Etapa actual: 1 · Base, acceso y usuarios (terminada, a la espera de aprobación)**
+**Fase activa: 1 · Núcleo y portal CENTRO CIEP** · **Etapa actual: 2 · Roles, permisos, auditoría y segundo factor (terminada, a la espera de aprobación)**
 
-Última actualización: 2026-11-30
+Última actualización: 2026-12-01
 
 ## Fases y etapas
 
@@ -13,8 +13,8 @@ Estados: pendiente · en curso · terminada · aprobada.
 | Etapa | Contenido | Estado |
 | --- | --- | --- |
 | 0 | Plan, y creación de los archivos de trabajo | aprobada (2026-11-30) |
-| 1 | Base del proyecto, Docker Compose, migraciones, `/health`, login, selector de portal, usuarios | **terminada** (2026-11-30), a la espera de "aprobado, seguí con la etapa 2" |
-| 2 | Roles, permisos, auditoría y segundo factor | pendiente |
+| 1 | Base del proyecto, Docker Compose, migraciones, `/health`, login, selector de portal, usuarios | aprobada (2026-12-01) |
+| 2 | Roles, permisos, auditoría y segundo factor | **terminada** (2026-12-01), a la espera de "aprobado, seguí con la etapa 3" |
 | 3 | Profesionales, pacientes, vínculos y coberturas | pendiente |
 | 4 | Admisiones y lista de espera | pendiente |
 | 5 | Agenda y turnos | pendiente |
@@ -37,69 +37,88 @@ Estados: pendiente · en curso · terminada · aprobada.
 | ID | Estado | Detalle |
 | --- | --- | --- |
 | RF-01 | Cubierto | Login y logout con usuario y contraseña; recuperación por correo con enlace de un solo uso |
-| RF-02 | Cubierto | Bloqueo temporal tras 5 intentos fallidos (15 min, configurable); se reinicia al vencer |
+| RF-02 | Cubierto | Bloqueo temporal tras 5 intentos fallidos (15 min, configurable); cuentan también los fallos del segundo factor |
 | RF-03 | Cubierto | Selector con los portales habilitados del usuario |
 | RF-04 | Cubierto | DAI figura como "Próximamente" (`portal.disponible = false`); el servidor responde `PORTAL_NO_DISPONIBLE` |
-| RF-05 | Cubierto | Crear, editar y desactivar usuarios con acceso y rol por portal; invitación por correo; reenviar invitación; reactivar |
+| RF-05 | Cubierto | Crear, editar y desactivar usuarios con acceso y rol por portal; invitación por correo; reenviar invitación; reactivar; reiniciar el segundo factor |
+| RF-06 | Cubierto | Roles editables (crear, editar, archivar) con matriz recurso × acción × alcance; la matriz de la sección 11 está sembrada como datos |
+| RF-07 | Parcial | La base y el servicio están (tabla `acceso_emergencia`, motivo obligatorio, vencimiento configurable, auditado, solo lectura). El endpoint, el control "fuera del caseload" y la notificación a Coordinación llegan en las Etapas 6 y 7 (D-027) |
+| RF-08 | Cubierto | Consulta de auditoría por usuario, paciente, acción, categoría, resultado y fecha (días de Córdoba), paginada |
+| RN-15 | Parcial | El servidor entrega el alcance `propio`/`todos` de cada permiso; se aplica a pacientes e historial en las Etapas 3 y 6 |
+| RN-16 | Cubierta | Administrativo y Administrador sin permisos clínicos por defecto (test de la matriz) |
+| RN-17 | Cubierta (mecanismo) | Dirección con lectura clínica; `auditarLecturaClinica` registra antes de responder y falla si no puede registrar. Se monta en los endpoints clínicos de la Etapa 6 |
 | RN-21 | Cubierta | Sin rol en un portal no se ingresa a él (`PORTAL_NO_HABILITADO`), validado en el servidor |
 | RNF-01 | Parcial | argon2id para contraseñas; HTTPS se configura en la Etapa 9 |
 | RNF-02 | Cubierto | Sesión en servidor, vence a los 30 min sin actividad (y 12 h absolutas); cierre remoto propio y por Administrador |
-| RNF-03 | Parcial | CSRF, Origin, cabeceras (helmet), consultas parametrizadas, validación zod, límite de intentos. Revisión OWASP completa antes de cada entrega |
+| RNF-03 | Parcial | CSRF, Origin, cabeceras (helmet), consultas parametrizadas, validación zod, límite de intentos, accesos denegados auditados. Revisión OWASP completa antes de cada entrega |
+| RNF-04 | Parcial | El `detalle` de la auditoría y los logs no llevan datos personales ni clínicos (con test). Falta aplicarlo a lo clínico en las Etapas 3 a 6 |
+| RNF-05 | Cubierto (lo existente) | Auditoría de solo agregado: trigger y permisos de base. Registra accesos, cambios de usuarios y roles, segundo factor, denegaciones y consultas a la auditoría. Exportaciones y lecturas clínicas se suman con sus módulos |
 | RNF-11 | Parcial | UTC en la base, `America/Argentina/Cordoba` en pantalla (`@ciep/shared/fechas`) |
+| A1 | Cubierto | Administrador sin lo clínico, Dirección con lectura; configurable desde la interfaz (D-025) |
+| A10 | Cubierto | TOTP obligatorio para Administrador y Dirección, con códigos de respaldo y reinicio por un administrador |
 | A11 | Parcial | `/health` (API y base) y logs sin datos personales. Falta la alerta documentada (Etapa 9) |
-| RF-06, RF-08, A1, A10 | **No** | Etapa 2 (matriz completa, roles editables, auditoría, segundo factor) |
 
 ## Cómo probarlo
 
 ```bash
-cp .env.example .env     # una vez
+cp .env.example .env     # una vez (si ya tenés .env, copiá las variables nuevas de .env.example)
 npm install              # una vez
 npm run up               # levanta todo; en otra terminal: npm run db:seed
 ```
 
+Si venís de la Etapa 1, recreá los volúmenes de `node_modules` (se sumaron `otplib` y `qrcode`): `npm run down` y `docker volume rm ciep_node_modules_root ciep_node_modules_api ciep_node_modules_web ciep_node_modules_shared`.
+
 Recorrido corto (usuarios ficticios, contraseña = `SEED_PASSWORD` del `.env`):
 
-1. http://localhost:5173 → ingresar con `admin@ciep.example`.
-2. El selector muestra **CENTRO CIEP** (Administrador) y **DAI · Próximamente**.
-3. Entrar a CENTRO → **Usuarios**: lista, búsqueda y filtro por estado.
-4. **Nuevo usuario** con rol en CENTRO → aparece como Pendiente y el correo llega a http://localhost:8025 con el enlace para definir la contraseña.
-5. Ingresar con `profesional@ciep.example`: solo ve CENTRO y no tiene el menú Usuarios (la API responde 403).
-6. Ingresar con `profesional.dai@ciep.example`: solo ve DAI · Próximamente.
-7. Fallar la contraseña 5 veces con cualquier usuario: la cuenta se bloquea 15 minutos.
+1. http://localhost:5173 → ingresar con `admin@ciep.example`. Como el rol exige segundo factor, pide **activar la verificación en dos pasos**: escanear el QR con una app de autenticación (o cargar el secreto a mano), ingresar el código y guardar los 10 códigos de respaldo.
+2. Cerrar sesión y volver a entrar: ahora pide el código de 6 dígitos (o uno de respaldo, que sirve una vez).
+3. En CENTRO → **Roles**: ver la matriz de cada rol, editar **Coordinación** (por ejemplo darle `historial_clinico.crear` propio: la pantalla avisa que es un cambio clínico) y crear un rol propio. El rol Administrador figura como "Ver" porque es el propio.
+4. CENTRO → **Auditoría**: aparecen el ingreso, el segundo factor, la consulta a la auditoría y los cambios de roles, con IP y hora de Córdoba; probar los filtros.
+5. Ingresar con `profesional@ciep.example`: ve CENTRO sin Usuarios, Roles ni Auditoría (la API responde 403 y el intento queda auditado).
+6. En **Usuarios**, columna "Dos pasos": **Reiniciar dos pasos** deja a la persona sin el factor y corta sus sesiones.
+7. Fallar la contraseña (o el código de dos pasos) 5 veces: la cuenta se bloquea 15 minutos.
 
-## Resultado de los tests (2026-11-30)
+## Resultado de los tests (2026-12-01)
 
-- `npm test`: **API 57 de 57** (integración contra PostgreSQL real: login, bloqueo, portales, recuperación, usuarios y permisos, sesiones, CSRF, Origin, `/health`) y **shared 3 de 3** (fechas).
-- `npm run lint`, `npm run format:check`, `npm run typecheck` y `npm run build`: sin errores.
-- No hay tests de fases anteriores (es la primera con código).
-- Recorrido manual en el navegador: login, selector, lista de usuarios, alta con invitación recibida en Mailpit y fecha en hora de Córdoba. Verificado.
+- `npm test`: **API 126 de 126** (integración contra PostgreSQL real con el usuario de base de la aplicación: login, bloqueo, portales, recuperación, usuarios, sesiones, CSRF, Origin, `/health`, matriz de permisos por rol, roles, segundo factor, auditoría de solo agregado y acceso de emergencia) y **shared 3 de 3**.
+- Los 57 tests de la Etapa 1 siguen pasando (se ajustó uno: el Administrador ahora pasa por el segundo factor).
+- `npm run lint`, `npm run typecheck` y `npm run build`: sin errores. `npm run format:check`: solo falla `README.md` desde antes de esta etapa (se formateó al actualizarlo).
+- Recorrido manual en el navegador (Chrome, contra el entorno de Docker): login → activación del segundo factor con QR → 10 códigos de respaldo → Roles (editor de matriz) → Auditoría con los eventos propios. Verificado.
 
 ## Migraciones nuevas
 
 | Archivo | Contenido |
 | --- | --- |
-| `20261130120000_acceso_base.sql` | Extensiones `citext` y `btree_gist`; tablas `portal`, `rol`, `usuario`, `acceso_usuario`, `sesion`, `codigo_recuperacion`, `permiso`, `rol_permiso` |
-| `20261130120100_catalogos_base.sql` | Portales CENTRO y DAI, los 5 roles iniciales, permisos de `usuarios` y su asignación |
+| `20261201100000_auditoria_y_roles_de_base.sql` | Rol de grupo `ciep_app` y permisos por defecto; `evento_auditoria` con trigger de solo agregado e índices |
+| `20261201100100_segundo_factor_y_emergencia.sql` | `usuario_totp`, `codigo_respaldo_2fa`, `sesion.segundo_factor_en` e `intentos_2fa`, `configuracion`, `acceso_emergencia` (solo agregado) |
+| `20261201100200_matriz_de_permisos.sql` | 51 permisos y la matriz completa por rol; `rol.activo`; código de rol con dígitos; nombre de rol único |
 
-Detalle del modelo: `docs/modelo-datos.md`.
+Cambios de entorno: `DATABASE_URL` pasa a ser el usuario `ciep_api` de la aplicación; `MIGRATION_DATABASE_URL` es el dueño (migraciones, seed, tipos). Variables nuevas: `APP_DB_USER`, `APP_DB_PASSWORD`, `TOTP_ENCRYPTION_KEY`, `TOTP_ISSUER`. Comando nuevo: `npm run db:rol-app`. Detalle del modelo: `docs/modelo-datos.md`.
 
 ## Decisiones tomadas
 
-`docs/DECISIONES.md`: D-001 a D-012 (Etapa 0) y D-013 a D-020 (Etapa 1).
+`docs/DECISIONES.md`: D-001 a D-012 (Etapa 0), D-013 a D-020 (Etapa 1) y D-021 a D-028 (Etapa 2; D-021 reemplaza a D-019).
 
 ## Pendientes y deuda técnica
 
-- **Etapa 2 (bloquea usar datos reales):** auditoría de solo agregado (`evento_auditoria` + trigger + rol de base sin UPDATE/DELETE, D-019), segundo factor TOTP obligatorio para Administrador y Dirección (A10; `requiere_2fa` ya está en `rol`), matriz de permisos completa con A1 y roles editables (RF-06). Hasta entonces el sistema solo debe tener datos ficticios (D-018).
-- `npm audit`: 3 avisos de severidad moderada en `minimatch`/`glob` por `node-pg-migrate` (herramienta de desarrollo que solo lee nuestras migraciones; no corre en producción). Revisar al actualizar.
+- **Antes de usar datos reales:** generar una `TOTP_ENCRYPTION_KEY` y un `APP_DB_PASSWORD` propios (los de `.env.example` son solo de desarrollo), `TRUST_PROXY=1` detrás de Caddy, y completar la Etapa 9 (HTTPS, respaldo). Con la Etapa 2 cerrada el sistema ya cumple los requisitos de auditoría y segundo factor que bloqueaban el uso de datos reales (D-018), pero **sigue siendo solo para datos ficticios hasta la revisión de seguridad de la Etapa 9**.
+- RF-07 completo: endpoint y control de caseload (Etapa 6) y notificación a Coordinación (Etapa 7).
+- Aplicar el alcance `propio` en pacientes, agenda e historial (Etapas 3, 5 y 6); `profesionales_datos_basicos` en la Etapa 3.
+- Con un único administrador no se pueden cambiar desde la interfaz los permisos del rol Administrador (D-025): CIEP debería tener al menos dos personas que gestionen roles.
+- Cadena de hashes de la auditoría: no implementada (D-022). Se revisa si CIEP o un auditor la piden.
+- El enrolamiento del segundo factor se hace con la sesión de contraseña (D-024); el alta por invitación lo mitiga.
+- Sin pantalla de "mi cuenta" para que cada persona vea sus sesiones o active el segundo factor por su cuenta (la API existe; el frontend solo lo ofrece cuando es obligatorio).
+- `npm audit`: 3 avisos de severidad moderada en `minimatch`/`glob` por `node-pg-migrate` (herramienta de desarrollo; no corre en producción). Revisar al actualizar.
 - TypeScript fijado en 6.0 hasta que `typescript-eslint` soporte la 7 (D-014).
 - Sin tests automáticos del frontend (solo typecheck, build y recorrido manual); se evalúa sumar tests de componentes cuando haya más pantallas.
 - Imagen de desarrollo: Mailpit sin versión fijada (`latest`).
 - Falta: Docker Compose de producción, Caddy/HTTPS, respaldo y alerta de caída (Etapa 9).
-- Respuestas de CIEP a P1 a P8 de la Fase 1 (horario del centro, duración de sesión, consultorios, umbrales de alerta, especialidades, organigrama, volumen, plataforma virtual). El seed usará valores ficticios y configurables (D-011).
+- Respuestas de CIEP a P1 a P8 de la Fase 1 (horario del centro, duración de sesión, consultorios, umbrales de alerta, especialidades, organigrama, volumen, plataforma virtual). El seed usa valores ficticios y configurables (D-011). La duración del acceso de emergencia (120 min) también es provisoria.
+- P1 (¿el Administrador ve lo clínico?) sigue pendiente de CIEP; la matriz queda con A1 y es editable.
 - P6 (retención de historias clínicas, consentimientos, acceso del paciente a sus datos): requiere asesor legal. Marcado en `CUMPLIMIENTO.md`.
 - Servidor SMTP para recuperación de contraseña en producción (en desarrollo: Mailpit).
 - Destino de la copia de respaldo fuera del servidor (Etapa 9) y dominio del VPS.
 
 ## Próxima tarea concreta
 
-Esperar el "aprobado, seguí con la etapa 2". Alcance de la Etapa 2: completar la matriz de permisos de la sección 11 (con A1) como datos, interfaz de roles editables (RF-06), auditoría de solo agregado y consulta (RF-08), acceso de emergencia sentado en la base (se usa en la Etapa 6), TOTP obligatorio (A10) y separación de usuarios de base de datos (D-019). Criterio: la matriz se cumple en el servidor y cada acceso clínico queda auditado.
+Esperar el "aprobado, seguí con la etapa 3". Alcance de la Etapa 3: profesionales (ficha, especialidades, disponibilidad, licencias), pacientes (ficha y archivo), vínculos persona–paciente (A2) y coberturas con financiadores (A5), con la lectura de datos personales mínima en listados y aplicando el alcance `propio` y `profesionales_datos_basicos`. Criterio: alta, edición y archivo de fichas con vínculos y disponibilidad.

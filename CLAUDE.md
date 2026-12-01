@@ -62,7 +62,9 @@ Cada módulo de la API tiene `routes`, `service`, `repo`, `schema`, `policy` y s
 - Monolito modular: **una API y una base** para todos los portales.
 - Acceso **usuario – portal – rol** (rol distinto por portal). Un usuario sin rol en un portal no entra (RN-21).
 - Permisos validados **siempre en el servidor**; el frontend solo oculta opciones.
-- **Auditoría de solo agregado**: sin UPDATE ni DELETE (trigger + permisos de la base).
+- **Auditoría de solo agregado**: sin UPDATE ni DELETE (trigger + permisos de la base). `auditar(db|trx, …)` en la misma transacción del hecho; el `detalle` solo lleva ids y nombres de campos. Las lecturas clínicas usan `auditarLecturaClinica` (audita antes de responder y falla si no puede).
+- **Permisos como dato**: matriz `rol_permiso` (recurso × acción × alcance `todos|propio`) editable desde la interfaz; catálogo en `@ciep/shared`. Nadie edita un rol que tiene asignado (D-025).
+- **Segundo factor (TOTP)** obligatorio para roles con `requiere_2fa`: la sesión nace a medias y `autenticar` solo deja pasar `/auth/2fa/*`, `/auth/me` y `/auth/logout` (D-024).
 - **Borrado lógico y versionado** de todo lo clínico. Nada clínico se elimina físicamente.
 - Fechas en **UTC** en la base y `America/Argentina/Cordoba` en pantalla.
 - `sede_id` reservado en paciente, profesional, turno y consultorio, sin lógica activa.
@@ -107,7 +109,8 @@ Detalle completo en `README.md`.
 
 - Levantar todo: `cp .env.example .env` (una vez) y `npm run up`. Web `:5173`, API `:3000`, Mailpit `:8025`.
 - Solo infraestructura: `npm run dev:infra`. Tests: `npm test` (necesita `db_test`).
-- Migrar: `npm run db:migrate` · Tipos de Kysely: `npm run db:tipos` · Seed ficticio: `npm run db:seed`.
+- Migrar: `npm run db:migrate` · Usuario de base de la API: `npm run db:rol-app` · Tipos de Kysely: `npm run db:tipos` · Seed ficticio: `npm run db:seed`.
+- `DATABASE_URL` es el usuario `ciep_api` (la API, sin permiso sobre la auditoría); `MIGRATION_DATABASE_URL` es el dueño (migraciones, seed, tipos).
 - Calidad: `npm run lint`, `npm run format:check`, `npm run typecheck`.
 - Migraciones: SQL a mano en `db/migrations` con marcas `-- Up Migration` / `-- Down Migration`; nombre `AAAAMMDDHHMMSS_descripcion.sql`.
 
