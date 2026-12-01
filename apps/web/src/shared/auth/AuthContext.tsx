@@ -26,6 +26,8 @@ interface ValorAuth {
   cerrarSesion: () => Promise<void>;
   portal: (codigo: string) => PortalDelUsuario | undefined;
   puede: (codigoPortal: string, recurso: string, accion: string) => boolean;
+  /** Alcance del permiso (todos o propio), o null si el rol no lo tiene. Solo para ocultar opciones. */
+  alcance: (codigoPortal: string, recurso: string, accion: string) => 'todos' | 'propio' | null;
 }
 
 const Contexto = createContext<ValorAuth | null>(null);
@@ -81,6 +83,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setAviso(null);
       },
       portal: (codigo) => sesion?.portales.find((p) => p.codigo === codigo),
+      alcance: (codigoPortal, recurso, accion) =>
+        sesion?.portales.find((p) => p.codigo === codigoPortal)?.alcances[`${recurso}.${accion}`] ??
+        null,
       puede: (codigoPortal, recurso, accion) =>
         sesion?.portales
           .find((p) => p.codigo === codigoPortal)

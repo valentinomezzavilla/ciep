@@ -145,3 +145,37 @@ Cada decisión lleva fecha, motivo y alternativas descartadas. Si una decisión 
 - **Aviso:** `PROMPT_CIEP_MAESTRO.md` (A1) y la matriz de `fase-1-centro.md` (sección 11) todavía dicen lo contrario. Por esta decisión explícita del usuario rige D-029; conviene actualizar A1 en el prompt maestro. Es dato configurable, no estructura: revertirlo es editar el rol o aplicar el Down de la migración.
 - **Riesgo asumido:** el Administrador es la cuenta con más alcance sobre datos de salud mental; lo acotan el segundo factor obligatorio y la auditoría de cada lectura. Conviene que CIEP limite la cantidad de personas con ese rol.
 
+## Etapa 3 · Fase 1 (2026-12-02)
+
+### D-030 · Persona como base común y documento no único
+- **Decisión:** `persona` (nombre, apellido, documento, nacimiento, correo, teléfono, domicilio) es la base de pacientes, profesionales y responsables; `paciente` y `profesional` la extienden con la misma clave. El documento **no es único**: RF-28 pide advertir, no bloquear. Al crear un paciente con un documento ya cargado (aunque esté archivado) la API responde 409 `POSIBLE_DUPLICADO` con lo mínimo para decidir (nombre, apellido, documento, si está archivado) y se confirma con `confirmarDuplicado`. Lo mismo al cargar un responsable nuevo (`PERSONA_EXISTENTE`). El número se guarda sin puntos, guiones ni espacios y tipo y número van juntos o ninguno (un menor puede no tener documento todavía).
+- **Motivo:** un adulto responsable de varios hermanos es una sola persona (A2); y un DNI mal tipeado no debe impedir el alta.
+- **Descartado:** índice único por documento (impide cargar errores corregibles y homónimos con documento temporal).
+
+### D-031 · Paciente: archivo lógico, sin estado de admisión todavía y ficha auditada
+- **Decisión:** `paciente` no tiene columna `estado`: el estado de admisión (RF-23) lo agrega la Etapa 4 sobre `admision`. Se archiva con `archivado_en` (RF-29, RN-18): se oculta del listado, se conserva todo y se puede reactivar; un paciente archivado no admite cambios de ficha, vínculos ni coberturas hasta reactivarlo. **El listado muestra solo nombre y documento** (RNF-04); contacto, observaciones, nacimiento y cobertura solo en la ficha. **Abrir la ficha queda auditado** (`PACIENTE_FICHA_CONSULTADA`, con paciente e IP) y por eso el filtro por paciente de RF-08 tiene sentido; el listado no se audita. El `detalle` de la auditoría lleva solo nombres de campos y ids (nunca documento, contacto, observaciones ni número de afiliado). Las observaciones son **administrativas**: lo clínico va al historial (Etapa 6).
+- **Descartado:** `estado` provisorio (se rediseñaría en la Etapa 4); auditar también el listado (ruido sin valor).
+
+### D-032 · Alcance "propio" falla cerrado hasta que existan las asignaciones
+- **Decisión:** con `pacientes.ver` de alcance "propio" (Profesional) solo se ven los pacientes del caseload, y el caseload (`asignacion_paciente`, RF-27) llega en la Etapa 4. Hasta entonces `idsDePacientesPropios` devuelve vacío: **el Profesional no ve ningún paciente** (la ficha responde 404, no confirma ni que exista). La Etapa 4 reemplaza solo el cuerpo de esa función. RF-14 (ver el caseload de cada profesional) pasa a la Etapa 4 por la misma razón.
+- **Profesionales:** `profesionales.ver` da la ficha completa; quien solo tiene `profesionales_datos_basicos.ver` (Administrativo) recibe nombre, tipo, estado y especialidades, sin matrícula, documento ni contacto, y no puede buscar por matrícula. `profesionales.editar` con alcance "propio" (Profesional) permite editar **solo correo, teléfono y domicilio de la ficha vinculada a su propio usuario** (`profesional.usuario_id`). Disponibilidad, licencias y especialidades exigen alcance "todos".
+
+### D-033 · Vínculos (A2) y coberturas (A5)
+- **Decisión:** `vinculo_paciente` y `cobertura_paciente` con vigencia (`desde`/`hasta`); **no se borran, se finalizan**. Una `EXCLUDE` en la base impide dos vínculos de la misma persona con el mismo paciente que se superpongan, y dos coberturas del mismo financiador que se superpongan (409 `VINCULO_SUPERPUESTO` / `COBERTURA_SUPERPUESTA`). Un paciente puede tener **coberturas simultáneas de financiadores distintos** (obra social y particular); cuál rige para un turno lo resuelve la Etapa 5 (A6). Las marcas `es_responsable_legal`, `es_responsable_pago`, `accede_portal` y `recibe_avisos` son independientes; `accede_portal` y `recibe_avisos` solo se guardan (las usan las Fases 3 y 4). RN-11: la ficha informa `esMenor` (18 años, fecha de hoy en Córdoba; `null` sin fecha de nacimiento) y `tieneResponsableLegalVigente`; **la exigencia para el ingreso la aplica la Etapa 4**.
+- **Descartado:** una tabla por tipo de relación (tres tablas para lo mismo); borrar vínculos y coberturas (la facturación y la auditoría los necesitan).
+
+### D-034 · Catálogos: financiadores y especialidades
+- **Decisión:** nuevo recurso de permisos **`financiadores`** (la matriz de la sección 11 no lo traía): Administrador todo, Dirección y Administrativo ver, Coordinación ver/crear/editar; migración `20261202100100`. "Particular" es parte del sistema: no se renombra ni se desactiva. Un financiador desactivado no se ofrece para coberturas nuevas pero conserva las existentes. Las **especialidades** se administran con los permisos de `profesionales`. El seed carga valores **ficticios y provisorios** (D-011) hasta que CIEP responda sus especialidades y financiadores (P5, y P2 de la Fase 4).
+
+### D-035 · Profesional: tipo, usuario vinculado y modalidad de pago
+- **Decisión:** `tipo` ∈ CENTRO, DAI, AMBOS (una sola ficha si trabaja en los dos portales). `usuario_id` es opcional y único: vincula la ficha a un usuario y habilita el alcance "propio". Se inactiva (`estado`), no se elimina. RF-15: la modalidad de pago se agrega en la Fase 4 como tabla propia que referencia `profesional(persona_id)`; no hay nada en esta etapa.
+
+### D-036 · Fechas sin hora y "hoy" en Córdoba
+- **Decisión:** las columnas `date` se leen como texto "AAAA-MM-DD" (parser del driver) para que el día no se corra según la zona del servidor; `apps/api/src/core/time` concentra la conversión y calcula "hoy" en la base con `America/Argentina/Cordoba`. La disponibilidad semanal se guarda en minutos desde las 00:00 (hora de Córdoba) y la base impide franjas superpuestas del mismo día.
+
+### D-037 · `acceso_emergencia` queda sin clave foránea a `paciente` (completa D-027)
+- **Decisión:** se mantiene como referencia lógica, igual que la auditoría: es un registro de solo agregado que debe sobrevivir a cualquier cambio en la tabla de pacientes.
+
+### D-038 · Entorno de desarrollo: reiniciar los contenedores tras cambios grandes
+- **Decisión:** en Docker sobre macOS los observadores de archivos de `api` (tsx) y `web` (Vite) pueden no ver cambios hechos desde el host. Si una pantalla o ruta nueva no aparece: `docker compose restart api web` (documentado en el README).
+

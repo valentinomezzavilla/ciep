@@ -218,6 +218,7 @@ describe('A2 · RF-21 · vínculos persona–paciente', () => {
       .selectFrom('evento_auditoria')
       .select('detalle')
       .where('accion', '=', 'VINCULO_EDITADO')
+      .where('paciente_id', '=', pacienteId)
       .executeTakeFirstOrThrow();
     expect(evento.detalle).toEqual({
       campos: ['esResponsablePago', 'recibeAvisos'],
@@ -513,6 +514,7 @@ describe('A5 · RF-20 · coberturas con vigencia', () => {
       .selectFrom('evento_auditoria')
       .select('detalle')
       .where('accion', '=', 'COBERTURA_EDITADA')
+      .where('paciente_id', '=', pacienteId)
       .executeTakeFirstOrThrow();
     expect(evento.detalle).toEqual({ campos: ['plan', 'numeroAfiliado'] });
     expect(JSON.stringify(evento.detalle)).not.toContain('999');

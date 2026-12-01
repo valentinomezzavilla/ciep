@@ -22,13 +22,14 @@ Se completa al cerrar cada fase. Estado actual: Etapa 2 de la Fase 1 cerrada (20
 | Segundo factor | TOTP obligatorio para Administrador y Dirección, con códigos de respaldo y secreto cifrado | 2 | **Implementado** | |
 | Auditoría | Registro de solo agregado de accesos, cambios, exportaciones y accesos de emergencia | 2 | **Implementado** para accesos, cambios de usuarios y roles, segundo factor, denegaciones y emergencias (mecanismo). Lecturas clínicas y exportaciones se suman con sus módulos. Sin cadena de hashes (D-022): un superusuario de la base podría quitar el trigger | ⚖ plazo de conservación de los registros |
 | Acceso de emergencia | Lectura temporal con motivo obligatorio, auditada y solo agregada | 2, 6, 7 | **Parcial** (base y servicio; endpoint y aviso a Coordinación después) | ⚖ condiciones del acceso excepcional |
-| Integridad | Borrado lógico y versionado de lo clínico; sin eliminación física | 3 a 6 | Pendiente | |
+| Integridad | Borrado lógico y versionado de lo clínico; sin eliminación física | 3 a 6 | **Parcial**: pacientes, profesionales, vínculos, coberturas y licencias se archivan o finalizan, nunca se borran. Falta lo clínico (Etapas 4 a 6) | |
+| Acceso a datos personales | Abrir la ficha de un paciente queda auditado con usuario, paciente e IP; el alcance "propio" limita al profesional a su caseload | 3 | **Implementado** (el caseload llega en la Etapa 4; mientras tanto el Profesional no ve pacientes) | ⚖ definir si cada apertura de ficha debe auditarse |
 | Consentimiento | Registro de consentimientos con fecha, responsable y adjunto | 3, 4 | Pendiente | ⚖ formato y contenido |
 | Conservación de la historia clínica | El sistema no borra; el plazo mínimo de conservación lo define CIEP | 6 | **Abierto (P6)** | ⚖ |
 | Acceso del paciente o su responsable a su historia | Exportación a PDF con auditoría; el procedimiento lo define CIEP | 6 | **Abierto (P6)** | ⚖ |
 | Registro de la base de datos | Revisar la inscripción ante la autoridad de aplicación (Ley 25.326) | Cierre | **Abierto** | ⚖ |
 | Cifrado | HTTPS en tránsito; adjuntos cifrados en la aplicación; cifrado de disco y de copias | 1, 6, 9 | Pendiente | |
-| Minimización | Listados con identificación mínima; sin contenido clínico en logs ni mensajes | Todas | Pendiente | |
+| Minimización | Listados con identificación mínima; sin contenido clínico en logs ni mensajes | Todas | **Parcial**: listados de pacientes con solo nombre y documento; auditoría y logs sin datos personales (con tests). Falta lo clínico (Etapas 4 a 6) | |
 | Sesión | Expira a los 30 minutos de inactividad; cierre remoto | 1 | **Implementado** | |
 | Respaldo | Volcado diario, copia fuera del servidor, restauración probada | 9 | Pendiente | |
 | Monitoreo | `/health`, logs estructurados sin datos personales, alerta documentada | 1, 9 | Pendiente | |

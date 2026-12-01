@@ -1,8 +1,8 @@
 # PROGRESO
 
-**Fase activa: 1 · Núcleo y portal CENTRO CIEP** · **Etapa actual: 2 · Roles, permisos, auditoría y segundo factor (terminada, a la espera de aprobación)**
+**Fase activa: 1 · Núcleo y portal CENTRO CIEP** · **Etapa actual: 3 · Profesionales, pacientes, vínculos y coberturas (terminada, a la espera de aprobación)**
 
-Última actualización: 2026-12-01
+Última actualización: 2026-12-02
 
 ## Fases y etapas
 
@@ -14,8 +14,8 @@ Estados: pendiente · en curso · terminada · aprobada.
 | --- | --- | --- |
 | 0 | Plan, y creación de los archivos de trabajo | aprobada (2026-11-30) |
 | 1 | Base del proyecto, Docker Compose, migraciones, `/health`, login, selector de portal, usuarios | aprobada (2026-12-01) |
-| 2 | Roles, permisos, auditoría y segundo factor | **terminada** (2026-12-01), a la espera de "aprobado, seguí con la etapa 3" |
-| 3 | Profesionales, pacientes, vínculos y coberturas | pendiente |
+| 2 | Roles, permisos, auditoría y segundo factor | aprobada (2026-12-02) |
+| 3 | Profesionales, pacientes, vínculos y coberturas | **terminada** (2026-12-02), a la espera de "aprobado, seguí con la etapa 4" |
 | 4 | Admisiones y lista de espera | pendiente |
 | 5 | Agenda y turnos | pendiente |
 | 6 | Historial clínico | pendiente |
@@ -44,7 +44,21 @@ Estados: pendiente · en curso · terminada · aprobada.
 | RF-06 | Cubierto | Roles editables (crear, editar, archivar) con matriz recurso × acción × alcance; la matriz de la sección 11 está sembrada como datos |
 | RF-07 | Parcial | La base y el servicio están (tabla `acceso_emergencia`, motivo obligatorio, vencimiento configurable, auditado, solo lectura). El endpoint, el control "fuera del caseload" y la notificación a Coordinación llegan en las Etapas 6 y 7 (D-027) |
 | RF-08 | Cubierto | Consulta de auditoría por usuario, paciente, acción, categoría, resultado y fecha (días de Córdoba), paginada |
-| RN-15 | Parcial | El servidor entrega el alcance `propio`/`todos` de cada permiso; se aplica a pacientes e historial en las Etapas 3 y 6 |
+| RF-10 | Cubierto | Ficha del profesional: datos personales, matrícula, especialidades, tipo (Centro, DAI o ambos), estado y contacto; vínculo opcional con un usuario |
+| RF-11 | Cubierto | Disponibilidad semanal por franjas; la base impide superposiciones del mismo día |
+| RF-12 | Cubierto | Licencias, vacaciones y excepciones (se anulan, no se borran). El bloqueo efectivo de la agenda llega en la Etapa 5 |
+| RF-13 | Cubierto | Listar y buscar por texto, especialidad, tipo y estado |
+| RF-14 | **No** | El caseload necesita las asignaciones (RF-27): Etapa 4 (D-032) |
+| RF-15 | Cubierto (reserva) | Sin interfaz; la modalidad de pago se agrega en la Fase 4 como tabla propia (D-035) |
+| RF-20 | Cubierto | Ficha del paciente con contacto, cobertura y observaciones administrativas; listados con el mínimo dato |
+| RF-21 | Cubierto | Responsable legal o tutor mediante vínculos (A2) con marcas y vigencia |
+| RF-22 | Cubierto | Institución educativa como texto, lista para el portal DAI |
+| RF-28 | Cubierto | Aviso de posible duplicado por documento, con confirmación |
+| RF-29 | Cubierto | Archivo lógico y reactivación; nada se elimina |
+| A2 | Cubierto | `vinculo_paciente` con las cuatro marcas y vigencia |
+| A5 | Cubierto | Catálogo de financiadores (con "Particular") y `cobertura_paciente` con vigencia |
+| RN-11 | Parcial | La ficha informa `esMenor` y `tieneResponsableLegalVigente`; la exigencia para el ingreso la aplica la Etapa 4 |
+| RN-15 | Parcial | El alcance `propio` se aplica a pacientes y a la edición de contacto del profesional. El caseload llega en la Etapa 4 (hasta entonces el Profesional no ve pacientes: falla cerrado). Falta el historial (Etapa 6) |
 | RN-16 | Cubierta | Administrativo/Recepción sin permisos clínicos por defecto (test de la matriz) |
 | RN-17 | Cubierta (mecanismo) | Dirección con lectura clínica; `auditarLecturaClinica` registra antes de responder y falla si no puede registrar. Se monta en los endpoints clínicos de la Etapa 6 |
 | RN-21 | Cubierta | Sin rol en un portal no se ingresa a él (`PORTAL_NO_HABILITADO`), validado en el servidor |
@@ -66,24 +80,25 @@ npm install              # una vez
 npm run up               # levanta todo; en otra terminal: npm run db:seed
 ```
 
-Si venís de la Etapa 1, recreá los volúmenes de `node_modules` (se sumaron `otplib` y `qrcode`): `npm run down` y `docker volume rm ciep_node_modules_root ciep_node_modules_api ciep_node_modules_web ciep_node_modules_shared`.
+Si una pantalla o ruta nueva no aparece, reiniciá los contenedores de desarrollo: `docker compose restart api web` (D-038).
 
-Recorrido corto (usuarios ficticios, contraseña = `SEED_PASSWORD` del `.env`):
+Recorrido corto (usuarios y datos ficticios; contraseña = `SEED_PASSWORD` del `.env`):
 
-1. http://localhost:5173 → ingresar con `admin@ciep.example`. Como el rol exige segundo factor, pide **activar la verificación en dos pasos**: escanear el QR con una app de autenticación (o cargar el secreto a mano), ingresar el código y guardar los 10 códigos de respaldo.
-2. Cerrar sesión y volver a entrar: ahora pide el código de 6 dígitos (o uno de respaldo, que sirve una vez).
-3. En CENTRO → **Roles**: ver la matriz de cada rol (el Administrador tiene todo), editar **Coordinación** (por ejemplo darle `historial_clinico.crear` propio: la pantalla avisa que es un cambio clínico) y crear un rol propio.
-4. CENTRO → **Auditoría**: aparecen el ingreso, el segundo factor, la consulta a la auditoría y los cambios de roles, con IP y hora de Córdoba; probar los filtros.
-5. Ingresar con `profesional@ciep.example`: ve CENTRO sin Usuarios, Roles ni Auditoría (la API responde 403 y el intento queda auditado).
-6. En **Usuarios**, columna "Dos pasos": **Reiniciar dos pasos** deja a la persona sin el factor y corta sus sesiones.
-7. Fallar la contraseña (o el código de dos pasos) 5 veces: la cuenta se bloquea 15 minutos.
+1. Ingresar con `coordinacion@ciep.example` → CENTRO. El menú muestra **Pacientes**, **Profesionales** y **Financiadores**.
+2. **Pacientes**: 4 pacientes ficticios; el listado solo muestra nombre y documento. Buscar por apellido o por `90100001` (con o sin puntos). Abrir la ficha de **Lucas Ficticio**: datos, madre como responsable legal y de pago, y cobertura vigente.
+3. **Nuevo paciente** con el documento `90.100.001`: avisa del posible duplicado con el botón "Es otra persona, crear igual".
+4. En la ficha de Lucas: **Agregar vínculo** (persona nueva o ya cargada, con marcas), **Finalizar** un vínculo, **Agregar cobertura** (no deja superponer dos del mismo financiador) y **Archivar** (motivo opcional; en el listado aparece con "Ver archivados").
+5. **Profesionales**: filtrar por especialidad o tipo; abrir la ficha de **Marta Psicopedagoga**: editar disponibilidad semanal, registrar y anular una licencia, archivar y reactivar. El botón **Especialidades** administra el catálogo.
+6. **Financiadores**: crear, editar y desactivar; "Particular" es del sistema.
+7. Ingresar con `recepcion@ciep.example`: crea pacientes y ve a los profesionales solo con nombre, tipo y especialidades (sin matrícula ni contacto). Con `profesional@ciep.example`: no ve ningún paciente (hasta la Etapa 4) y edita solo su contacto en su propia ficha.
+8. Con `admin@ciep.example` (pide el segundo factor): **Auditoría** → filtrar por paciente y ver quién abrió la ficha y qué se cambió, sin datos personales en el detalle.
 
-## Resultado de los tests (2026-12-01)
+## Resultado de los tests (2026-12-02)
 
-- `npm test`: **API 127 de 127** (integración contra PostgreSQL real con el usuario de base de la aplicación: login, bloqueo, portales, recuperación, usuarios, sesiones, CSRF, Origin, `/health`, matriz de permisos por rol, roles, segundo factor, auditoría de solo agregado y acceso de emergencia) y **shared 3 de 3**.
-- Los 57 tests de la Etapa 1 siguen pasando (se ajustó uno: el Administrador ahora pasa por el segundo factor).
+- `npm test`: **API 192 de 192** (integración contra PostgreSQL real con el usuario de base de la aplicación; sumó 65: profesionales, disponibilidad, licencias, pacientes, duplicados, listados mínimos, archivo, alcance propio, vínculos, financiadores y coberturas) y **shared 11 de 11** (esquemas de persona, documento y franjas).
+- Los tests de las Etapas 1 y 2 (127) siguen pasando. Un test detectó y se corrigió un error real: al editar un vínculo, las marcas omitidas se reseteaban a falso por un valor por defecto del esquema.
 - `npm run lint`, `npm run typecheck` y `npm run build`: sin errores. `npm run format:check`: solo falla `README.md` desde antes de esta etapa (se formateó al actualizarlo).
-- Recorrido manual en el navegador (Chrome, contra el entorno de Docker): login → activación del segundo factor con QR → 10 códigos de respaldo → Roles (editor de matriz) → Auditoría con los eventos propios. Verificado.
+- Recorrido manual en el navegador (Chrome, contra Docker): lista de pacientes, ficha con vínculos y cobertura, aviso de duplicado al crear un paciente, lista de profesionales y editor de disponibilidad semanal. Verificado. No se recorrieron a mano las pantallas de financiadores, licencias, el diálogo de vínculos ni el de cobertura (los cubren los tests de la API).
 
 ## Migraciones nuevas
 
@@ -93,18 +108,23 @@ Recorrido corto (usuarios ficticios, contraseña = `SEED_PASSWORD` del `.env`):
 | `20261201100100_segundo_factor_y_emergencia.sql` | `usuario_totp`, `codigo_respaldo_2fa`, `sesion.segundo_factor_en` e `intentos_2fa`, `configuracion`, `acceso_emergencia` (solo agregado) |
 | `20261201100200_matriz_de_permisos.sql` | 51 permisos y la matriz completa por rol; `rol.activo`; código de rol con dígitos; nombre de rol único |
 | `20261201120000_administrador_todos_los_permisos.sql` | El Administrador recibe todos los permisos con alcance "todos" (D-029) |
+| `20261202100000_personas_profesionales_pacientes.sql` | `persona`, `especialidad`, `profesional`, `profesional_especialidad`, `disponibilidad`, `licencia`, `paciente`, `financiador` (con "Particular"), `cobertura_paciente` y `vinculo_paciente`, con `EXCLUDE` contra superposiciones |
+| `20261202100100_permisos_financiadores.sql` | Recurso `financiadores` en la matriz |
 
 Cambios de entorno: `DATABASE_URL` pasa a ser el usuario `ciep_api` de la aplicación; `MIGRATION_DATABASE_URL` es el dueño (migraciones, seed, tipos). Variables nuevas: `APP_DB_USER`, `APP_DB_PASSWORD`, `TOTP_ENCRYPTION_KEY`, `TOTP_ISSUER`. Comando nuevo: `npm run db:rol-app`. Detalle del modelo: `docs/modelo-datos.md`.
 
 ## Decisiones tomadas
 
-`docs/DECISIONES.md`: D-001 a D-012 (Etapa 0), D-013 a D-020 (Etapa 1) y D-021 a D-029 (Etapa 2; D-021 reemplaza a D-019; D-029 es del 2026-12-01 y modifica D-025 y A1).
+`docs/DECISIONES.md`: D-001 a D-012 (Etapa 0), D-013 a D-020 (Etapa 1) y D-021 a D-029 (Etapa 2; D-021 reemplaza a D-019; D-029 es del 2026-12-01 y modifica D-025 y A1) y D-030 a D-038 (Etapa 3).
 
 ## Pendientes y deuda técnica
 
 - **Antes de usar datos reales:** generar una `TOTP_ENCRYPTION_KEY` y un `APP_DB_PASSWORD` propios (los de `.env.example` son solo de desarrollo), `TRUST_PROXY=1` detrás de Caddy, y completar la Etapa 9 (HTTPS, respaldo). Con la Etapa 2 cerrada el sistema ya cumple los requisitos de auditoría y segundo factor que bloqueaban el uso de datos reales (D-018), pero **sigue siendo solo para datos ficticios hasta la revisión de seguridad de la Etapa 9**.
 - RF-07 completo: endpoint y control de caseload (Etapa 6) y notificación a Coordinación (Etapa 7).
-- Aplicar el alcance `propio` en pacientes, agenda e historial (Etapas 3, 5 y 6); `profesionales_datos_basicos` en la Etapa 3.
+- Caseload (RF-14, RF-27) y asignaciones: Etapa 4. Mientras tanto el Profesional no ve pacientes. Alcance `propio` en agenda e historial: Etapas 5 y 6.
+- Disponibilidad y licencias existen pero todavía no bloquean nada: la agenda (RN-04) las usa desde la Etapa 5.
+- Sin edición de un vínculo o cobertura más allá de marcas, contacto y finalizar desde la pantalla (la API acepta más cambios).
+- Especialidades y financiadores del seed son ficticios y provisorios hasta que CIEP responda.
 - Actualizar A1 en `PROMPT_CIEP_MAESTRO.md` y la sección 11 de `fase-1-centro.md` según D-029 (el Administrador tiene todo).
 - Cadena de hashes de la auditoría: no implementada (D-022). Se revisa si CIEP o un auditor la piden.
 - El enrolamiento del segundo factor se hace con la sesión de contraseña (D-024); el alta por invitación lo mitiga.
@@ -122,4 +142,4 @@ Cambios de entorno: `DATABASE_URL` pasa a ser el usuario `ciep_api` de la aplica
 
 ## Próxima tarea concreta
 
-Esperar el "aprobado, seguí con la etapa 3". Alcance de la Etapa 3: profesionales (ficha, especialidades, disponibilidad, licencias), pacientes (ficha y archivo), vínculos persona–paciente (A2) y coberturas con financiadores (A5), con la lectura de datos personales mínima en listados y aplicando el alcance `propio` y `profesionales_datos_basicos`. Criterio: alta, edición y archivo de fichas con vínculos y disponibilidad.
+Esperar el "aprobado, seguí con la etapa 4". Alcance de la Etapa 4: admisiones por estados con fecha, responsable y motivo (RF-23, RF-24, RN-10), lista de espera ordenada (RF-25, RN-22), consentimientos (RF-26, RN-12), asignación de profesional o equipo y caseload (RF-27, RF-14) —que además activa el alcance "propio" de pacientes (D-032)— y la exigencia de responsable legal para menores (RN-11). Criterio: una admisión recorre todos sus estados con motivo y responsable.

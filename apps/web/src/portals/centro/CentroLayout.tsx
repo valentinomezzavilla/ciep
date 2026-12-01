@@ -31,6 +31,16 @@ export function CentroLayout() {
           <NavLink to="/centro" end>
             Inicio
           </NavLink>
+          {puede(PORTALES.CENTRO, RECURSOS.PACIENTES, 'ver') && (
+            <NavLink to="/centro/pacientes">Pacientes</NavLink>
+          )}
+          {(puede(PORTALES.CENTRO, RECURSOS.PROFESIONALES, 'ver') ||
+            puede(PORTALES.CENTRO, RECURSOS.PROFESIONALES_DATOS_BASICOS, 'ver')) && (
+            <NavLink to="/centro/profesionales">Profesionales</NavLink>
+          )}
+          {puede(PORTALES.CENTRO, RECURSOS.FINANCIADORES, 'ver') && (
+            <NavLink to="/centro/financiadores">Financiadores</NavLink>
+          )}
           {puede(PORTALES.CENTRO, RECURSOS.USUARIOS, 'ver') && (
             <NavLink to="/centro/usuarios">Usuarios</NavLink>
           )}

@@ -35,6 +35,8 @@ npm run db:seed
 
 Los roles Administrador y Dirección exigen **verificación en dos pasos**: la primera vez que ingresan la app les pide activarla (QR + código de 6 dígitos + códigos de respaldo). Si cambiás de máquina o actualizás desde la Etapa 1, recreá los volúmenes de `node_modules` de Compose: `npm run down` y `docker volume rm ciep_node_modules_root ciep_node_modules_api ciep_node_modules_web ciep_node_modules_shared`.
 
+Si una pantalla o ruta nueva no aparece, reiniciá los contenedores de desarrollo: `docker compose restart api web` (los observadores de archivos de Docker en macOS a veces no ven los cambios).
+
 Usuarios de ejemplo (todos con la contraseña `SEED_PASSWORD` de tu `.env`): `admin@`, `direccion@`, `coordinacion@`, `recepcion@`, `profesional@` y `profesional.dai@ciep.example`; además `baja@` (inactivo) y `pendiente@` (sin contraseña).
 
 ## Comandos

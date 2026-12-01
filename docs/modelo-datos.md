@@ -1,6 +1,6 @@
 # Modelo de datos
 
-Modelo entidad–relación de la **Fase 1**, con los ajustes A2 a A9. Se actualiza fase por fase. Última actualización: 2026-12-01 (Etapa 2 implementada).
+Modelo entidad–relación de la **Fase 1**, con los ajustes A2 a A9. Se actualiza fase por fase. Última actualización: 2026-12-02 (Etapa 3 implementada).
 
 ## Convenciones
 
@@ -188,3 +188,17 @@ Implementado: `evento_auditoria`, `usuario_totp`, `codigo_respaldo_2fa`, `config
 - `configuracion`: clave, valor jsonb, descripción. Clave inicial `acceso_emergencia_minutos` = 120.
 - `rol.activo` y nombre único sin distinguir mayúsculas; `rol.codigo` admite dígitos. `permiso`: 17 recursos y 51 combinaciones recurso/acción (incluye `profesionales_datos_basicos`).
 - Roles de base de datos: `ciep_app` (grupo, sin login) y `ciep_api` (login de la API, creado por `db:rol-app`). Ver D-021.
+
+### Etapa 3 (migraciones `20261202100000` y `20261202100100`)
+
+Implementado: `persona`, `especialidad`, `profesional`, `profesional_especialidad`, `disponibilidad`, `licencia`, `paciente`, `financiador`, `cobertura_paciente`, `vinculo_paciente` y el recurso de permisos `financiadores`.
+
+- `persona`: nombre, apellido, `documento_tipo` y `documento_numero` (van juntos o ninguno; sin unicidad: RF-28 advierte), `fecha_nacimiento`, `email` (citext), teléfono y domicilio.
+- `profesional` (PK = `persona_id`): `usuario_id` único y opcional, `matricula`, `tipo` ∈ CENTRO, DAI, AMBOS, `estado` ∈ ACTIVO, INACTIVO, `sede_id` reservado (AD-10).
+- `disponibilidad`: `dia_semana` 1 a 7, `minuto_desde` y `minuto_hasta` (0 a 1440); `EXCLUDE` gist impide franjas superpuestas del mismo profesional y día. `licencia`: tipo, `desde`, `hasta`, motivo y anulación lógica.
+- `paciente` (PK = `persona_id`): `institucion_educativa` (texto), `observaciones` administrativas, `archivado_en`, `archivado_por` y `motivo_archivo`, `sede_id` reservado. Sin `estado` hasta la Etapa 4.
+- `financiador`: nombre único (sin distinguir mayúsculas), tipo ∈ OBRA_SOCIAL, PREPAGA, PROGRAMA_ESTATAL, PARTICULAR, CUIT opcional, `activo`, `es_sistema`. "Particular" lo crea la migración.
+- `cobertura_paciente`: financiador, plan, número de afiliado, `vigente_desde`, `vigente_hasta`; `EXCLUDE` impide superposición por paciente y financiador.
+- `vinculo_paciente` (A2): `tipo_vinculo`, las cuatro marcas, `desde`, `hasta`; `EXCLUDE` impide superponer a la misma persona con el mismo paciente; un paciente no se vincula consigo mismo.
+- Todas las claves foráneas son `RESTRICT`; los registros se finalizan, anulan o archivan, nunca se eliminan.
+

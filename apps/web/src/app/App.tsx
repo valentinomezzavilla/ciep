@@ -3,6 +3,11 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-route
 import { CentroLayout } from '../portals/centro/CentroLayout';
 import { Inicio } from '../portals/centro/Inicio';
 import { AuditoriaPage } from '../portals/centro/auditoria/AuditoriaPage';
+import { FinanciadoresPage } from '../portals/centro/financiadores/FinanciadoresPage';
+import { PacienteFicha } from '../portals/centro/pacientes/PacienteFicha';
+import { PacientesPage } from '../portals/centro/pacientes/PacientesPage';
+import { ProfesionalFicha } from '../portals/centro/profesionales/ProfesionalFicha';
+import { ProfesionalesPage } from '../portals/centro/profesionales/ProfesionalesPage';
 import { RolesPage } from '../portals/centro/roles/RolesPage';
 import { UsuariosPage } from '../portals/centro/usuarios/UsuariosPage';
 import { ProximamenteDai } from '../portals/dai/ProximamenteDai';
@@ -24,22 +29,23 @@ function RequiereSesion({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
-/** El frontend solo oculta opciones; el servidor valida cada petición (AD-04). */
+/** El frontend solo oculta opciones; el servidor valida cada petición (AD-04). Alcanza con uno de los permisos. */
 function RequierePermiso({
   recurso,
   accion,
+  o,
   children,
 }: {
   recurso: string;
   accion: string;
+  /** Alternativa: otro [recurso, acción] que también habilita la pantalla. */
+  o?: [string, string];
   children: React.ReactNode;
 }) {
   const { puede } = useAuth();
-  return puede(PORTALES.CENTRO, recurso, accion) ? (
-    <>{children}</>
-  ) : (
-    <Navigate to="/centro" replace />
-  );
+  const permitido =
+    puede(PORTALES.CENTRO, recurso, accion) || (o ? puede(PORTALES.CENTRO, o[0], o[1]) : false);
+  return permitido ? <>{children}</> : <Navigate to="/centro" replace />;
 }
 
 function Raiz() {
@@ -94,6 +100,54 @@ export function App() {
               element={
                 <RequierePermiso recurso={RECURSOS.USUARIOS} accion="ver">
                   <RolesPage />
+                </RequierePermiso>
+              }
+            />
+            <Route
+              path="pacientes"
+              element={
+                <RequierePermiso recurso={RECURSOS.PACIENTES} accion="ver">
+                  <PacientesPage />
+                </RequierePermiso>
+              }
+            />
+            <Route
+              path="pacientes/:id"
+              element={
+                <RequierePermiso recurso={RECURSOS.PACIENTES} accion="ver">
+                  <PacienteFicha />
+                </RequierePermiso>
+              }
+            />
+            <Route
+              path="profesionales"
+              element={
+                <RequierePermiso
+                  recurso={RECURSOS.PROFESIONALES}
+                  accion="ver"
+                  o={[RECURSOS.PROFESIONALES_DATOS_BASICOS, 'ver']}
+                >
+                  <ProfesionalesPage />
+                </RequierePermiso>
+              }
+            />
+            <Route
+              path="profesionales/:id"
+              element={
+                <RequierePermiso
+                  recurso={RECURSOS.PROFESIONALES}
+                  accion="ver"
+                  o={[RECURSOS.PROFESIONALES_DATOS_BASICOS, 'ver']}
+                >
+                  <ProfesionalFicha />
+                </RequierePermiso>
+              }
+            />
+            <Route
+              path="financiadores"
+              element={
+                <RequierePermiso recurso={RECURSOS.FINANCIADORES} accion="ver">
+                  <FinanciadoresPage />
                 </RequierePermiso>
               }
             />
