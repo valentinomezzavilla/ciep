@@ -9,7 +9,31 @@ export type Generated<T> = T extends ColumnType<infer S, infer I, infer U>
   ? ColumnType<S, I | undefined, U>
   : ColumnType<T, T | undefined, T>;
 
+export type Int8 = ColumnType<string, bigint | number | string, bigint | number | string>;
+
+export type Json = JsonValue;
+
+export type JsonArray = JsonValue[];
+
+export type JsonObject = {
+  [x: string]: JsonValue | undefined;
+};
+
+export type JsonPrimitive = boolean | number | string | null;
+
+export type JsonValue = JsonArray | JsonObject | JsonPrimitive;
+
 export type Timestamp = ColumnType<Date, Date | string, Date | string>;
+
+export interface AccesoEmergencia {
+  concedido_en: Generated<Timestamp>;
+  expira_en: Timestamp;
+  id: Generated<string>;
+  ip: string | null;
+  motivo: string;
+  paciente_id: string;
+  usuario_id: string;
+}
 
 export interface AccesoUsuario {
   creado_en: Generated<Timestamp>;
@@ -26,6 +50,40 @@ export interface CodigoRecuperacion {
   token_hash: string;
   usado_en: Timestamp | null;
   usuario_id: string;
+}
+
+export interface CodigoRespaldo2fa {
+  codigo_hash: string;
+  creado_en: Generated<Timestamp>;
+  id: Generated<string>;
+  usado_en: Timestamp | null;
+  usuario_id: string;
+}
+
+export interface Configuracion {
+  actualizado_en: Generated<Timestamp>;
+  actualizado_por: string | null;
+  clave: string;
+  descripcion: string;
+  valor: Json;
+}
+
+export interface EventoAuditoria {
+  accion: string;
+  categoria: string;
+  /**
+   * Solo identificadores y nombres de campos. Nunca contenido clínico ni datos personales (RNF-04).
+   */
+  detalle: Generated<Json>;
+  id: Generated<Int8>;
+  ip: string | null;
+  ocurrio_en: Generated<Timestamp>;
+  paciente_id: string | null;
+  portal: string | null;
+  recurso: string | null;
+  recurso_id: string | null;
+  resultado: Generated<string>;
+  usuario_id: string | null;
 }
 
 export interface Permiso {
@@ -49,6 +107,7 @@ export interface Portal {
 }
 
 export interface Rol {
+  activo: Generated<boolean>;
   codigo: string;
   creado_en: Generated<Timestamp>;
   descripcion: string | null;
@@ -72,8 +131,10 @@ export interface Sesion {
   csrf_token: string;
   expira_absoluta_en: Timestamp;
   id: Generated<string>;
+  intentos_2fa: Generated<number>;
   ip: string | null;
   revocada_en: Timestamp | null;
+  segundo_factor_en: Timestamp | null;
   token_hash: string;
   ultima_actividad_en: Generated<Timestamp>;
   user_agent: string | null;
@@ -94,9 +155,24 @@ export interface Usuario {
   ultimo_ingreso_en: Timestamp | null;
 }
 
+export interface UsuarioTotp {
+  confirmado_en: Timestamp | null;
+  creado_en: Generated<Timestamp>;
+  secreto_cifrado: string;
+  /**
+   * Último paso de tiempo aceptado: un código no se puede usar dos veces (anti repetición).
+   */
+  ultimo_paso: Int8 | null;
+  usuario_id: string;
+}
+
 export interface DB {
+  acceso_emergencia: AccesoEmergencia;
   acceso_usuario: AccesoUsuario;
   codigo_recuperacion: CodigoRecuperacion;
+  codigo_respaldo_2fa: CodigoRespaldo2fa;
+  configuracion: Configuracion;
+  evento_auditoria: EventoAuditoria;
   permiso: Permiso;
   pgmigrations: Pgmigrations;
   portal: Portal;
@@ -104,4 +180,5 @@ export interface DB {
   rol_permiso: RolPermiso;
   sesion: Sesion;
   usuario: Usuario;
+  usuario_totp: UsuarioTotp;
 }

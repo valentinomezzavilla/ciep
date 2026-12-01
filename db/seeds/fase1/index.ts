@@ -84,9 +84,9 @@ async function main() {
   if (process.env.NODE_ENV === 'production') {
     throw new Error('El seed de desarrollo no se ejecuta en producción.');
   }
-  const databaseUrl = process.env.DATABASE_URL;
+  const databaseUrl = process.env.MIGRATION_DATABASE_URL;
   const password = process.env.SEED_PASSWORD;
-  if (!databaseUrl) throw new Error('Falta DATABASE_URL');
+  if (!databaseUrl) throw new Error('Falta MIGRATION_DATABASE_URL');
   if (!password || password.length < 12)
     throw new Error('SEED_PASSWORD debe tener al menos 12 caracteres');
 

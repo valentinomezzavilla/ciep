@@ -9,10 +9,11 @@
     "start": "node dist/server.js",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "db:migrate": "node --env-file-if-exists=../../.env ../../node_modules/node-pg-migrate/bin/node-pg-migrate.js up -m ../../db/migrations -j sql --migrations-table pgmigrations",
-    "db:rollback": "node --env-file-if-exists=../../.env ../../node_modules/node-pg-migrate/bin/node-pg-migrate.js down -m ../../db/migrations -j sql --migrations-table pgmigrations",
+    "db:migrate": "node --env-file-if-exists=../../.env ../../node_modules/node-pg-migrate/bin/node-pg-migrate.js up -m ../../db/migrations -j sql --migrations-table pgmigrations --database-url-var MIGRATION_DATABASE_URL",
+    "db:rollback": "node --env-file-if-exists=../../.env ../../node_modules/node-pg-migrate/bin/node-pg-migrate.js down -m ../../db/migrations -j sql --migrations-table pgmigrations --database-url-var MIGRATION_DATABASE_URL",
+    "db:rol-app": "node --env-file-if-exists=../../.env --import tsx ../../db/scripts/crear-rol-app.ts",
     "db:seed": "node --env-file-if-exists=../../.env --import tsx ../../db/seeds/fase1/index.ts",
-    "db:tipos": "node --env-file-if-exists=../../.env ../../node_modules/kysely-codegen/dist/cli/bin.js --dialect postgres --out-file src/core/db/tipos.ts"
+    "db:tipos": "node --env-file-if-exists=../../.env ../../node_modules/kysely-codegen/dist/cli/bin.js --dialect postgres --url \"env(MIGRATION_DATABASE_URL)\" --out-file src/core/db/tipos.ts"
   },
   "dependencies": {
     "@ciep/shared": "^0.1.0",
@@ -23,6 +24,7 @@
     "helmet": "^8.3.0",
     "kysely": "^0.29.9",
     "nodemailer": "^10.6.2",
+    "otplib": "^13.6.0",
     "pg": "^8.23.1",
     "pino": "^10.4.0",
     "pino-http": "^11.0.0",

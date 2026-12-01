@@ -16,6 +16,7 @@
     "down": "docker compose down",
     "dev:infra": "docker compose up -d db db_test mailpit",
     "db:migrate": "npm run db:migrate -w @ciep/api",
+    "db:rol-app": "npm run db:rol-app -w @ciep/api",
     "db:seed": "npm run db:seed -w @ciep/api",
     "db:tipos": "npm run db:tipos -w @ciep/api",
     "dev:api": "npm run dev -w @ciep/api",

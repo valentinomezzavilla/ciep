@@ -60,9 +60,11 @@ services:
 
   migrate:
     <<: *node-dev
-    command: npm run db:migrate
+    command: sh -c "npm run db:migrate && npm run db:rol-app"
     environment:
-      DATABASE_URL: postgres://${POSTGRES_USER:-ciep}:${POSTGRES_PASSWORD:-ciep_dev}@db:5432/${POSTGRES_DB:-ciep}
+      MIGRATION_DATABASE_URL: postgres://${POSTGRES_USER:-ciep}:${POSTGRES_PASSWORD:-ciep_dev}@db:5432/${POSTGRES_DB:-ciep}
+      APP_DB_USER: ${APP_DB_USER:-ciep_api}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:-ciep_app_dev}
     depends_on:
       db:
         condition: service_healthy
@@ -73,7 +75,9 @@ services:
     environment:
       NODE_ENV: development
       API_PORT: 3000
-      DATABASE_URL: postgres://${POSTGRES_USER:-ciep}:${POSTGRES_PASSWORD:-ciep_dev}@db:5432/${POSTGRES_DB:-ciep}
+      DATABASE_URL: postgres://${APP_DB_USER:-ciep_api}:${APP_DB_PASSWORD:-ciep_app_dev}@db:5432/${POSTGRES_DB:-ciep}
+      TOTP_ENCRYPTION_KEY: ${TOTP_ENCRYPTION_KEY:-ZGV2LW9ubHktY2xhdmUtdG90cC1jaWVwLTMyYnl0ZXM=}
+      TOTP_ISSUER: ${TOTP_ISSUER:-CIEP}
       APP_URL: ${APP_URL:-http://localhost:5173}
       SMTP_HOST: mailpit
       SMTP_PORT: 1025

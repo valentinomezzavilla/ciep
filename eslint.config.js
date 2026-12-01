@@ -29,7 +29,7 @@ export default tseslint.config(
     rules: reactHooks.configs.recommended.rules,
   },
   {
-    files: ['db/seeds/**/*.ts', 'apps/api/src/scripts/**/*.ts', 'apps/api/test/**/*.ts'],
+    files: ['db/seeds/**/*.ts', 'db/scripts/**/*.ts', 'apps/api/src/scripts/**/*.ts', 'apps/api/test/**/*.ts'],
     rules: { 'no-console': 'off' },
   },
 );
