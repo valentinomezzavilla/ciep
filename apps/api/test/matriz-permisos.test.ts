@@ -32,6 +32,7 @@ const MATRIZ: Record<string, Record<string, string>> = {
     equipos: 'V C E A',
     mensajes: 'V C',
     reportes: 'V',
+    financiadores: 'V C E A',
   },
   DIRECCION: {
     usuarios: 'V',
@@ -50,6 +51,7 @@ const MATRIZ: Record<string, Record<string, string>> = {
     equipos: 'V',
     mensajes: 'V C',
     reportes: 'V',
+    financiadores: 'V',
   },
   COORDINACION: {
     reglas_alerta: 'V C E',
@@ -66,6 +68,7 @@ const MATRIZ: Record<string, Record<string, string>> = {
     equipos: 'V C E A',
     mensajes: 'V C',
     reportes: 'V',
+    financiadores: 'V C E',
   },
   ADMINISTRATIVO: {
     profesionales_datos_basicos: 'V',
@@ -77,6 +80,7 @@ const MATRIZ: Record<string, Record<string, string>> = {
     consultorios: 'V',
     equipos: 'V',
     mensajes: 'V C',
+    financiadores: 'V',
   },
   PROFESIONAL: {
     profesionales: 'V E*',

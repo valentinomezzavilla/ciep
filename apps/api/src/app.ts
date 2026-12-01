@@ -11,6 +11,9 @@ import { rutasCatalogos } from './modules/acceso/catalogos.routes';
 import { rutasRoles } from './modules/acceso/roles.routes';
 import { rutasUsuarios } from './modules/acceso/usuarios.routes';
 import { rutasAuditoria } from './modules/auditoria/auditoria.routes';
+import { rutasFinanciadores } from './modules/financiadores/financiadores.routes';
+import { rutasPacientes } from './modules/pacientes/pacientes.routes';
+import { rutasProfesionales } from './modules/profesionales/profesionales.routes';
 
 /** A11: responde si la API y la base están vivas. Sin datos del sistema ni de las personas. */
 const salud =
@@ -42,6 +45,9 @@ export function crearApp(deps: Deps): Express {
   api.use('/usuarios', rutasUsuarios(deps));
   api.use('/roles', rutasRoles(deps));
   api.use('/auditoria', rutasAuditoria(deps));
+  api.use('/financiadores', rutasFinanciadores(deps));
+  api.use('/profesionales', rutasProfesionales(deps));
+  api.use('/pacientes', rutasPacientes(deps));
   api.use('/', rutasCatalogos(deps));
 
   app.get('/health', salud(deps));

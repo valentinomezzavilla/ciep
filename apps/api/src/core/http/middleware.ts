@@ -117,4 +117,31 @@ export const exigirPermiso =
     next();
   };
 
+/** Portal habilitado y al menos uno de los permisos [recurso, acción]. Sirve cuando un recurso tiene una versión completa y otra básica. */
+export const exigirAlgunPermiso =
+  (deps: Deps, codigoPortal: string, pares: [string, Accion][]): RequestHandler =>
+  async (req, _res, next) => {
+    const portal = (await portalesDe(deps, req)).find((p) => p.codigo === codigoPortal);
+    if (!portal) throw prohibido('PORTAL_NO_HABILITADO', 'No tenés acceso a este portal');
+    if (!portal.disponible) {
+      throw new ErrorApp(403, 'PORTAL_NO_DISPONIBLE', 'Este portal todavía no está disponible');
+    }
+    if (!pares.some(([recurso, accion]) => tienePermiso(portal, recurso, accion))) {
+      await auditar(deps.db, {
+        accion: 'PERMISO_DENEGADO',
+        actor: actorDe(req, codigoPortal),
+        resultado: 'DENEGADO',
+        recurso: pares[0]?.[0],
+        detalle: { accion: pares[0]?.[1] },
+      }).catch((err: unknown) =>
+        deps.logger.error(
+          { err: { message: (err as Error).message } },
+          'no se pudo auditar un acceso denegado',
+        ),
+      );
+      throw prohibido();
+    }
+    next();
+  };
+
 export const portalesDelRequest = portalesDe;

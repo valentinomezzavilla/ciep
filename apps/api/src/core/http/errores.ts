@@ -8,6 +8,8 @@ export class ErrorApp extends Error {
     readonly codigo: string,
     mensaje: string,
     readonly campos?: Record<string, string>,
+    /** Datos adicionales para el cliente (p. ej. los posibles duplicados de un paciente). */
+    readonly extra?: Record<string, unknown>,
   ) {
     super(mensaje);
   }
@@ -53,9 +55,9 @@ export const rutaNoEncontrada: RequestHandler = (_req, _res, next) => {
 export function manejarErrores(logger: Logger): ErrorRequestHandler {
   return (err, req, res, _next) => {
     if (err instanceof ErrorApp) {
-      res
-        .status(err.estado)
-        .json({ error: { code: err.codigo, message: err.message, campos: err.campos } });
+      res.status(err.estado).json({
+        error: { code: err.codigo, message: err.message, campos: err.campos, extra: err.extra },
+      });
       return;
     }
     if (err instanceof SyntaxError && 'body' in err) {

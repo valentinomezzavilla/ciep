@@ -42,6 +42,18 @@ export interface AccesoUsuario {
   usuario_id: string;
 }
 
+export interface CoberturaPaciente {
+  actualizada_en: Generated<Timestamp>;
+  creada_en: Generated<Timestamp>;
+  financiador_id: string;
+  id: Generated<string>;
+  numero_afiliado: string | null;
+  paciente_id: string;
+  plan: string | null;
+  vigente_desde: Timestamp;
+  vigente_hasta: Timestamp | null;
+}
+
 export interface CodigoRecuperacion {
   creado_en: Generated<Timestamp>;
   expira_en: Timestamp;
@@ -68,6 +80,21 @@ export interface Configuracion {
   valor: Json;
 }
 
+export interface Disponibilidad {
+  dia_semana: number;
+  id: Generated<string>;
+  minuto_desde: number;
+  minuto_hasta: number;
+  profesional_id: string;
+}
+
+export interface Especialidad {
+  activo: Generated<boolean>;
+  creado_en: Generated<Timestamp>;
+  id: Generated<string>;
+  nombre: string;
+}
+
 export interface EventoAuditoria {
   accion: string;
   categoria: string;
@@ -86,10 +113,65 @@ export interface EventoAuditoria {
   usuario_id: string | null;
 }
 
+export interface Financiador {
+  activo: Generated<boolean>;
+  creado_en: Generated<Timestamp>;
+  cuit: string | null;
+  es_sistema: Generated<boolean>;
+  id: Generated<string>;
+  nombre: string;
+  tipo: string;
+}
+
+export interface Licencia {
+  anulada_en: Timestamp | null;
+  anulada_por: string | null;
+  creada_en: Generated<Timestamp>;
+  creada_por: string | null;
+  desde: Timestamp;
+  hasta: Timestamp;
+  id: Generated<string>;
+  motivo: string | null;
+  profesional_id: string;
+  tipo: string;
+}
+
+export interface Paciente {
+  actualizado_en: Generated<Timestamp>;
+  archivado_en: Timestamp | null;
+  archivado_por: string | null;
+  creado_en: Generated<Timestamp>;
+  /**
+   * RF-22: texto libre. La Fase 2 (DAI) lo reemplaza por una institución del catálogo sin romper este campo.
+   */
+  institucion_educativa: string | null;
+  motivo_archivo: string | null;
+  /**
+   * Observaciones ADMINISTRATIVAS. Lo clínico vive en el historial (Etapa 6), nunca acá.
+   */
+  observaciones: string | null;
+  persona_id: string;
+  sede_id: string | null;
+}
+
 export interface Permiso {
   accion: string;
   id: Generated<string>;
   recurso: string;
+}
+
+export interface Persona {
+  actualizado_en: Generated<Timestamp>;
+  apellido: string;
+  creado_en: Generated<Timestamp>;
+  documento_numero: string | null;
+  documento_tipo: string | null;
+  domicilio: string | null;
+  email: string | null;
+  fecha_nacimiento: Timestamp | null;
+  id: Generated<string>;
+  nombre: string;
+  telefono: string | null;
 }
 
 export interface Pgmigrations {
@@ -104,6 +186,29 @@ export interface Portal {
   id: Generated<string>;
   nombre: string;
   orden: Generated<number>;
+}
+
+export interface Profesional {
+  actualizado_en: Generated<Timestamp>;
+  creado_en: Generated<Timestamp>;
+  estado: Generated<string>;
+  inactivado_en: Timestamp | null;
+  matricula: string | null;
+  persona_id: string;
+  /**
+   * AD-10: reservado, sin lógica activa.
+   */
+  sede_id: string | null;
+  tipo: string;
+  /**
+   * Usuario que se vincula a la ficha. Habilita el alcance "propio" (agenda, caseload, datos de contacto).
+   */
+  usuario_id: string | null;
+}
+
+export interface ProfesionalEspecialidad {
+  especialidad_id: string;
+  profesional_id: string;
 }
 
 export interface Rol {
@@ -166,19 +271,44 @@ export interface UsuarioTotp {
   usuario_id: string;
 }
 
+export interface VinculoPaciente {
+  accede_portal: Generated<boolean>;
+  actualizado_en: Generated<Timestamp>;
+  creado_en: Generated<Timestamp>;
+  desde: Timestamp;
+  es_responsable_legal: Generated<boolean>;
+  es_responsable_pago: Generated<boolean>;
+  hasta: Timestamp | null;
+  id: Generated<string>;
+  paciente_id: string;
+  persona_id: string;
+  recibe_avisos: Generated<boolean>;
+  tipo_vinculo: string;
+}
+
 export interface DB {
   acceso_emergencia: AccesoEmergencia;
   acceso_usuario: AccesoUsuario;
+  cobertura_paciente: CoberturaPaciente;
   codigo_recuperacion: CodigoRecuperacion;
   codigo_respaldo_2fa: CodigoRespaldo2fa;
   configuracion: Configuracion;
+  disponibilidad: Disponibilidad;
+  especialidad: Especialidad;
   evento_auditoria: EventoAuditoria;
+  financiador: Financiador;
+  licencia: Licencia;
+  paciente: Paciente;
   permiso: Permiso;
+  persona: Persona;
   pgmigrations: Pgmigrations;
   portal: Portal;
+  profesional: Profesional;
+  profesional_especialidad: ProfesionalEspecialidad;
   rol: Rol;
   rol_permiso: RolPermiso;
   sesion: Sesion;
   usuario: Usuario;
   usuario_totp: UsuarioTotp;
+  vinculo_paciente: VinculoPaciente;
 }

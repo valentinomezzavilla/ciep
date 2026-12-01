@@ -20,6 +20,10 @@ export const RECURSOS = {
   AUDITORIA: 'auditoria',
   HISTORIAL_CLINICO: 'historial_clinico',
   PLAN_TERAPEUTICO: 'plan_terapeutico',
+  PROFESIONALES: 'profesionales',
+  PROFESIONALES_DATOS_BASICOS: 'profesionales_datos_basicos',
+  PACIENTES: 'pacientes',
+  FINANCIADORES: 'financiadores',
 } as const;
 
 export const LARGO_MIN_PASSWORD = 12;
@@ -153,5 +157,10 @@ export interface SesionListada {
 }
 
 export interface ErrorApi {
-  error: { code: string; message: string; campos?: Record<string, string> };
+  error: {
+    code: string;
+    message: string;
+    campos?: Record<string, string>;
+    extra?: Record<string, unknown>;
+  };
 }

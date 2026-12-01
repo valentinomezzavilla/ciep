@@ -103,6 +103,10 @@ export function crearContexto(entorno: Record<string, string> = {}): Contexto {
  */
 export async function limpiarUsuarios(db: Db) {
   await sql`TRUNCATE usuario CASCADE`.execute(db);
+  // Etapa 3: personas y todo lo que cuelga de ellas; los catálogos propios de los tests se borran, "Particular" queda.
+  await sql`TRUNCATE persona CASCADE`.execute(db);
+  await sql`DELETE FROM especialidad`.execute(db);
+  await sql`DELETE FROM financiador WHERE NOT es_sistema`.execute(db);
   await sql`DELETE FROM rol_permiso WHERE rol_id IN (SELECT id FROM rol WHERE NOT es_sistema)`.execute(
     db,
   );
@@ -266,4 +270,11 @@ export async function entrarSinSegundoFactor(
     respuesta,
     cliente: new Cliente(agente, respuesta.body.csrfToken, respuesta.body.usuario?.id),
   };
+}
+
+/** Crea un usuario con ese rol en CENTRO e inicia sesión (completa el segundo factor si el rol lo exige). */
+export async function entrarComo(ctx: Contexto, rol: string): Promise<Cliente> {
+  const correo = `${rol.toLowerCase()}@ciep.example`;
+  await crearUsuarioDePrueba(ctx.db, { correo, accesos: [{ portal: 'CENTRO', rol }] });
+  return entrar(ctx.app, correo);
 }

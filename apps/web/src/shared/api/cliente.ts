@@ -6,6 +6,7 @@ export class ErrorDeApi extends Error {
     readonly codigo: string,
     mensaje: string,
     readonly campos?: Record<string, string>,
+    readonly extra?: Record<string, unknown>,
   ) {
     super(mensaje);
   }
@@ -61,6 +62,7 @@ export async function api<T = void>(
       error?.code ?? 'ERROR',
       error?.message ?? 'Ocurrió un error inesperado',
       error?.campos,
+      error?.extra,
     );
   }
   return datos as T;
