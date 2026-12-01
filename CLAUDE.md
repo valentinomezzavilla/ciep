@@ -23,16 +23,17 @@ La fase activa y la etapa actual están **siempre** en `docs/PROGRESO.md` (prime
 
 ## Documentación (`docs/`)
 
-| Archivo                  | Contenido                                                                               |
-| ------------------------ | --------------------------------------------------------------------------------------- |
-| `PROMPT_CIEP_MAESTRO.md` | Reglas permanentes y fases                                                              |
-| `fase-1-centro.md`       | Fase 1: RF, RNF, CU, RN, AD                                                             |
-| `fase-2-dai.md`          | Fase 2: RF-D, RNF-D, CU-D, RN-D, AD-D                                                   |
-| `fases-3-4-5.md`         | Fase 3 (RF-I…), Fase 4 (RF-F…), Fase 5 (no se desarrolla)                               |
-| `PROGRESO.md`            | Fase activa, estado por etapa, requisitos cubiertos, pendientes, próxima tarea          |
-| `DECISIONES.md`          | Cada decisión con fecha, motivo y alternativas descartadas                              |
-| `CUMPLIMIENTO.md`        | Medidas técnicas vinculadas a la normativa; lo que requiere validación legal o contable |
-| `modelo-datos.md`        | Modelo entidad–relación en Mermaid, actualizado fase por fase                           |
+| Archivo                  | Contenido                                                                                       |
+| ------------------------ | ----------------------------------------------------------------------------------------------- |
+| `PROMPT_CIEP_MAESTRO.md` | Reglas permanentes y fases                                                                      |
+| `fase-1-centro.md`       | Fase 1: RF, RNF, CU, RN, AD                                                                     |
+| `fase-2-dai.md`          | Fase 2: RF-D, RNF-D, CU-D, RN-D, AD-D                                                           |
+| `fases-3-4-5.md`         | Fase 3 (RF-I…), Fase 4 (RF-F…), Fase 5 (no se desarrolla)                                       |
+| `faltantes.md`           | Decisiones que conviene revisar. Si el usuario pregunta "qué falta", responder con su contenido |
+| `PROGRESO.md`            | Fase activa, estado por etapa, requisitos cubiertos, pendientes, próxima tarea                  |
+| `DECISIONES.md`          | Cada decisión con fecha, motivo y alternativas descartadas                                      |
+| `CUMPLIMIENTO.md`        | Medidas técnicas vinculadas a la normativa; lo que requiere validación legal o contable         |
+| `modelo-datos.md`        | Modelo entidad–relación en Mermaid, actualizado fase por fase                                   |
 
 ## Stack (se mantiene en todas las fases)
 
