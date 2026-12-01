@@ -26,7 +26,7 @@ const ROLES_CON_2FA_FIJO = ['ADMINISTRADOR', 'DIRECCION'];
 
 /** RF-06: roles editables con permisos por recurso y acción (sección 11 de la doc, ajuste A1). */
 export function RolesPage() {
-  const { puede, sesion } = useAuth();
+  const { puede } = useAuth();
   const [roles, setRoles] = useState<RolDetalle[] | null>(null);
   const [catalogo, setCatalogo] = useState<RecursoDelCatalogo[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -56,9 +56,6 @@ export function RolesPage() {
     const t = setTimeout(() => void cargar(), 0);
     return () => clearTimeout(t);
   }, [cargar]);
-
-  // Un rol que uno mismo tiene asignado no se edita (nadie se otorga acceso a sí mismo).
-  const rolesPropios = new Set(sesion?.portales.map((p) => p.rol.id));
 
   async function cambiarEstado(rol: RolDetalle, accion: 'archivar' | 'reactivar') {
     setMensaje(null);
@@ -126,7 +123,7 @@ export function RolesPage() {
                   <td>{r.permisos.length}</td>
                   <td className="acciones">
                     <button className="enlace" onClick={() => setEditando(r)}>
-                      {puedeEditar && r.activo && !rolesPropios.has(r.id) ? 'Editar' : 'Ver'}
+                      {puedeEditar && r.activo ? 'Editar' : 'Ver'}
                     </button>
                     {puedeArchivar && !r.esSistema && r.activo && (
                       <button
@@ -153,16 +150,7 @@ export function RolesPage() {
         <DialogoRol
           rol={editando === 'nuevo' ? null : editando}
           catalogo={catalogo}
-          soloLectura={
-            editando === 'nuevo'
-              ? !puedeCrear
-              : !puedeEditar || !editando.activo || rolesPropios.has(editando.id)
-          }
-          motivoSoloLectura={
-            editando !== 'nuevo' && rolesPropios.has(editando.id)
-              ? 'Es un rol que tenés asignado: no podés editarlo. Pedile a otra persona con permiso que lo haga.'
-              : undefined
-          }
+          soloLectura={editando === 'nuevo' ? !puedeCrear : !puedeEditar || !editando.activo}
           alCerrar={() => setEditando(null)}
           alGuardado={async (texto) => {
             setEditando(null);
@@ -196,19 +184,11 @@ interface PropsDialogo {
   rol: RolDetalle | null;
   catalogo: RecursoDelCatalogo[];
   soloLectura: boolean;
-  motivoSoloLectura?: string;
   alCerrar: () => void;
   alGuardado: (mensaje: string) => Promise<void>;
 }
 
-function DialogoRol({
-  rol,
-  catalogo,
-  soloLectura,
-  motivoSoloLectura,
-  alCerrar,
-  alGuardado,
-}: PropsDialogo) {
+function DialogoRol({ rol, catalogo, soloLectura, alCerrar, alGuardado }: PropsDialogo) {
   const ref = useRef<HTMLDialogElement>(null);
   const [nombre, setNombre] = useState(rol?.nombre ?? '');
   const [descripcion, setDescripcion] = useState(rol?.descripcion ?? '');
@@ -273,7 +253,6 @@ function DialogoRol({
         <h2 id="titulo-rol">
           {rol ? (soloLectura ? `Rol: ${rol.nombre}` : `Editar ${rol.nombre}`) : 'Nuevo rol'}
         </h2>
-        {motivoSoloLectura && <Alerta tipo="info">{motivoSoloLectura}</Alerta>}
         {error && <Alerta>{error}</Alerta>}
         <Campo
           etiqueta="Nombre"

@@ -139,3 +139,9 @@ Cada decisión lleva fecha, motivo y alternativas descartadas. Si una decisión 
 - **Decisión:** la IP se guarda como IPv4 limpia (sin el prefijo `::ffff:`). En producción detrás de Caddy hay que dejar `TRUST_PROXY=1` para registrar la IP real del cliente y no la del proxy.
 - Tras sumar dependencias (`otplib`, `qrcode`) hay que recrear los volúmenes de `node_modules` de Compose (ver README).
 
+### D-029 · El Administrador puede hacer todo y edita cualquier rol (reemplaza partes de D-025 y el valor por defecto de A1)
+- **Decisión (usuario, 2026-12-01):** (1) quien tiene permiso para editar roles puede editar **cualquier** rol, incluido el que tiene asignado: se elimina la regla "nadie edita el rol que tiene asignado" de D-025. (2) El rol **Administrador tiene por defecto todos los permisos** del catálogo con alcance "todos", clínicos incluidos: reemplaza el valor por defecto de A1 ("el Administrador no ve lo clínico"), que era una decisión pendiente de CIEP (P1). Migración `20261201120000`.
+- **Se mantiene:** el valor sigue siendo configurable desde la interfaz; el Administrador conserva siempre la gestión de usuarios y roles y el segundo factor es obligatorio (A10); todo cambio de rol queda auditado con `cambioClinico`; **toda lectura clínica queda auditada** igual que la de cualquier otro rol (RN-17, D-023), incluida la del Administrador; Administrativo/Recepción siguen sin lo clínico (RN-16).
+- **Aviso:** `PROMPT_CIEP_MAESTRO.md` (A1) y la matriz de `fase-1-centro.md` (sección 11) todavía dicen lo contrario. Por esta decisión explícita del usuario rige D-029; conviene actualizar A1 en el prompt maestro. Es dato configurable, no estructura: revertirlo es editar el rol o aplicar el Down de la migración.
+- **Riesgo asumido:** el Administrador es la cuenta con más alcance sobre datos de salud mental; lo acotan el segundo factor obligatorio y la auditoría de cada lectura. Conviene que CIEP limite la cantidad de personas con ese rol.
+

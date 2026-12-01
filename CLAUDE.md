@@ -64,7 +64,7 @@ Cada módulo de la API tiene `routes`, `service`, `repo`, `schema`, `policy` y s
 - Acceso **usuario – portal – rol** (rol distinto por portal). Un usuario sin rol en un portal no entra (RN-21).
 - Permisos validados **siempre en el servidor**; el frontend solo oculta opciones.
 - **Auditoría de solo agregado**: sin UPDATE ni DELETE (trigger + permisos de la base). `auditar(db|trx, …)` en la misma transacción del hecho; el `detalle` solo lleva ids y nombres de campos. Las lecturas clínicas usan `auditarLecturaClinica` (audita antes de responder y falla si no puede).
-- **Permisos como dato**: matriz `rol_permiso` (recurso × acción × alcance `todos|propio`) editable desde la interfaz; catálogo en `@ciep/shared`. Nadie edita un rol que tiene asignado (D-025).
+- **Permisos como dato**: matriz `rol_permiso` (recurso × acción × alcance `todos|propio`) editable desde la interfaz; catálogo en `@ciep/shared`. Quien tiene permiso para editar roles edita cualquiera, incluido el suyo; el Administrador conserva siempre la gestión de usuarios y roles (D-029).
 - **Segundo factor (TOTP)** obligatorio para roles con `requiere_2fa`: la sesión nace a medias y `autenticar` solo deja pasar `/auth/2fa/*`, `/auth/me` y `/auth/logout` (D-024).
 - **Borrado lógico y versionado** de todo lo clínico. Nada clínico se elimina físicamente.
 - Fechas en **UTC** en la base y `America/Argentina/Cordoba` en pantalla.
@@ -75,7 +75,7 @@ Cada módulo de la API tiene `routes`, `service`, `repo`, `schema`, `policy` y s
 
 ## Ajustes vigentes (resumen de A.6)
 
-- **A1** Administrador **no** ve lo clínico; Dirección tiene **lectura** clínica auditada. Configurable por rol desde la interfaz, sin tocar código.
+- **A1** Dirección tiene **lectura** clínica auditada. El prompt maestro dice que el Administrador no ve lo clínico, pero el usuario decidió el 2026-12-01 que **el Administrador puede hacer todo** (D-029, rige esto). Configurable por rol desde la interfaz, sin tocar código.
 - **A2** Un único vínculo persona–paciente (`vinculo_paciente`) con marcas `es_responsable_legal`, `es_responsable_pago`, `accede_portal`, `recibe_avisos` y vigencia.
 - **A3/A4** `notificacion` genérica (usuario o contacto externo; canal, tipo, estado, intentos, clave de idempotencia) que además es la **outbox**: se crea en la misma transacción que el hecho. Fase 1 usa solo el canal "en la app".
 - **A5** Catálogo mínimo de `financiador` y `cobertura_paciente` con vigencia.

@@ -200,45 +200,20 @@ describe('RF-06 · crear y editar roles', () => {
     });
   });
 
-  it('no permite editar los permisos del rol que uno mismo tiene asignado', async () => {
+  it('quien tiene el rol Administrador puede editar ese mismo rol (D-029)', async () => {
     const propio = await rol('ADMINISTRADOR');
     const res = await admin.put(`/api/v1/roles/${propio.id}`, {
       ...cuerpoDe(propio),
-      permisos: [
-        ...propio.permisos,
-        { recurso: 'historial_clinico', accion: 'ver', alcance: 'todos' },
-      ],
+      permisos: propio.permisos.filter((p: { recurso: string }) => p.recurso !== 'reportes'),
     });
-    expect(res.status).toBe(403);
-    expect(res.body.error.code).toBe('ROL_PROPIO');
+    expect(res.status).toBe(200);
+    expect(res.body.permisos.some((p: { recurso: string }) => p.recurso === 'reportes')).toBe(
+      false,
+    );
   });
 
   it('el rol Administrador no puede perder la gestión de usuarios ni el segundo factor', async () => {
-    // Lo edita una persona con otro rol que también gestiona roles (quien tiene el rol no puede editarlo).
-    const gestores = await admin.post('/api/v1/roles', {
-      nombre: 'Gestores',
-      permisos: ['ver', 'crear', 'editar', 'archivar'].map((accion) => ({
-        recurso: 'usuarios',
-        accion,
-        alcance: 'todos',
-      })),
-    });
-    const gestor = await crearUsuarioDePrueba(ctx.db, { correo: 'gestor@ciep.example' });
-    await ctx.db
-      .insertInto('acceso_usuario')
-      .values({
-        usuario_id: gestor.id,
-        portal_id: (
-          await ctx.db
-            .selectFrom('portal')
-            .select('id')
-            .where('codigo', '=', 'CENTRO')
-            .executeTakeFirstOrThrow()
-        ).id,
-        rol_id: gestores.body.id,
-      })
-      .execute();
-    const otro = await entrar(ctx.app, 'gestor@ciep.example');
+    const otro = admin;
     const adm = await rol('ADMINISTRADOR');
     const sinGestion = await otro.put(`/api/v1/roles/${adm.id}`, {
       ...cuerpoDe(adm),

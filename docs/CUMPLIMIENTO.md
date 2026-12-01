@@ -18,7 +18,7 @@ Se completa al cerrar cada fase. Estado actual: Etapa 2 de la Fase 1 cerrada (20
 | Tema | Medida prevista | Etapa | Estado | Validación |
 | --- | --- | --- | --- | --- |
 | Datos sensibles | Clasificación de datos en cuatro niveles; lo clínico solo en la ficha | 2 a 6 | Pendiente | ⚖ |
-| Acceso | Permisos por rol, portal y vínculo, validados en el servidor | 2 | **Implementado** (rol y portal; el vínculo con el paciente llega en las Etapas 3 a 6). Roles editables y matriz auditada | |
+| Acceso | Permisos por rol, portal y vínculo, validados en el servidor | 2 | **Implementado** (rol y portal; el vínculo con el paciente llega en las Etapas 3 a 6). Roles editables y matriz auditada. El Administrador tiene acceso clínico por decisión del usuario (D-029); cada lectura queda auditada | ⚖ acceso del Administrador a datos de salud (P1) |
 | Segundo factor | TOTP obligatorio para Administrador y Dirección, con códigos de respaldo y secreto cifrado | 2 | **Implementado** | |
 | Auditoría | Registro de solo agregado de accesos, cambios, exportaciones y accesos de emergencia | 2 | **Implementado** para accesos, cambios de usuarios y roles, segundo factor, denegaciones y emergencias (mecanismo). Lecturas clínicas y exportaciones se suman con sus módulos. Sin cadena de hashes (D-022): un superusuario de la base podría quitar el trigger | ⚖ plazo de conservación de los registros |
 | Acceso de emergencia | Lectura temporal con motivo obligatorio, auditada y solo agregada | 2, 6, 7 | **Parcial** (base y servicio; endpoint y aviso a Coordinación después) | ⚖ condiciones del acceso excepcional |

@@ -13,17 +13,21 @@ import {
  * V = ver, C = crear, E = editar, A = archivar. `*` = alcance "propio". Lo que no figura = sin acceso.
  */
 const MATRIZ: Record<string, Record<string, string>> = {
+  // D-029 (decisión del usuario, 2026-12-01): el Administrador puede hacer todo, también lo clínico.
   ADMINISTRADOR: {
     usuarios: 'V C E A',
     auditoria: 'V',
     reglas_alerta: 'V C E',
     profesionales: 'V C E A',
+    profesionales_datos_basicos: 'V',
     pacientes: 'V C E A',
-    admisiones: 'V',
-    consentimientos: 'V',
-    agenda: 'V',
-    asistencia: 'V',
-    alertas: 'V',
+    admisiones: 'V C E A',
+    consentimientos: 'V C E',
+    historial_clinico: 'V C E',
+    plan_terapeutico: 'V C E',
+    agenda: 'V C E A',
+    asistencia: 'V C E',
+    alertas: 'V C E',
     consultorios: 'V C E A',
     equipos: 'V C E A',
     mensajes: 'V C',
@@ -143,13 +147,25 @@ describe('RF-06 · matriz de permisos como datos', () => {
   });
 });
 
-describe('A1 · RN-16 · RN-17 · permisos clínicos por defecto', () => {
-  it('el Administrador y el personal administrativo no tienen permisos clínicos', () => {
-    for (const rol of ['ADMINISTRADOR', 'ADMINISTRATIVO']) {
-      for (const recurso of RECURSOS_CLINICOS) {
-        expect(Object.keys(esperado(rol)).filter((k) => k.startsWith(`${recurso}.`))).toEqual([]);
-      }
+describe('A1 · D-029 · RN-16 · RN-17 · permisos clínicos por defecto', () => {
+  it('el personal administrativo no tiene permisos clínicos (RN-16)', () => {
+    for (const recurso of RECURSOS_CLINICOS) {
+      expect(
+        Object.keys(esperado('ADMINISTRATIVO')).filter((k) => k.startsWith(`${recurso}.`)),
+      ).toEqual([]);
     }
+  });
+
+  it('el Administrador tiene todos los permisos del catálogo, con alcance "todos" (D-029)', async () => {
+    const filas = await ctx.db
+      .selectFrom('rol_permiso as rp')
+      .innerJoin('rol as r', 'r.id', 'rp.rol_id')
+      .select('rp.alcance')
+      .where('r.codigo', '=', 'ADMINISTRADOR')
+      .execute();
+    const total = CATALOGO_PERMISOS.reduce((n, r) => n + r.acciones.length, 0);
+    expect(filas).toHaveLength(total);
+    expect(filas.every((f) => f.alcance === 'todos')).toBe(true);
   });
 
   it('Dirección solo puede leer lo clínico', () => {
@@ -176,9 +192,7 @@ describe('A1 · RN-16 · RN-17 · permisos clínicos por defecto', () => {
     expect(centroProf.permisos).toContain('historial_clinico.editar');
     expect(centroProf.alcances['historial_clinico.editar']).toBe('propio');
     expect(centroProf.alcances['profesionales.ver']).toBe('todos');
-    expect(centroAdmin.permisos.some((p: string) => p.startsWith('historial_clinico.'))).toBe(
-      false,
-    );
+    expect(centroAdmin.permisos).toContain('historial_clinico.ver');
     await limpiarUsuarios(ctx.db);
   });
 });

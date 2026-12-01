@@ -45,7 +45,7 @@ Estados: pendiente · en curso · terminada · aprobada.
 | RF-07 | Parcial | La base y el servicio están (tabla `acceso_emergencia`, motivo obligatorio, vencimiento configurable, auditado, solo lectura). El endpoint, el control "fuera del caseload" y la notificación a Coordinación llegan en las Etapas 6 y 7 (D-027) |
 | RF-08 | Cubierto | Consulta de auditoría por usuario, paciente, acción, categoría, resultado y fecha (días de Córdoba), paginada |
 | RN-15 | Parcial | El servidor entrega el alcance `propio`/`todos` de cada permiso; se aplica a pacientes e historial en las Etapas 3 y 6 |
-| RN-16 | Cubierta | Administrativo y Administrador sin permisos clínicos por defecto (test de la matriz) |
+| RN-16 | Cubierta | Administrativo/Recepción sin permisos clínicos por defecto (test de la matriz) |
 | RN-17 | Cubierta (mecanismo) | Dirección con lectura clínica; `auditarLecturaClinica` registra antes de responder y falla si no puede registrar. Se monta en los endpoints clínicos de la Etapa 6 |
 | RN-21 | Cubierta | Sin rol en un portal no se ingresa a él (`PORTAL_NO_HABILITADO`), validado en el servidor |
 | RNF-01 | Parcial | argon2id para contraseñas; HTTPS se configura en la Etapa 9 |
@@ -54,7 +54,7 @@ Estados: pendiente · en curso · terminada · aprobada.
 | RNF-04 | Parcial | El `detalle` de la auditoría y los logs no llevan datos personales ni clínicos (con test). Falta aplicarlo a lo clínico en las Etapas 3 a 6 |
 | RNF-05 | Cubierto (lo existente) | Auditoría de solo agregado: trigger y permisos de base. Registra accesos, cambios de usuarios y roles, segundo factor, denegaciones y consultas a la auditoría. Exportaciones y lecturas clínicas se suman con sus módulos |
 | RNF-11 | Parcial | UTC en la base, `America/Argentina/Cordoba` en pantalla (`@ciep/shared/fechas`) |
-| A1 | Cubierto | Administrador sin lo clínico, Dirección con lectura; configurable desde la interfaz (D-025) |
+| A1 | Cubierto, con cambio | Dirección con lectura clínica; configurable desde la interfaz. Por decisión del usuario (2026-12-01, D-029) el **Administrador tiene todos los permisos, también los clínicos**, en lugar del valor por defecto original |
 | A10 | Cubierto | TOTP obligatorio para Administrador y Dirección, con códigos de respaldo y reinicio por un administrador |
 | A11 | Parcial | `/health` (API y base) y logs sin datos personales. Falta la alerta documentada (Etapa 9) |
 
@@ -72,7 +72,7 @@ Recorrido corto (usuarios ficticios, contraseña = `SEED_PASSWORD` del `.env`):
 
 1. http://localhost:5173 → ingresar con `admin@ciep.example`. Como el rol exige segundo factor, pide **activar la verificación en dos pasos**: escanear el QR con una app de autenticación (o cargar el secreto a mano), ingresar el código y guardar los 10 códigos de respaldo.
 2. Cerrar sesión y volver a entrar: ahora pide el código de 6 dígitos (o uno de respaldo, que sirve una vez).
-3. En CENTRO → **Roles**: ver la matriz de cada rol, editar **Coordinación** (por ejemplo darle `historial_clinico.crear` propio: la pantalla avisa que es un cambio clínico) y crear un rol propio. El rol Administrador figura como "Ver" porque es el propio.
+3. En CENTRO → **Roles**: ver la matriz de cada rol (el Administrador tiene todo), editar **Coordinación** (por ejemplo darle `historial_clinico.crear` propio: la pantalla avisa que es un cambio clínico) y crear un rol propio.
 4. CENTRO → **Auditoría**: aparecen el ingreso, el segundo factor, la consulta a la auditoría y los cambios de roles, con IP y hora de Córdoba; probar los filtros.
 5. Ingresar con `profesional@ciep.example`: ve CENTRO sin Usuarios, Roles ni Auditoría (la API responde 403 y el intento queda auditado).
 6. En **Usuarios**, columna "Dos pasos": **Reiniciar dos pasos** deja a la persona sin el factor y corta sus sesiones.
@@ -80,7 +80,7 @@ Recorrido corto (usuarios ficticios, contraseña = `SEED_PASSWORD` del `.env`):
 
 ## Resultado de los tests (2026-12-01)
 
-- `npm test`: **API 126 de 126** (integración contra PostgreSQL real con el usuario de base de la aplicación: login, bloqueo, portales, recuperación, usuarios, sesiones, CSRF, Origin, `/health`, matriz de permisos por rol, roles, segundo factor, auditoría de solo agregado y acceso de emergencia) y **shared 3 de 3**.
+- `npm test`: **API 127 de 127** (integración contra PostgreSQL real con el usuario de base de la aplicación: login, bloqueo, portales, recuperación, usuarios, sesiones, CSRF, Origin, `/health`, matriz de permisos por rol, roles, segundo factor, auditoría de solo agregado y acceso de emergencia) y **shared 3 de 3**.
 - Los 57 tests de la Etapa 1 siguen pasando (se ajustó uno: el Administrador ahora pasa por el segundo factor).
 - `npm run lint`, `npm run typecheck` y `npm run build`: sin errores. `npm run format:check`: solo falla `README.md` desde antes de esta etapa (se formateó al actualizarlo).
 - Recorrido manual en el navegador (Chrome, contra el entorno de Docker): login → activación del segundo factor con QR → 10 códigos de respaldo → Roles (editor de matriz) → Auditoría con los eventos propios. Verificado.
@@ -92,19 +92,20 @@ Recorrido corto (usuarios ficticios, contraseña = `SEED_PASSWORD` del `.env`):
 | `20261201100000_auditoria_y_roles_de_base.sql` | Rol de grupo `ciep_app` y permisos por defecto; `evento_auditoria` con trigger de solo agregado e índices |
 | `20261201100100_segundo_factor_y_emergencia.sql` | `usuario_totp`, `codigo_respaldo_2fa`, `sesion.segundo_factor_en` e `intentos_2fa`, `configuracion`, `acceso_emergencia` (solo agregado) |
 | `20261201100200_matriz_de_permisos.sql` | 51 permisos y la matriz completa por rol; `rol.activo`; código de rol con dígitos; nombre de rol único |
+| `20261201120000_administrador_todos_los_permisos.sql` | El Administrador recibe todos los permisos con alcance "todos" (D-029) |
 
 Cambios de entorno: `DATABASE_URL` pasa a ser el usuario `ciep_api` de la aplicación; `MIGRATION_DATABASE_URL` es el dueño (migraciones, seed, tipos). Variables nuevas: `APP_DB_USER`, `APP_DB_PASSWORD`, `TOTP_ENCRYPTION_KEY`, `TOTP_ISSUER`. Comando nuevo: `npm run db:rol-app`. Detalle del modelo: `docs/modelo-datos.md`.
 
 ## Decisiones tomadas
 
-`docs/DECISIONES.md`: D-001 a D-012 (Etapa 0), D-013 a D-020 (Etapa 1) y D-021 a D-028 (Etapa 2; D-021 reemplaza a D-019).
+`docs/DECISIONES.md`: D-001 a D-012 (Etapa 0), D-013 a D-020 (Etapa 1) y D-021 a D-029 (Etapa 2; D-021 reemplaza a D-019; D-029 es del 2026-12-01 y modifica D-025 y A1).
 
 ## Pendientes y deuda técnica
 
 - **Antes de usar datos reales:** generar una `TOTP_ENCRYPTION_KEY` y un `APP_DB_PASSWORD` propios (los de `.env.example` son solo de desarrollo), `TRUST_PROXY=1` detrás de Caddy, y completar la Etapa 9 (HTTPS, respaldo). Con la Etapa 2 cerrada el sistema ya cumple los requisitos de auditoría y segundo factor que bloqueaban el uso de datos reales (D-018), pero **sigue siendo solo para datos ficticios hasta la revisión de seguridad de la Etapa 9**.
 - RF-07 completo: endpoint y control de caseload (Etapa 6) y notificación a Coordinación (Etapa 7).
 - Aplicar el alcance `propio` en pacientes, agenda e historial (Etapas 3, 5 y 6); `profesionales_datos_basicos` en la Etapa 3.
-- Con un único administrador no se pueden cambiar desde la interfaz los permisos del rol Administrador (D-025): CIEP debería tener al menos dos personas que gestionen roles.
+- Actualizar A1 en `PROMPT_CIEP_MAESTRO.md` y la sección 11 de `fase-1-centro.md` según D-029 (el Administrador tiene todo).
 - Cadena de hashes de la auditoría: no implementada (D-022). Se revisa si CIEP o un auditor la piden.
 - El enrolamiento del segundo factor se hace con la sesión de contraseña (D-024); el alta por invitación lo mitiga.
 - Sin pantalla de "mi cuenta" para que cada persona vea sus sesiones o active el segundo factor por su cuenta (la API existe; el frontend solo lo ofrece cuando es obligatorio).
@@ -114,7 +115,7 @@ Cambios de entorno: `DATABASE_URL` pasa a ser el usuario `ciep_api` de la aplica
 - Imagen de desarrollo: Mailpit sin versión fijada (`latest`).
 - Falta: Docker Compose de producción, Caddy/HTTPS, respaldo y alerta de caída (Etapa 9).
 - Respuestas de CIEP a P1 a P8 de la Fase 1 (horario del centro, duración de sesión, consultorios, umbrales de alerta, especialidades, organigrama, volumen, plataforma virtual). El seed usa valores ficticios y configurables (D-011). La duración del acceso de emergencia (120 min) también es provisoria.
-- P1 (¿el Administrador ve lo clínico?) sigue pendiente de CIEP; la matriz queda con A1 y es editable.
+- P1 (¿el Administrador ve lo clínico?): el usuario decidió que sí (D-029); falta confirmarlo con CIEP. Es editable.
 - P6 (retención de historias clínicas, consentimientos, acceso del paciente a sus datos): requiere asesor legal. Marcado en `CUMPLIMIENTO.md`.
 - Servidor SMTP para recuperación de contraseña en producción (en desarrollo: Mailpit).
 - Destino de la copia de respaldo fuera del servidor (Etapa 9) y dominio del VPS.
