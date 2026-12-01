@@ -14,7 +14,7 @@ let ctx: Contexto;
 beforeAll(() => {
   ctx = crearContexto();
 });
-afterAll(() => ctx.db.destroy());
+afterAll(() => ctx.cerrar());
 beforeEach(() => limpiarUsuarios(ctx.db));
 
 const login = (correo: string, password: string) =>
@@ -204,7 +204,9 @@ describe('RF-03 · RF-04 · RN-21 · portales del usuario', () => {
         { portal: 'DAI', rol: 'PROFESIONAL' },
       ],
     });
-    const res = await login('mixto@ciep.example', PASSWORD_DE_PRUEBA);
+    // El Administrador pasa por el segundo factor (A10); `entrar` lo completa.
+    const cliente = await entrar(ctx.app, 'mixto@ciep.example');
+    const res = await cliente.get('/api/v1/auth/me');
     const roles = Object.fromEntries(
       res.body.portales.map((p: { codigo: string; rol: { codigo: string } }) => [
         p.codigo,

@@ -1,0 +1,184 @@
+import { ACCIONES, CATALOGO_PERMISOS, RECURSOS_CLINICOS } from '@ciep/shared';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import {
+  crearContexto,
+  crearUsuarioDePrueba,
+  entrar,
+  limpiarUsuarios,
+  type Contexto,
+} from './helpers';
+
+/**
+ * Matriz de permisos por defecto: copia independiente de la sección 11 de fase-1-centro.md con el ajuste A1.
+ * V = ver, C = crear, E = editar, A = archivar. `*` = alcance "propio". Lo que no figura = sin acceso.
+ */
+const MATRIZ: Record<string, Record<string, string>> = {
+  ADMINISTRADOR: {
+    usuarios: 'V C E A',
+    auditoria: 'V',
+    reglas_alerta: 'V C E',
+    profesionales: 'V C E A',
+    pacientes: 'V C E A',
+    admisiones: 'V',
+    consentimientos: 'V',
+    agenda: 'V',
+    asistencia: 'V',
+    alertas: 'V',
+    consultorios: 'V C E A',
+    equipos: 'V C E A',
+    mensajes: 'V C',
+    reportes: 'V',
+  },
+  DIRECCION: {
+    usuarios: 'V',
+    auditoria: 'V',
+    reglas_alerta: 'V',
+    profesionales: 'V',
+    pacientes: 'V',
+    admisiones: 'V',
+    consentimientos: 'V',
+    historial_clinico: 'V',
+    plan_terapeutico: 'V',
+    agenda: 'V',
+    asistencia: 'V',
+    alertas: 'V',
+    consultorios: 'V',
+    equipos: 'V',
+    mensajes: 'V C',
+    reportes: 'V',
+  },
+  COORDINACION: {
+    reglas_alerta: 'V C E',
+    profesionales: 'V C E',
+    pacientes: 'V C E',
+    admisiones: 'V C E A',
+    consentimientos: 'V C E',
+    historial_clinico: 'V*',
+    plan_terapeutico: 'V*',
+    agenda: 'V C E A',
+    asistencia: 'V E',
+    alertas: 'V C E',
+    consultorios: 'V C E',
+    equipos: 'V C E A',
+    mensajes: 'V C',
+    reportes: 'V',
+  },
+  ADMINISTRATIVO: {
+    profesionales_datos_basicos: 'V',
+    pacientes: 'V C E',
+    admisiones: 'V C E',
+    consentimientos: 'V C',
+    agenda: 'V C E A',
+    asistencia: 'V C E',
+    consultorios: 'V',
+    equipos: 'V',
+    mensajes: 'V C',
+  },
+  PROFESIONAL: {
+    profesionales: 'V E*',
+    pacientes: 'V*',
+    admisiones: 'V*',
+    consentimientos: 'V*',
+    historial_clinico: 'V* C* E*',
+    plan_terapeutico: 'V* C* E*',
+    agenda: 'V* C* E*',
+    asistencia: 'V* C* E*',
+    alertas: 'V* C*',
+    consultorios: 'V',
+    equipos: 'V',
+    mensajes: 'V C',
+    reportes: 'V*',
+  },
+};
+const ACCION_POR_LETRA: Record<string, string> = {
+  V: 'ver',
+  C: 'crear',
+  E: 'editar',
+  A: 'archivar',
+};
+
+/** Convierte "V C E*" en { 'recurso.ver': 'todos', 'recurso.editar': 'propio' }. */
+function esperado(rol: string): Record<string, string> {
+  const resultado: Record<string, string> = {};
+  for (const [recurso, acciones] of Object.entries(MATRIZ[rol] ?? {})) {
+    for (const token of acciones.split(' ')) {
+      resultado[`${recurso}.${ACCION_POR_LETRA[token[0] ?? '']}`] = token.endsWith('*')
+        ? 'propio'
+        : 'todos';
+    }
+  }
+  return resultado;
+}
+
+let ctx: Contexto;
+beforeAll(() => {
+  ctx = crearContexto();
+});
+afterAll(() => ctx.cerrar());
+
+describe('RF-06 · matriz de permisos como datos', () => {
+  it.each(Object.keys(MATRIZ))(
+    'el rol %s tiene exactamente los permisos de la sección 11',
+    async (codigo) => {
+      const filas = await ctx.db
+        .selectFrom('rol_permiso as rp')
+        .innerJoin('permiso as p', 'p.id', 'rp.permiso_id')
+        .innerJoin('rol as r', 'r.id', 'rp.rol_id')
+        .select(['p.recurso', 'p.accion', 'rp.alcance'])
+        .where('r.codigo', '=', codigo)
+        .execute();
+      const real = Object.fromEntries(filas.map((f) => [`${f.recurso}.${f.accion}`, f.alcance]));
+      expect(real).toEqual(esperado(codigo));
+    },
+  );
+
+  it('el catálogo compartido coincide con la tabla permiso', async () => {
+    const filas = await ctx.db.selectFrom('permiso').select(['recurso', 'accion']).execute();
+    const enBase = filas.map((f) => `${f.recurso}.${f.accion}`).sort();
+    const enCatalogo = CATALOGO_PERMISOS.flatMap((r) =>
+      r.acciones.map((a) => `${r.recurso}.${a}`),
+    ).sort();
+    expect(enBase).toEqual(enCatalogo);
+    expect(ACCIONES.length).toBe(4);
+  });
+});
+
+describe('A1 · RN-16 · RN-17 · permisos clínicos por defecto', () => {
+  it('el Administrador y el personal administrativo no tienen permisos clínicos', () => {
+    for (const rol of ['ADMINISTRADOR', 'ADMINISTRATIVO']) {
+      for (const recurso of RECURSOS_CLINICOS) {
+        expect(Object.keys(esperado(rol)).filter((k) => k.startsWith(`${recurso}.`))).toEqual([]);
+      }
+    }
+  });
+
+  it('Dirección solo puede leer lo clínico', () => {
+    const clinico = Object.keys(esperado('DIRECCION')).filter((k) =>
+      RECURSOS_CLINICOS.includes(k.split('.')[0] ?? ''),
+    );
+    expect(clinico.sort()).toEqual(['historial_clinico.ver', 'plan_terapeutico.ver']);
+  });
+
+  it('el servidor entrega a cada sesión los permisos y alcances de su rol', async () => {
+    await limpiarUsuarios(ctx.db);
+    await crearUsuarioDePrueba(ctx.db, {
+      correo: 'prof@ciep.example',
+      accesos: [{ portal: 'CENTRO', rol: 'PROFESIONAL' }],
+    });
+    await crearUsuarioDePrueba(ctx.db, {
+      correo: 'admin@ciep.example',
+      accesos: [{ portal: 'CENTRO', rol: 'ADMINISTRADOR' }],
+    });
+    const prof = await entrar(ctx.app, 'prof@ciep.example');
+    const admin = await entrar(ctx.app, 'admin@ciep.example');
+    const centroProf = (await prof.get('/api/v1/auth/me')).body.portales[0];
+    const centroAdmin = (await admin.get('/api/v1/auth/me')).body.portales[0];
+    expect(centroProf.permisos).toContain('historial_clinico.editar');
+    expect(centroProf.alcances['historial_clinico.editar']).toBe('propio');
+    expect(centroProf.alcances['profesionales.ver']).toBe('todos');
+    expect(centroAdmin.permisos.some((p: string) => p.startsWith('historial_clinico.'))).toBe(
+      false,
+    );
+    await limpiarUsuarios(ctx.db);
+  });
+});

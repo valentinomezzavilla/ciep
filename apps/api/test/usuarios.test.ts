@@ -19,7 +19,7 @@ beforeAll(async () => {
   const roles = await ctx.db.selectFrom('rol').select(['id', 'codigo']).execute();
   rolIds = Object.fromEntries(roles.map((r) => [r.codigo, r.id]));
 });
-afterAll(() => ctx.db.destroy());
+afterAll(() => ctx.cerrar());
 beforeEach(async () => {
   await limpiarUsuarios(ctx.db);
   ctx.mailer.enviados = [];

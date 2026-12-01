@@ -14,7 +14,7 @@ let ctx: Contexto;
 beforeAll(() => {
   ctx = crearContexto();
 });
-afterAll(() => ctx.db.destroy());
+afterAll(() => ctx.cerrar());
 beforeEach(async () => {
   await limpiarUsuarios(ctx.db);
   await crearUsuarioDePrueba(ctx.db, {
