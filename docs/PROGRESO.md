@@ -1,8 +1,8 @@
 # PROGRESO
 
-**Fase activa: 1 · Núcleo y portal CENTRO CIEP** · **Etapa actual: 3 · Profesionales, pacientes, vínculos y coberturas (terminada, a la espera de aprobación)**
+**Fase activa: 1 · Núcleo y portal CENTRO CIEP** · **Etapa actual: 4 · Admisiones y lista de espera (terminada, pendiente de aprobación)**
 
-Última actualización: 2026-12-02
+Última actualización: 2026-12-08
 
 ## Fases y etapas
 
@@ -15,8 +15,8 @@ Estados: pendiente · en curso · terminada · aprobada.
 | 0 | Plan, y creación de los archivos de trabajo | aprobada (2026-11-30) |
 | 1 | Base del proyecto, Docker Compose, migraciones, `/health`, login, selector de portal, usuarios | aprobada (2026-12-01) |
 | 2 | Roles, permisos, auditoría y segundo factor | aprobada (2026-12-02) |
-| 3 | Profesionales, pacientes, vínculos y coberturas | **terminada** (2026-12-02), a la espera de "aprobado, seguí con la etapa 4" |
-| 4 | Admisiones y lista de espera | pendiente |
+| 3 | Profesionales, pacientes, vínculos y coberturas | aprobada (2026-12-08, el usuario autorizó continuar con la 4) |
+| 4 | Admisiones y lista de espera | terminada (2026-12-08), pendiente de aprobación |
 | 5 | Agenda y turnos | pendiente |
 | 6 | Historial clínico | pendiente |
 | 7 | Asistencia, alertas y notificaciones en la app con outbox | pendiente |
@@ -48,17 +48,22 @@ Estados: pendiente · en curso · terminada · aprobada.
 | RF-11 | Cubierto | Disponibilidad semanal por franjas; la base impide superposiciones del mismo día |
 | RF-12 | Cubierto | Licencias, vacaciones y excepciones (se anulan, no se borran). El bloqueo efectivo de la agenda llega en la Etapa 5 |
 | RF-13 | Cubierto | Listar y buscar por texto, especialidad, tipo y estado |
-| RF-14 | **No** | El caseload necesita las asignaciones (RF-27): Etapa 4 (D-032) |
+| RF-14 | Cubierto | Caseload e historial de asignaciones en la ficha del profesional; alcance propio en servidor |
 | RF-15 | Cubierto (reserva) | Sin interfaz; la modalidad de pago se agrega en la Fase 4 como tabla propia (D-035) |
 | RF-20 | Cubierto | Ficha del paciente con contacto, cobertura y observaciones administrativas; listados con el mínimo dato |
 | RF-21 | Cubierto | Responsable legal o tutor mediante vínculos (A2) con marcas y vigencia |
 | RF-22 | Cubierto | Institución educativa como texto, lista para el portal DAI |
+| RF-23, RF-24 | Cubiertos | Siete estados, transiciones validadas, historial de solo agregado, fecha, responsable y motivo obligatorio |
+| RF-25 | Cubierto | Lista de espera por prioridad (1 a 5) y antigüedad; repriorización sin perder fecha |
+| RF-26 | Cubierto | Registro de aceptación, firmante y responsable de carga, vigencia, adjunto privado PDF/PNG/JPEG de hasta 5 MB y revocación con motivo |
+| RF-27 | Cubierto | Asignación individual o equipo mínimo; finalización e historial; activa el caseload |
+| RN-10, RN-12, RN-22 | Cubiertas | Historial inmutable; ingreso requiere todos los tipos vigentes configurados; espera ordenada |
 | RF-28 | Cubierto | Aviso de posible duplicado por documento, con confirmación |
 | RF-29 | Cubierto | Archivo lógico y reactivación; nada se elimina |
 | A2 | Cubierto | `vinculo_paciente` con las cuatro marcas y vigencia |
 | A5 | Cubierto | Catálogo de financiadores (con "Particular") y `cobertura_paciente` con vigencia |
-| RN-11 | Parcial | La ficha informa `esMenor` y `tieneResponsableLegalVigente`; la exigencia para el ingreso la aplica la Etapa 4 |
-| RN-15 | Parcial | El alcance `propio` se aplica a pacientes y a la edición de contacto del profesional. El caseload llega en la Etapa 4 (hasta entonces el Profesional no ve pacientes: falla cerrado). Falta el historial (Etapa 6) |
+| RN-11 | Cubierta | El ingreso exige fecha de nacimiento y responsable legal vigente para menores; no se acepta firma propia de un menor |
+| RN-15 | Parcial | Asignaciones activan el acceso propio a pacientes, admisiones y consentimientos; finalizar o cerrar la admisión lo revoca. Falta el historial completo (Etapa 6) |
 | RN-16 | Cubierta | Administrativo/Recepción sin permisos clínicos por defecto (test de la matriz) |
 | RN-17 | Cubierta (mecanismo) | Dirección con lectura clínica; `auditarLecturaClinica` registra antes de responder y falla si no puede registrar. Se monta en los endpoints clínicos de la Etapa 6 |
 | RN-21 | Cubierta | Sin rol en un portal no se ingresa a él (`PORTAL_NO_HABILITADO`), validado en el servidor |
@@ -90,7 +95,7 @@ Recorrido corto (usuarios y datos ficticios; contraseña = `SEED_PASSWORD` del `
 4. En la ficha de Lucas: **Agregar vínculo** (persona nueva o ya cargada, con marcas), **Finalizar** un vínculo, **Agregar cobertura** (no deja superponer dos del mismo financiador) y **Archivar** (motivo opcional; en el listado aparece con "Ver archivados").
 5. **Profesionales**: filtrar por especialidad o tipo; abrir la ficha de **Marta Psicopedagoga**: editar disponibilidad semanal, registrar y anular una licencia, archivar y reactivar. El botón **Especialidades** administra el catálogo.
 6. **Financiadores**: crear, editar y desactivar; "Particular" es del sistema.
-7. Ingresar con `recepcion@ciep.example`: crea pacientes y ve a los profesionales solo con nombre, tipo y especialidades (sin matrícula ni contacto). Con `profesional@ciep.example`: no ve ningún paciente (hasta la Etapa 4) y edita solo su contacto en su propia ficha.
+7. Ingresar con `recepcion@ciep.example`: crea pacientes y ve a los profesionales solo con nombre, tipo y especialidades (sin matrícula ni contacto). Con `profesional@ciep.example`: ve solo pacientes asignados y edita solo su contacto en su propia ficha.
 8. Con `admin@ciep.example` (pide el segundo factor): **Auditoría** → filtrar por paciente y ver quién abrió la ficha y qué se cambió, sin datos personales en el detalle.
 
 ## Resultado de los tests (2026-12-02)
@@ -121,7 +126,7 @@ Cambios de entorno: `DATABASE_URL` pasa a ser el usuario `ciep_api` de la aplica
 
 - **Antes de usar datos reales:** generar una `TOTP_ENCRYPTION_KEY` y un `APP_DB_PASSWORD` propios (los de `.env.example` son solo de desarrollo), `TRUST_PROXY=1` detrás de Caddy, y completar la Etapa 9 (HTTPS, respaldo). Con la Etapa 2 cerrada el sistema ya cumple los requisitos de auditoría y segundo factor que bloqueaban el uso de datos reales (D-018), pero **sigue siendo solo para datos ficticios hasta la revisión de seguridad de la Etapa 9**.
 - RF-07 completo: endpoint y control de caseload (Etapa 6) y notificación a Coordinación (Etapa 7).
-- Caseload (RF-14, RF-27) y asignaciones: Etapa 4. Mientras tanto el Profesional no ve pacientes. Alcance `propio` en agenda e historial: Etapas 5 y 6.
+- Caseload (RF-14, RF-27) y asignaciones: implementados en Etapa 4. Alcance `propio` en agenda e historial completo: Etapas 5 y 6.
 - Disponibilidad y licencias existen pero todavía no bloquean nada: la agenda (RN-04) las usa desde la Etapa 5.
 - Sin edición de un vínculo o cobertura más allá de marcas, contacto y finalizar desde la pantalla (la API acepta más cambios).
 - Especialidades y financiadores del seed son ficticios y provisorios hasta que CIEP responda.
@@ -142,4 +147,26 @@ Cambios de entorno: `DATABASE_URL` pasa a ser el usuario `ciep_api` de la aplica
 
 ## Próxima tarea concreta
 
-Esperar el "aprobado, seguí con la etapa 4". Alcance de la Etapa 4: admisiones por estados con fecha, responsable y motivo (RF-23, RF-24, RN-10), lista de espera ordenada (RF-25, RN-22), consentimientos (RF-26, RN-12), asignación de profesional o equipo y caseload (RF-27, RF-14) —que además activa el alcance "propio" de pacientes (D-032)— y la exigencia de responsable legal para menores (RN-11). Criterio: una admisión recorre todos sus estados con motivo y responsable.
+Esperar la aprobación de la Etapa 4. No iniciar la Etapa 5 sin autorización. Próxima: agenda y turnos, sin solapamientos, recurrencias, modalidad, grupales y check-in; la evaluación de admisión será un tipo de turno (A7).
+
+## Cierre de la Etapa 4 (2026-12-08)
+
+- Admisiones: consulta inicial → evaluación / espera → ingreso → alta, baja o derivación; bajas y derivaciones también desde consulta/evaluación/espera. Estados terminales no se reabren: se crea otra admisión conservando la anterior. Solo una admisión abierta por paciente.
+- Ingreso: fecha de nacimiento conocida, responsable legal vigente si es menor, todos los consentimientos requeridos vigentes, profesional activo y plan inicial. El plan se registra con `plan_terapeutico.crear`, no con el permiso administrativo de admisión. Recepción y Coordinación no ganan permisos clínicos nuevos. Un profesional asignado puede cargar el plan propio; el Administrador también.
+- Asignaciones por profesional o equipo: la composición inicial se copia a asignaciones trazables; finalización y cierre de admisión cortan el acceso propio. La administración completa de equipos sigue en Etapa 8.
+- Adjuntos privados en PostgreSQL, sin rutas públicas: límite 5 MB, validación de tipo/firma, descarga autenticada, auditada y sin caché. El cifrado de adjuntos en la aplicación sigue pendiente para la Etapa 6; solo datos ficticios hasta la revisión de Etapa 9.
+- Tipos requeridos: `configuracion.admision_consentimientos_requeridos`, lista JSON no vacía; valor provisorio `["TRATAMIENTO"]`, a validar con CIEP. Un tipo cualquiera no sustituye un consentimiento requerido. No se afirma validez legal de una firma.
+- Migraciones: `20261208100000_admisiones.sql`, `20261208100100_equipos_de_asignacion.sql`, `20261208100200_consentimientos_requeridos.sql`. Tipos Kysely regenerados desde PostgreSQL real. Sin variables de entorno nuevas.
+- Pruebas: suite completa API **206/206**, shared **11/11**, incluidas las 192 pruebas previas de API y 14 nuevas; las 14 de admisiones también se repitieron tras el ajuste final de la consulta del responsable. Lint, typecheck y build aprobados. Formato de todos los archivos modificados aprobado; `format:check` global informa problemas en archivos ajenos a la etapa (incluidos finales de línea Windows), sin reformatear todo el repositorio. Validación realizada en PostgreSQL 19 temporal local (no había Docker); PostgreSQL 16 de Compose queda por verificar en ese entorno.
+- Navegador: ingreso como Coordinación, listado de admisiones ficticias, ficha de espera, cambio de prioridad y asignación de profesional, con confirmación visible. El ciclo de ingreso con consentimiento y plan, equipos y controles de acceso se cubre por integración; no se recorrió entero a mano.
+- Límites: listados nuevos hasta 200 registros y selector de profesionales hasta 100; paginación/búsqueda ampliada pendiente para volúmenes mayores. La composición editable e historial de integrantes llegan en Etapa 8; el plan inicial es de solo alta/lectura, su evolución y versionado se integran en Etapa 6.
+
+### Cómo probar la Etapa 4
+
+1. Con el entorno habitual configurado: `npm run db:migrate`, `npm run db:rol-app`, `npm run db:seed`; reiniciar API/web si estaban levantadas.
+2. Coordinación → CENTRO → **Admisiones**: el seed agrega Lucas en consulta y Sofía en espera; también se puede buscar otro paciente y registrar una consulta con motivo.
+3. Abrir una admisión, pasar a evaluación o espera, cambiar prioridad y asignar profesional; opcionalmente crear y asignar un equipo mínimo.
+4. Registrar consentimiento **Tratamiento**, seleccionar al paciente adulto o responsable legal y adjuntar PDF/PNG/JPEG firmado ficticio de hasta 5 MB.
+5. El profesional asignado carga su plan inicial desde la misma admisión (o el Administrador). Recepción no puede leer ni crear el plan.
+6. Coordinación completa el ingreso; si falta algún requisito el servidor explica cuál. Probar alta/baja/derivación con motivo, consultar historial y comprobar que el profesional pierde el acceso cuando termina la asignación.
+7. Profesionales → ficha → **Pacientes asignados e historial**. El seed no crea consentimientos ni firmas ficticias que puedan confundirse con aceptaciones reales.

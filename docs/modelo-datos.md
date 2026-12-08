@@ -1,6 +1,6 @@
 # Modelo de datos
 
-Modelo entidad–relación de la **Fase 1**, con los ajustes A2 a A9. Se actualiza fase por fase. Última actualización: 2026-12-02 (Etapa 3 implementada).
+Modelo entidad–relación de la **Fase 1**, con los ajustes A2 a A9. Se actualiza fase por fase. Última actualización: 2026-12-08 (Etapa 4 implementada). El diagrama general incluye entidades previstas; el detalle de implementación al final distingue lo existente.
 
 ## Convenciones
 
@@ -201,4 +201,14 @@ Implementado: `persona`, `especialidad`, `profesional`, `profesional_especialida
 - `cobertura_paciente`: financiador, plan, número de afiliado, `vigente_desde`, `vigente_hasta`; `EXCLUDE` impide superposición por paciente y financiador.
 - `vinculo_paciente` (A2): `tipo_vinculo`, las cuatro marcas, `desde`, `hasta`; `EXCLUDE` impide superponer a la misma persona con el mismo paciente; un paciente no se vincula consigo mismo.
 - Todas las claves foráneas son `RESTRICT`; los registros se finalizan, anulan o archivan, nunca se eliminan.
+
+### Etapa 4 (migraciones `20261208100000` a `20261208100200`)
+
+- `admision`: paciente, siete estados, prioridad 1 a 5 y fecha de espera; índice parcial de única admisión abierta por paciente. El estado pertenece a la admisión, no se duplicó en paciente.
+- `cambio_estado_admision`: estado, fecha UTC, usuario responsable y motivo. Trigger contra UPDATE/DELETE y permisos de aplicación de solo lectura/alta.
+- `asignacion_paciente`: paciente, profesional, desde/hasta, usuario responsable y equipo de origen opcional. Unicidad parcial de asignación vigente por paciente/profesional e índice por profesional.
+- `equipo` e `integrante_equipo`: nombre y composición inicial para RF-27; jerarquías y cambios de composición pendientes de Etapa 8. Una asignación de equipo se materializa por integrante conservando su origen; el diagrama general expresa la relación conceptual.
+- `consentimiento`: paciente, persona firmante, tipo, vigencia, usuario/fecha de registro, revocación y motivo; adjunto `bytea` privado de hasta 5 MB, MIME y nombre. En esta etapa no se crean `adjunto` ni `consentimiento_tipo` genéricos: tipos requeridos configurables en JSON; se integrarán al catálogo clínico cuando corresponda.
+- `plan_inicial_admision`: una entrada inicial por admisión con contenido y autor/fecha, accesible solo con permiso clínico. Solo alta/lectura; no reemplaza el futuro plan terapéutico versionado.
+- `configuracion.admision_consentimientos_requeridos`: lista JSON no vacía de tipos exigidos, inicialmente `["TRATAMIENTO"]`. Sin modificaciones a las matrices de permisos de etapas previas.
 

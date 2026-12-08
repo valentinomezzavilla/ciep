@@ -179,3 +179,17 @@ Cada decisión lleva fecha, motivo y alternativas descartadas. Si una decisión 
 ### D-038 · Entorno de desarrollo: reiniciar los contenedores tras cambios grandes
 - **Decisión:** en Docker sobre macOS los observadores de archivos de `api` (tsx) y `web` (Vite) pueden no ver cambios hechos desde el host. Si una pantalla o ruta nueva no aparece: `docker compose restart api web` (documentado en el README).
 
+### D-039 · Etapa 4 autorizada y estados de admisión (2026-12-08)
+- El usuario aprobó la Etapa 3 y autorizó seguir con la 4. Una admisión abierta por paciente; historial de estados de solo agregado con responsable y motivo obligatorio. Baja, alta y derivación son terminales; una nueva consulta crea otra admisión. Prioridad 1 es la mayor, 5 la menor. Repriorizar conserva la antigüedad.
+- Crear/cambiar estados se serializa mediante bloqueo del paciente; un doble envío no duplica transiciones. El ingreso exige fecha de nacimiento para no asumir que una persona de edad desconocida es adulta.
+
+### D-040 · Consentimientos y plan inicial (2026-12-08)
+- Consentimiento: tipo, firmante, vigencia, responsable de carga, adjunto privado PDF/PNG/JPEG hasta 5 MB; revocación conserva documento y motivo. Menores no firman por sí mismos; el responsable debe tener vínculo legal vigente en la fecha de aceptación. La aceptación legal/formato sigue pendiente de CIEP y su asesor.
+- Tipos obligatorios como dato: `admision_consentimientos_requeridos`, inicialmente `["TRATAMIENTO"]`, provisional. Todos deben estar vigentes; configuración ausente/vacía/inválida falla cerrado. No se admite cualquier tipo como sustituto.
+- Para no conceder permisos clínicos a Recepción ni Coordinación, `plan_inicial_admision` es de solo alta/lectura mediante permisos `plan_terapeutico` y lectura auditada antes de responder. El profesional debe estar asignado (o tener alcance todos). Versionado y plan completo: Etapa 6. No se duplicó el contenido en observaciones administrativas.
+- Adjuntos en `bytea` para que el respaldo transaccional los incluya; el cifrado en la aplicación se completa en Etapa 6. No se usan URLs externas o carpetas públicas.
+
+### D-041 · Asignaciones, equipos mínimos y caseload (2026-12-08)
+- Asignaciones con vigencia e historial por paciente/profesional. Solo Centro o Ambos activos. El equipo mínimo tiene composición inicial; al asignarlo se crea una asignación por integrante y se conserva `equipo_id` como procedencia. La operación es atómica: si alguien ya está asignado se rechaza todo, sin concesiones parciales.
+- Finalizar asignación o cerrar admisión revoca el alcance propio; profesionales inactivos y pacientes archivados quedan fuera. Jerarquías, organigrama, cambios de integrantes y comunicación no se implementan hasta Etapa 8. Al extender equipos deberá conservarse el acceso como dato de asignación, sin reactivar asignaciones históricas.
+
