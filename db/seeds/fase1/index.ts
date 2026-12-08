@@ -7,6 +7,7 @@
 import { crearDb } from '../../../apps/api/src/core/db';
 import { hashearPassword } from '../../../apps/api/src/core/auth/passwords';
 import { sembrarEtapa3 } from './etapa3';
+import { sembrarEtapa4 } from './etapa4';
 
 interface UsuarioSeed {
   correo: string;
@@ -135,6 +136,7 @@ async function main() {
       }
     }
     const etapa3 = await sembrarEtapa3(db);
+    await sembrarEtapa4(db);
     console.log(
       `Seed de la Fase 1 listo: ${USUARIOS.length} usuarios ficticios (contraseña = SEED_PASSWORD), ${etapa3}.`,
     );

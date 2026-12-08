@@ -1,6 +1,7 @@
 import { PORTALES, RECURSOS } from '@ciep/shared';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { CentroLayout } from '../portals/centro/CentroLayout';
+import { AdmisionesPage, AdmisionFicha } from '../portals/centro/admisiones/AdmisionesPage';
 import { Inicio } from '../portals/centro/Inicio';
 import { AuditoriaPage } from '../portals/centro/auditoria/AuditoriaPage';
 import { FinanciadoresPage } from '../portals/centro/financiadores/FinanciadoresPage';
@@ -87,6 +88,22 @@ export function App() {
             }
           >
             <Route index element={<Inicio />} />
+            <Route
+              path="admisiones"
+              element={
+                <RequierePermiso recurso="admisiones" accion="ver">
+                  <AdmisionesPage />
+                </RequierePermiso>
+              }
+            />
+            <Route
+              path="admisiones/:id"
+              element={
+                <RequierePermiso recurso="admisiones" accion="ver">
+                  <AdmisionFicha />
+                </RequierePermiso>
+              }
+            />
             <Route
               path="usuarios"
               element={

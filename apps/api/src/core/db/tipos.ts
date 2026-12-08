@@ -42,6 +42,34 @@ export interface AccesoUsuario {
   usuario_id: string;
 }
 
+export interface Admision {
+  creada_en: Generated<Timestamp>;
+  espera_desde: Timestamp | null;
+  estado: string;
+  id: Generated<string>;
+  paciente_id: string;
+  prioridad: Generated<number>;
+}
+
+export interface AsignacionPaciente {
+  desde: Generated<Timestamp>;
+  equipo_id: string | null;
+  hasta: Timestamp | null;
+  id: Generated<string>;
+  paciente_id: string;
+  profesional_id: string;
+  responsable_id: string;
+}
+
+export interface CambioEstadoAdmision {
+  admision_id: string;
+  estado: string;
+  fecha: Generated<Timestamp>;
+  id: Generated<string>;
+  motivo: string;
+  responsable_id: string;
+}
+
 export interface CoberturaPaciente {
   actualizada_en: Generated<Timestamp>;
   creada_en: Generated<Timestamp>;
@@ -80,12 +108,35 @@ export interface Configuracion {
   valor: Json;
 }
 
+export interface Consentimiento {
+  contenido: Buffer;
+  desde: Timestamp;
+  firmante_id: string;
+  hasta: Timestamp | null;
+  id: Generated<string>;
+  mime: string;
+  motivo_revocacion: string | null;
+  nombre_adjunto: string;
+  paciente_id: string;
+  registrado_en: Generated<Timestamp>;
+  registrado_por: string;
+  revocado_en: Timestamp | null;
+  tipo: string;
+}
+
 export interface Disponibilidad {
   dia_semana: number;
   id: Generated<string>;
   minuto_desde: number;
   minuto_hasta: number;
   profesional_id: string;
+}
+
+export interface Equipo {
+  creado_en: Generated<Timestamp>;
+  creado_por: string;
+  id: Generated<string>;
+  nombre: string;
 }
 
 export interface Especialidad {
@@ -121,6 +172,11 @@ export interface Financiador {
   id: Generated<string>;
   nombre: string;
   tipo: string;
+}
+
+export interface IntegranteEquipo {
+  equipo_id: string;
+  profesional_id: string;
 }
 
 export interface Licencia {
@@ -178,6 +234,13 @@ export interface Pgmigrations {
   id: Generated<number>;
   name: string;
   run_on: Timestamp;
+}
+
+export interface PlanInicialAdmision {
+  admision_id: string;
+  contenido: string;
+  registrado_en: Generated<Timestamp>;
+  registrado_por: string;
 }
 
 export interface Portal {
@@ -289,19 +352,26 @@ export interface VinculoPaciente {
 export interface DB {
   acceso_emergencia: AccesoEmergencia;
   acceso_usuario: AccesoUsuario;
+  admision: Admision;
+  asignacion_paciente: AsignacionPaciente;
+  cambio_estado_admision: CambioEstadoAdmision;
   cobertura_paciente: CoberturaPaciente;
   codigo_recuperacion: CodigoRecuperacion;
   codigo_respaldo_2fa: CodigoRespaldo2fa;
   configuracion: Configuracion;
+  consentimiento: Consentimiento;
   disponibilidad: Disponibilidad;
+  equipo: Equipo;
   especialidad: Especialidad;
   evento_auditoria: EventoAuditoria;
   financiador: Financiador;
+  integrante_equipo: IntegranteEquipo;
   licencia: Licencia;
   paciente: Paciente;
   permiso: Permiso;
   persona: Persona;
   pgmigrations: Pgmigrations;
+  plan_inicial_admision: PlanInicialAdmision;
   portal: Portal;
   profesional: Profesional;
   profesional_especialidad: ProfesionalEspecialidad;

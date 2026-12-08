@@ -8,12 +8,22 @@ import { PORTALES } from '@ciep/shared';
 
 /**
  * Pacientes del "caseload" de un usuario (RN-15, RF-14): los que tiene asignados como profesional o por
- * su equipo. La asignación (`asignacion_paciente`, RF-27) llega en la Etapa 4; hasta entonces **nadie
- * tiene pacientes propios**: con alcance "propio" no se ve ninguno (falla cerrado). La Etapa 4 reemplaza
- * solo el cuerpo de esta función.
+ * su equipo (materializado en asignaciones individuales, RF-27). Solo asignaciones vigentes,
+ * profesionales activos y pacientes no archivados. Sin asignaciones se falla cerrado.
  */
-export async function idsDePacientesPropios(_db: Db, _usuarioId: string): Promise<string[]> {
-  return [];
+export async function idsDePacientesPropios(db: Db, usuarioId: string): Promise<string[]> {
+  const filas = await db
+    .selectFrom('asignacion_paciente as a')
+    .innerJoin('profesional as p', 'p.persona_id', 'a.profesional_id')
+    .innerJoin('paciente as pa', 'pa.persona_id', 'a.paciente_id')
+    .select('a.paciente_id')
+    .distinct()
+    .where('p.usuario_id', '=', usuarioId)
+    .where('p.estado', '=', 'ACTIVO')
+    .where('pa.archivado_en', 'is', null)
+    .where('a.hasta', 'is', null)
+    .execute();
+  return filas.map((f) => f.paciente_id);
 }
 
 /** `null` = todos los pacientes; un arreglo = solo esos (alcance "propio"). */

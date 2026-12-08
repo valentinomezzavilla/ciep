@@ -1,4 +1,5 @@
 export * from './acceso';
+export * from './admisiones';
 export * from './fechas';
 export * from './financiadores';
 export * from './pacientes';

@@ -10,10 +10,15 @@ export function Inicio() {
       <h1>Bienvenido/a, {sesion?.usuario.nombre}</h1>
       <p className="sub">Sesión iniciada · {formatearFechaHora(new Date())} (hora de Córdoba)</p>
       <div className="aviso-etapa">
-        Esta es la base del portal CENTRO CIEP. Los módulos de pacientes, agenda e historial se
-        suman en las próximas etapas.
+        Ya podés gestionar profesionales, pacientes y admisiones. La agenda y el historial clínico
+        completo se suman en las próximas etapas.
       </div>
       <p className="acciones-inicio">
+        {puede(PORTALES.CENTRO, 'admisiones', 'ver') && (
+          <Link className="boton" to="/centro/admisiones">
+            Gestionar admisiones
+          </Link>
+        )}
         {puede(PORTALES.CENTRO, RECURSOS.USUARIOS, 'ver') && (
           <>
             <Link className="boton" to="/centro/usuarios">

@@ -200,6 +200,15 @@ export type ResultadoAuditoria = (typeof RESULTADOS_AUDITORIA)[number];
 
 /** Acciones auditadas, con su categoría y la etiqueta que se muestra. */
 export const ACCIONES_AUDITORIA = {
+  ADMISION_CREADA: { categoria: 'CAMBIO', etiqueta: 'Admisión creada' },
+  ADMISION_ESTADO: { categoria: 'CAMBIO', etiqueta: 'Estado de admisión cambiado' },
+  ADMISION_CONSULTADA: { categoria: 'ACCESO', etiqueta: 'Admisión consultada' },
+  ASIGNACION_CREADA: { categoria: 'CAMBIO', etiqueta: 'Profesional asignado' },
+  ASIGNACION_FINALIZADA: { categoria: 'CAMBIO', etiqueta: 'Asignación finalizada' },
+  CONSENTIMIENTO_CREADO: { categoria: 'CAMBIO', etiqueta: 'Consentimiento registrado' },
+  CONSENTIMIENTO_REVOCADO: { categoria: 'CAMBIO', etiqueta: 'Consentimiento revocado' },
+  CONSENTIMIENTO_CONSULTADO: { categoria: 'ACCESO', etiqueta: 'Consentimiento consultado' },
+  PLAN_INICIAL_CREADO: { categoria: 'CAMBIO', etiqueta: 'Plan inicial registrado' },
   LOGIN_OK: { categoria: 'ACCESO', etiqueta: 'Ingreso al sistema' },
   LOGIN_FALLIDO: { categoria: 'ACCESO', etiqueta: 'Intento de ingreso fallido' },
   LOGOUT: { categoria: 'ACCESO', etiqueta: 'Cierre de sesión' },

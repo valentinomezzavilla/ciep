@@ -31,6 +31,9 @@ export function CentroLayout() {
           <NavLink to="/centro" end>
             Inicio
           </NavLink>
+          {puede(PORTALES.CENTRO, 'admisiones', 'ver') && (
+            <NavLink to="/centro/admisiones">Admisiones</NavLink>
+          )}
           {puede(PORTALES.CENTRO, RECURSOS.PACIENTES, 'ver') && (
             <NavLink to="/centro/pacientes">Pacientes</NavLink>
           )}

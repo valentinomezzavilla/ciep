@@ -18,6 +18,7 @@ import { api, ErrorDeApi } from '../../../shared/api/cliente';
 import { useAuth } from '../../../shared/auth/AuthContext';
 import { Alerta, Campo, Cargando } from '../../../shared/ui/componentes';
 import { DialogoProfesional } from './ProfesionalesPage';
+import { Caseload } from '../admisiones/Caseload';
 
 /** Fecha "AAAA-MM-DD" → "dd/mm/aaaa" sin pasar por zonas horarias. */
 const fechaCorta = (iso: string) => formatearFecha(new Date(`${iso}T12:00:00-03:00`));
@@ -25,7 +26,7 @@ const fechaCorta = (iso: string) => formatearFecha(new Date(`${iso}T12:00:00-03:
 /** Ficha del profesional: datos, disponibilidad semanal (RF-11) y licencias (RF-12). */
 export function ProfesionalFicha() {
   const { id = '' } = useParams();
-  const { alcance, sesion } = useAuth();
+  const { alcance, sesion, puede } = useAuth();
   const [p, setP] = useState<ProfesionalDetalle | null>(null);
   const [especialidades, setEspecialidades] = useState<Especialidad[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -137,6 +138,7 @@ export function ProfesionalFicha() {
       <Disponibilidad profesionalId={id} editable={edicionTotal} />
       <Licencias profesionalId={id} editable={edicionTotal} />
 
+      {puede(PORTALES.CENTRO, 'admisiones', 'ver') && <Caseload profesionalId={id} />}
       {editando && (
         <DialogoProfesional
           profesional={p}
