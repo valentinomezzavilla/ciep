@@ -1,4 +1,5 @@
 export * from './acceso';
+export * from './adjuntos';
 export * from './admisiones';
 export * from './fechas';
 export * from './financiadores';

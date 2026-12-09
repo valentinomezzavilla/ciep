@@ -7,6 +7,7 @@ import { manejarErrores, rutaNoEncontrada } from './core/http/errores';
 import { logDePeticiones } from './core/http/logger';
 import { guardaOrigen } from './core/http/middleware';
 import { rutasAuth } from './modules/acceso/auth.routes';
+import { rutasAdjuntos } from './modules/adjuntos/adjuntos.routes';
 import { rutasAdmisiones } from './modules/admisiones/admisiones.routes';
 import { rutasCatalogos } from './modules/acceso/catalogos.routes';
 import { rutasRoles } from './modules/acceso/roles.routes';
@@ -36,7 +37,13 @@ export function crearApp(deps: Deps): Express {
 
   app.use(helmet());
   app.use(logDePeticiones(deps.logger));
-  app.use('/api/v1/admisiones', express.json({ limit: '8mb' }));
+  // D-043: solo la carga de adjuntos admite cuerpos grandes (20 MB en base64); el resto, 100 kB.
+  const jsonAdjuntos = express.json({ limit: '28mb' });
+  app.use((req, res, next) => {
+    if (req.method === 'POST' && /^\/api\/v1\/pacientes\/[^/]+\/adjuntos\/?$/.test(req.path))
+      return jsonAdjuntos(req, res, next);
+    next();
+  });
   app.use(express.json({ limit: '100kb' }));
   app.use(cookieParser());
   app.use(guardaOrigen(deps));
@@ -49,6 +56,7 @@ export function crearApp(deps: Deps): Express {
   api.use('/auditoria', rutasAuditoria(deps));
   api.use('/financiadores', rutasFinanciadores(deps));
   api.use('/profesionales', rutasProfesionales(deps));
+  api.use('/pacientes/:pacienteId', rutasAdjuntos(deps));
   api.use('/pacientes', rutasPacientes(deps));
   api.use('/admisiones', rutasAdmisiones(deps));
   api.use('/', rutasCatalogos(deps));

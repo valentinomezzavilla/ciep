@@ -24,6 +24,7 @@ export const RECURSOS = {
   PROFESIONALES_DATOS_BASICOS: 'profesionales_datos_basicos',
   PACIENTES: 'pacientes',
   FINANCIADORES: 'financiadores',
+  ADJUNTOS: 'adjuntos',
 } as const;
 
 export const LARGO_MIN_PASSWORD = 12;

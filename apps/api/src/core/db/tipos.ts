@@ -42,6 +42,23 @@ export interface AccesoUsuario {
   usuario_id: string;
 }
 
+export interface Adjunto {
+  archivado_en: Timestamp | null;
+  archivado_por: string | null;
+  categoria: string;
+  contenido: Buffer | null;
+  id: Generated<string>;
+  mime: string | null;
+  motivo_archivo: string | null;
+  nombre_archivo: string | null;
+  paciente_id: string;
+  registrado_en: Generated<Timestamp>;
+  registrado_por: string;
+  tamano: number | null;
+  texto: string | null;
+  titulo: string;
+}
+
 export interface Admision {
   creada_en: Generated<Timestamp>;
   espera_desde: Timestamp | null;
@@ -109,14 +126,12 @@ export interface Configuracion {
 }
 
 export interface Consentimiento {
-  contenido: Buffer;
+  adjunto_id: string;
   desde: Timestamp;
   firmante_id: string;
   hasta: Timestamp | null;
   id: Generated<string>;
-  mime: string;
   motivo_revocacion: string | null;
-  nombre_adjunto: string;
   paciente_id: string;
   registrado_en: Generated<Timestamp>;
   registrado_por: string;
@@ -352,6 +367,7 @@ export interface VinculoPaciente {
 export interface DB {
   acceso_emergencia: AccesoEmergencia;
   acceso_usuario: AccesoUsuario;
+  adjunto: Adjunto;
   admision: Admision;
   asignacion_paciente: AsignacionPaciente;
   cambio_estado_admision: CambioEstadoAdmision;

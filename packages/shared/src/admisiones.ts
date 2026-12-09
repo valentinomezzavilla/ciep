@@ -27,22 +27,6 @@ export const cambiarAdmisionSchema = z.object({
   prioridad: z.number().int().min(1).max(5).default(3),
 });
 export const asignarPacienteSchema = z.object({ profesionalId: z.uuid() });
-export const consentimientoSchema = z
-  .object({
-    firmanteId: z.uuid(),
-    tipo: z.string().trim().min(2).max(100),
-    desde: z.iso.date(),
-    hasta: z.iso.date().optional(),
-    adjunto: z.object({
-      nombre: z.string().trim().min(1).max(120),
-      contenido: z
-        .string()
-        .regex(/^[A-Za-z0-9+/]+={0,2}$/)
-        .max(7000000),
-      mime: z.enum(['application/pdf', 'image/png', 'image/jpeg']),
-    }),
-  })
-  .refine((d) => !d.hasta || d.hasta >= d.desde, 'Vigencia inválida');
 export interface AdmisionResumen {
   id: string;
   pacienteId: string;
@@ -67,15 +51,6 @@ export interface AsignacionPaciente {
   apellido: string;
   desde: string;
   hasta: string | null;
-}
-export interface ConsentimientoResumen {
-  id: string;
-  tipo: string;
-  firmanteId: string;
-  desde: string;
-  hasta: string | null;
-  revocado: boolean;
-  nombreAdjunto: string;
 }
 export interface AdmisionDetalle extends AdmisionResumen {
   cambios: CambioAdmision[];

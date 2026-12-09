@@ -3,8 +3,6 @@ import {
   type EstadoAdmision,
   type AdmisionResumen,
   type AdmisionDetalle,
-  type ConsentimientoResumen,
-  type consentimientoSchema,
   type cambiarAdmisionSchema,
 } from '@ciep/shared';
 import { sql } from 'kysely';
@@ -288,90 +286,4 @@ export async function cambiarEstado(
       detalle: { estadoAnterior: a.estado, estado: datos.estado },
     });
   });
-}
-export async function registrarConsentimiento(
-  db: Db,
-  pacienteId: string,
-  d: z.infer<typeof consentimientoSchema>,
-  actor: Actor,
-) {
-  const contenido = Buffer.from(d.adjunto.contenido, 'base64');
-  const valido =
-    d.adjunto.mime === 'application/pdf'
-      ? contenido.subarray(0, 5).toString() === '%PDF-'
-      : d.adjunto.mime === 'image/png'
-        ? contenido.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))
-        : contenido.subarray(0, 3).equals(Buffer.from([255, 216, 255]));
-  if (!valido || contenido.length > 5242880)
-    throw new ErrorApp(400, 'ADJUNTO_INVALIDO', 'Adjuntá un PDF, PNG o JPEG de hasta 5 MB');
-  return db.transaction().execute(async (trx) => {
-    await bloquearPaciente(trx, pacienteId);
-    if (d.firmanteId !== pacienteId) {
-      const vinculo = await trx
-        .selectFrom('vinculo_paciente')
-        .select('id')
-        .where('paciente_id', '=', pacienteId)
-        .where('persona_id', '=', d.firmanteId)
-        .where('es_responsable_legal', '=', true)
-        .where('desde', '<=', new Date(d.desde + 'T12:00:00Z'))
-        .where((eb) =>
-          eb.or([eb('hasta', 'is', null), eb('hasta', '>=', new Date(d.desde + 'T00:00:00Z'))]),
-        )
-        .executeTakeFirst();
-      if (!vinculo)
-        throw conflicto('El firmante debe ser el paciente o su responsable legal vigente');
-    } else {
-      const adulto = await trx
-        .selectFrom('persona')
-        .select(
-          sql<boolean>`fecha_nacimiento + interval '18 years' <= ${d.desde}::date`.as('adulto'),
-        )
-        .where('id', '=', pacienteId)
-        .executeTakeFirstOrThrow();
-      if (!adulto.adulto) throw conflicto('Un menor requiere la firma de su responsable legal');
-    }
-    const c = await trx
-      .insertInto('consentimiento')
-      .values({
-        paciente_id: pacienteId,
-        firmante_id: d.firmanteId,
-        tipo: d.tipo,
-        desde: d.desde,
-        hasta: d.hasta ?? null,
-        registrado_por: actor.usuarioId!,
-        nombre_adjunto: d.adjunto.nombre,
-        mime: d.adjunto.mime,
-        contenido,
-      })
-      .returning('id')
-      .executeTakeFirstOrThrow();
-    await auditar(trx, {
-      accion: 'CONSENTIMIENTO_CREADO',
-      actor,
-      recurso: 'consentimientos',
-      recursoId: c.id,
-      pacienteId,
-    });
-    return c;
-  });
-}
-export async function consentimientosDe(
-  db: Db,
-  pacienteId: string,
-): Promise<ConsentimientoResumen[]> {
-  const filas = await db
-    .selectFrom('consentimiento')
-    .select([
-      'id',
-      'tipo',
-      'firmante_id as firmanteId',
-      sql<string>`desde::text`.as('desde'),
-      sql<string | null>`hasta::text`.as('hasta'),
-      'revocado_en',
-      'nombre_adjunto as nombreAdjunto',
-    ])
-    .where('paciente_id', '=', pacienteId)
-    .orderBy('registrado_en', 'desc')
-    .execute();
-  return filas.map(({ revocado_en, ...c }) => ({ ...c, revocado: revocado_en !== null }));
 }

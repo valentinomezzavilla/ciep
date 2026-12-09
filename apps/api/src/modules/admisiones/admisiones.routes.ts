@@ -3,9 +3,7 @@ import { z } from 'zod';
 import {
   asignarPacienteSchema,
   cambiarAdmisionSchema,
-  consentimientoSchema,
   crearAdmisionSchema,
-  motivoAdmisionSchema,
   PORTALES,
 } from '@ciep/shared';
 import { sql } from 'kysely';
@@ -23,11 +21,9 @@ import { idsDePacientesPropios } from '../pacientes/alcance';
 import {
   bloquearPaciente,
   cambiarEstado,
-  consentimientosDe,
   crearAdmision,
   detalleAdmision,
   listarAdmisiones,
-  registrarConsentimiento,
 } from './admisiones.service';
 
 export function rutasAdmisiones(deps: Deps) {
@@ -389,103 +385,5 @@ export function rutasAdmisiones(deps: Deps) {
     });
     res.json(plan ?? null);
   });
-  r.get('/:id/consentimientos', puede('consentimientos', 'ver'), async (req, res) => {
-    const a = await admision(req, 'ver', 'consentimientos');
-    await auditar(deps.db, {
-      accion: 'CONSENTIMIENTO_CONSULTADO',
-      actor: actor(req),
-      recurso: 'consentimientos',
-      pacienteId: a.pacienteId,
-    });
-    res.json(await consentimientosDe(deps.db, a.pacienteId));
-  });
-  r.get('/:id/firmantes', puede('consentimientos', 'crear'), async (req, res) => {
-    const a = await admision(req, 'crear', 'consentimientos');
-    const paciente = await deps.db
-      .selectFrom('persona')
-      .select(['id', 'nombre', 'apellido'])
-      .where('id', '=', a.pacienteId)
-      .executeTakeFirstOrThrow();
-    const responsables = await deps.db
-      .selectFrom('vinculo_paciente as v')
-      .innerJoin('persona as p', 'p.id', 'v.persona_id')
-      .select(['p.id', 'p.nombre', 'p.apellido'])
-      .where('v.paciente_id', '=', a.pacienteId)
-      .where('v.es_responsable_legal', '=', true)
-      .where(
-        sql<boolean>`v.desde <= (now() at time zone 'America/Argentina/Cordoba')::date AND (v.hasta IS NULL OR v.hasta >= (now() at time zone 'America/Argentina/Cordoba')::date)`,
-      )
-      .execute();
-    res.json([paciente, ...responsables]);
-  });
-  r.post('/:id/consentimientos', puede('consentimientos', 'crear'), async (req, res) => {
-    const a = await admision(req, 'crear', 'consentimientos');
-    res
-      .status(201)
-      .json(
-        await registrarConsentimiento(
-          deps.db,
-          a.pacienteId,
-          validar(consentimientoSchema, req.body),
-          actor(req),
-        ),
-      );
-  });
-  r.get(
-    '/:id/consentimientos/:consentimientoId/adjunto',
-    puede('consentimientos', 'ver'),
-    async (req, res) => {
-      const a = await admision(req, 'ver', 'consentimientos');
-      const c = await deps.db
-        .selectFrom('consentimiento')
-        .select(['contenido', 'mime'])
-        .where('id', '=', id(req.params.consentimientoId))
-        .where('paciente_id', '=', a.pacienteId)
-        .executeTakeFirst();
-      if (!c) throw noEncontrado('No se encontró el consentimiento');
-      await auditar(deps.db, {
-        accion: 'CONSENTIMIENTO_CONSULTADO',
-        actor: actor(req),
-        recurso: 'consentimientos',
-        pacienteId: a.pacienteId,
-      });
-      res
-        .set({
-          'Content-Type': c.mime,
-          'Content-Disposition': 'attachment; filename="consentimiento"',
-          'Cache-Control': 'no-store',
-        })
-        .send(c.contenido);
-    },
-  );
-  r.post(
-    '/:id/consentimientos/:consentimientoId/revocar',
-    puede('consentimientos', 'editar'),
-    async (req, res) => {
-      const a = await admision(req, 'editar', 'consentimientos');
-      const { motivo } = validar(z.object({ motivo: motivoAdmisionSchema }), req.body);
-      const cid = id(req.params.consentimientoId);
-      await deps.db.transaction().execute(async (trx) => {
-        await bloquearPaciente(trx, a.pacienteId);
-        const c = await trx
-          .updateTable('consentimiento')
-          .set({ revocado_en: sql<Date>`now()`, motivo_revocacion: motivo })
-          .where('id', '=', cid)
-          .where('paciente_id', '=', a.pacienteId)
-          .where('revocado_en', 'is', null)
-          .returning('id')
-          .executeTakeFirst();
-        if (!c) throw noEncontrado('No se encontró el consentimiento vigente');
-        await auditar(trx, {
-          accion: 'CONSENTIMIENTO_REVOCADO',
-          actor: actor(req),
-          recurso: 'consentimientos',
-          recursoId: cid,
-          pacienteId: a.pacienteId,
-        });
-      });
-      res.status(204).end();
-    },
-  );
   return r;
 }
