@@ -1,6 +1,6 @@
 import { PORTALES, RECURSOS } from '@ciep/shared';
-import { useEffect, useState } from 'react';
-import { Link, NavLink, Navigate, Outlet } from 'react-router-dom';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Link, NavLink, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { api } from '../../shared/api/cliente';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { Cargando } from '../../shared/ui/componentes';
@@ -8,6 +8,8 @@ import { Cargando } from '../../shared/ui/componentes';
 /** Marco del portal CENTRO CIEP. Confirma con el servidor que el usuario puede ingresar (RN-21). */
 export function CentroLayout() {
   const { sesion, portal, puede, cerrarSesion } = useAuth();
+  const { pathname } = useLocation();
+  const nav = useRef<HTMLElement>(null);
   const [verificado, setVerificado] = useState<'pendiente' | 'ok' | 'denegado'>('pendiente');
 
   useEffect(() => {
@@ -16,6 +18,22 @@ export function CentroLayout() {
       .catch(() => setVerificado('denegado'));
   }, []);
 
+  // La selección de la barra se desliza: se mide el enlace activo y se mueve un solo indicador.
+  useLayoutEffect(() => {
+    const el = nav.current;
+    if (!el) return;
+    const mover = () => {
+      const activo = el.querySelector<HTMLElement>('a.active');
+      el.style.setProperty('--x', `${activo?.offsetLeft ?? 0}px`);
+      el.style.setProperty('--ancho', `${activo?.offsetWidth ?? 0}px`);
+      if (activo) el.dataset.listo = '1';
+    };
+    mover();
+    window.addEventListener('resize', mover);
+    void document.fonts?.ready.then(mover);
+    return () => window.removeEventListener('resize', mover);
+  }, [pathname, verificado]);
+
   if (!portal(PORTALES.CENTRO) || verificado === 'denegado')
     return <Navigate to="/portales" replace />;
   if (verificado === 'pendiente') return <Cargando />;
@@ -23,11 +41,15 @@ export function CentroLayout() {
   const rol = portal(PORTALES.CENTRO)!.rol.nombre;
   return (
     <div className="app">
+      <a className="saltar" href="#contenido">
+        Saltar al contenido
+      </a>
       <header className="barra">
         <Link to="/centro" className="marca-barra">
-          CIEP · <span>CENTRO</span>
+          <img src="/marca-ciep.png" alt="" />
+          CIEP <span>CENTRO</span>
         </Link>
-        <nav aria-label="Principal">
+        <nav aria-label="Principal" ref={nav}>
           <NavLink to="/centro" end>
             Inicio
           </NavLink>
@@ -64,7 +86,7 @@ export function CentroLayout() {
           </button>
         </div>
       </header>
-      <main className="contenido">
+      <main id="contenido" className="contenido" key={pathname}>
         <Outlet />
       </main>
     </div>

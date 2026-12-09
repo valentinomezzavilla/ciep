@@ -18,9 +18,11 @@ export function Campo({
       />
       {ayuda && !error && <small className="ayuda">{ayuda}</small>}
       {error && (
-        <small id={`${id}-e`} className="error-campo" role="alert">
-          {error}
-        </small>
+        <div className="error-slot">
+          <small id={`${id}-e`} className="error-campo" role="alert">
+            {error}
+          </small>
+        </div>
       )}
     </div>
   );
@@ -43,6 +45,12 @@ export function Alerta({
 export function Cargando({ texto = 'Cargando…' }: { texto?: string }) {
   return (
     <p className="cargando" role="status">
+      <span className="arcos" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+        <i />
+      </span>
       {texto}
     </p>
   );
@@ -52,7 +60,11 @@ export function TarjetaCentrada({ titulo, children }: { titulo: string; children
   return (
     <main className="centrado">
       <section className="tarjeta">
-        <div className="marca">CIEP</div>
+        <img
+          className="logo-tarjeta"
+          src="/logo-ciep.png"
+          alt="CIEP Camenas, Centro de Rehabilitación e Inclusión Escolar"
+        />
         <h1>{titulo}</h1>
         {children}
       </section>

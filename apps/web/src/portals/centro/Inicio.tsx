@@ -13,7 +13,7 @@ export function Inicio() {
         Ya podés gestionar profesionales, pacientes y admisiones. La agenda y el historial clínico
         completo se suman en las próximas etapas.
       </div>
-      <p className="acciones-inicio">
+      <p className="accesos">
         {puede(PORTALES.CENTRO, 'admisiones', 'ver') && (
           <Link className="boton" to="/centro/admisiones">
             Gestionar admisiones

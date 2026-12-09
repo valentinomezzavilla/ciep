@@ -83,7 +83,7 @@ export function AdmisionesPage() {
     <>
       <h1>Admisiones</h1>
       {error && <Alerta>{error}</Alerta>}
-      <label>
+      <label className="casilla">
         <input type="checkbox" checked={espera} onChange={(e) => setEspera(e.target.checked)} />{' '}
         Solo lista de espera
       </label>
@@ -91,33 +91,35 @@ export function AdmisionesPage() {
         Prioridad 1: más urgente. A igual prioridad, primero quien ingresó antes a la lista. Se
         muestran hasta 200 admisiones.
       </p>
-      <table>
-        <thead>
-          <tr>
-            <th>Paciente</th>
-            <th>Estado</th>
-            <th>Prioridad</th>
-            <th>En espera desde</th>
-          </tr>
-        </thead>
-        <tbody>
-          {filas.map((a) => (
-            <tr key={a.id}>
-              <td>
-                <Link to={`/centro/admisiones/${a.id}`}>
-                  {a.apellido}, {a.nombre}
-                </Link>
-              </td>
-              <td>{etiqueta(a.estado)}</td>
-              <td>{a.prioridad}</td>
-              <td>{formatearFechaHora(a.esperaDesde)}</td>
+      <div className="tabla-contenedor">
+        <table>
+          <thead>
+            <tr>
+              <th>Paciente</th>
+              <th>Estado</th>
+              <th>Prioridad</th>
+              <th>En espera desde</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {filas.map((a) => (
+              <tr key={a.id}>
+                <td>
+                  <Link to={`/centro/admisiones/${a.id}`}>
+                    {a.apellido}, {a.nombre}
+                  </Link>
+                </td>
+                <td>{etiqueta(a.estado)}</td>
+                <td>{a.prioridad}</td>
+                <td>{formatearFechaHora(a.esperaDesde)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       {!filas.length && <p>No hay admisiones para mostrar.</p>}
       {puede(PORTALES.CENTRO, 'admisiones', 'crear') && (
-        <section className="tarjeta">
+        <section className="tarjeta-seccion">
           <h2>Nueva consulta inicial</h2>
           <form onSubmit={(e) => void buscar(e)}>
             <Campo
@@ -148,7 +150,9 @@ export function AdmisionesPage() {
               value={motivo}
               onChange={(e) => setMotivo(e.target.value)}
             />
-            <button disabled={ocupado}>Registrar consulta</button>
+            <button className="boton primario" disabled={ocupado}>
+              Registrar consulta
+            </button>
           </form>
         </section>
       )}
@@ -243,7 +247,7 @@ export function AdmisionFicha() {
       {error && <Alerta>{error}</Alerta>}
       {ok && <Alerta tipo="ok">{ok}</Alerta>}
       {editar && !cerrada && (
-        <section className="tarjeta">
+        <section className="tarjeta-seccion">
           <h2>Cambiar estado</h2>
           <form
             onSubmit={(e) => {
@@ -282,7 +286,9 @@ export function AdmisionFicha() {
               defaultValue={a.prioridad}
               required
             />
-            <button disabled={ocupado}>Guardar cambio</button>
+            <button className="boton primario" disabled={ocupado}>
+              Guardar cambio
+            </button>
           </form>
           <p>
             Para ingresar: fecha de nacimiento, responsable legal si es menor, consentimiento
@@ -291,7 +297,7 @@ export function AdmisionFicha() {
         </section>
       )}
       {editar && a.estado === 'LISTA_ESPERA' && (
-        <section className="tarjeta">
+        <section className="tarjeta-seccion">
           <h2>Prioridad de la espera</h2>
           <form
             onSubmit={(e) => {
@@ -310,11 +316,13 @@ export function AdmisionFicha() {
               defaultValue={a.prioridad}
               required
             />
-            <button disabled={ocupado}>Cambiar prioridad sin perder antigüedad</button>
+            <button className="boton primario" disabled={ocupado}>
+              Cambiar prioridad sin perder antigüedad
+            </button>
           </form>
         </section>
       )}
-      <section className="tarjeta">
+      <section className="tarjeta-seccion">
         <h2>Profesionales asignados e historial</h2>
         <ul>
           {a.asignaciones.map((x) => (
@@ -354,7 +362,9 @@ export function AdmisionFicha() {
                   ))}
               </select>
             </label>
-            <button disabled={ocupado}>Asignar</button>
+            <button className="boton primario" disabled={ocupado}>
+              Asignar
+            </button>
           </form>
         )}
         {editar && !cerrada && (
@@ -377,7 +387,9 @@ export function AdmisionFicha() {
                 ))}
               </select>
             </label>
-            <button disabled={ocupado}>Asignar equipo</button>
+            <button className="boton primario" disabled={ocupado}>
+              Asignar equipo
+            </button>
           </form>
         )}
         {editar && puede(PORTALES.CENTRO, 'equipos', 'crear') && (
@@ -411,12 +423,14 @@ export function AdmisionFicha() {
                   ))}
               </select>
             </label>
-            <button disabled={ocupado}>Crear equipo</button>
+            <button className="boton primario" disabled={ocupado}>
+              Crear equipo
+            </button>
           </form>
         )}
       </section>
       {puede(PORTALES.CENTRO, 'plan_terapeutico', 'ver') && (
-        <section className="tarjeta">
+        <section className="tarjeta-seccion">
           <h2>Plan inicial</h2>
           <button
             onClick={() => {
@@ -442,13 +456,15 @@ export function AdmisionFicha() {
                 Contenido clínico del plan inicial
                 <textarea name="contenido" required minLength={3} maxLength={4000} />
               </label>
-              <button disabled={ocupado}>Registrar plan inicial</button>
+              <button className="boton primario" disabled={ocupado}>
+                Registrar plan inicial
+              </button>
             </form>
           )}
         </section>
       )}
       {verConsentimientos && (
-        <section className="tarjeta">
+        <section className="tarjeta-seccion">
           <h2>Consentimientos</h2>
           <ul>
             {cons.map((c) => (
@@ -500,12 +516,14 @@ export function AdmisionFicha() {
                 accept="application/pdf,image/png,image/jpeg"
                 required
               />
-              <button disabled={ocupado}>Registrar consentimiento</button>
+              <button className="boton primario" disabled={ocupado}>
+                Registrar consentimiento
+              </button>
             </form>
           )}
         </section>
       )}
-      <section className="tarjeta">
+      <section className="tarjeta-seccion">
         <h2>Historial de estados</h2>
         <ol>
           {a.cambios.map((c) => (
