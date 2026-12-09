@@ -23,11 +23,12 @@ import {
   type PersonaForm,
 } from '../../../shared/ui/CamposPersona';
 import { Dialogo } from '../../../shared/ui/Dialogo';
+import { AdjuntarOtros } from './Adjuntos';
 import { DialogoPaciente } from './PacientesPage';
 
 const fechaCorta = (iso: string) => formatearFecha(new Date(`${iso}T12:00:00-03:00`));
 
-/** Ficha del paciente: datos administrativos, vínculos (A2) y coberturas (A5). Abrirla queda auditado. */
+/** Ficha del paciente: datos administrativos, vínculos (A2), coberturas (A5) y adjuntos (D-043). Abrirla queda auditado. */
 export function PacienteFicha() {
   const { id = '' } = useParams();
   const { puede } = useAuth();
@@ -148,6 +149,7 @@ export function PacienteFicha() {
 
       <Vinculos paciente={p} editable={editar && !p.archivado} alCambiar={cargar} />
       <Coberturas paciente={p} editable={editar && !p.archivado} alCambiar={cargar} />
+      <AdjuntarOtros pacienteId={d.id} editable={!p.archivado} />
 
       {editando && (
         <DialogoPaciente
