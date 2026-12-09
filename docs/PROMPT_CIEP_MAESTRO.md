@@ -70,7 +70,7 @@ Corrigen o precisan la documentación después de la revisión. Se aplican desde
 
 | # | Ajuste | Por qué |
 | --- | --- | --- |
-| A1 | **Permisos clínicos por defecto:** el Administrador **no** ve contenido clínico; Dirección tiene **lectura** clínica auditada (RN-17). Todo configurable por rol desde la interfaz | Decisión pendiente de CIEP; debe poder cambiarse sin código |
+| A1 | **Permisos clínicos por defecto:** Dirección tiene **lectura** clínica auditada (RN-17). El Administrador tiene **todos** los permisos, también los clínicos (decisión del usuario del 2026-12-01, D-029; reemplaza el valor original "el Administrador no ve contenido clínico"). Todo configurable por rol desde la interfaz | Pendiente de confirmación de CIEP (P1); debe poder cambiarse sin código |
 | A2 | **Un único vínculo persona–paciente**: tipo de vínculo y marcas `es_responsable_legal`, `es_responsable_pago`, `accede_portal`, `recibe_avisos`, con vigencia | Lo usan las Fases 1, 3 y 4; evita tres tablas para lo mismo |
 | A3 | **Notificaciones genéricas:** destinatario usuario o contacto externo; canal, tipo, estado, intentos y clave de idempotencia. La Fase 1 solo usa el canal "en la app" | La Fase 3 envía por WhatsApp a familias que no son usuarios |
 | A4 | **Bandeja de salida (outbox):** toda notificación se crea en la misma transacción que el hecho que la origina | n8n la consume en la Fase 3; nada se pierde ni se duplica |

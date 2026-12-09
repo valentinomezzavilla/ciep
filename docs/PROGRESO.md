@@ -99,7 +99,9 @@ Recorrido corto (usuarios y datos ficticios; contraseña = `SEED_PASSWORD` del `
 7. Ingresar con `recepcion@ciep.example`: crea pacientes y ve a los profesionales solo con nombre, tipo y especialidades (sin matrícula ni contacto). Con `profesional@ciep.example`: ve solo pacientes asignados y edita solo su contacto en su propia ficha.
 8. Con `admin@ciep.example` (pide el segundo factor): **Auditoría** → filtrar por paciente y ver quién abrió la ficha y qué se cambió, sin datos personales en el detalle.
 
-## Resultado de los tests (2026-12-02)
+## Resultado de los tests de la Etapa 3 (2026-12-02)
+
+Los resultados de la Etapa 4 y de sus ajustes están en sus secciones, más abajo.
 
 - `npm test`: **API 192 de 192** (integración contra PostgreSQL real con el usuario de base de la aplicación; sumó 65: profesionales, disponibilidad, licencias, pacientes, duplicados, listados mínimos, archivo, alcance propio, vínculos, financiadores y coberturas) y **shared 11 de 11** (esquemas de persona, documento y franjas).
 - Los tests de las Etapas 1 y 2 (127) siguen pasando. Un test detectó y se corrigió un error real: al editar un vínculo, las marcas omitidas se reseteaban a falso por un valor por defecto del esquema.
@@ -121,7 +123,7 @@ Cambios de entorno: `DATABASE_URL` pasa a ser el usuario `ciep_api` de la aplica
 
 ## Decisiones tomadas
 
-`docs/DECISIONES.md`: D-001 a D-012 (Etapa 0), D-013 a D-020 (Etapa 1) y D-021 a D-029 (Etapa 2; D-021 reemplaza a D-019; D-029 es del 2026-12-01 y modifica D-025 y A1) y D-030 a D-038 (Etapa 3), D-039 a D-042 (Etapa 4) y D-043 (ajuste "Adjuntar otros").
+`docs/DECISIONES.md`: D-001 a D-012 (Etapa 0), D-013 a D-020 (Etapa 1) y D-021 a D-029 (Etapa 2; D-021 reemplaza a D-019; D-029 es del 2026-12-01 y modifica D-025 y A1) y D-030 a D-038 (Etapa 3), D-039 a D-042 (Etapa 4) D-043 (ajuste "Adjuntar otros") y D-044 (mantenimiento).
 
 ## Pendientes y deuda técnica
 
@@ -132,14 +134,11 @@ Cambios de entorno: `DATABASE_URL` pasa a ser el usuario `ciep_api` de la aplica
 - Disponibilidad y licencias existen pero todavía no bloquean nada: la agenda (RN-04) las usa desde la Etapa 5.
 - Sin edición de un vínculo o cobertura más allá de marcas, contacto y finalizar desde la pantalla (la API acepta más cambios).
 - Especialidades y financiadores del seed son ficticios y provisorios hasta que CIEP responda.
-- Actualizar A1 en `PROMPT_CIEP_MAESTRO.md` y la sección 11 de `fase-1-centro.md` según D-029 (el Administrador tiene todo).
 - Cadena de hashes de la auditoría: no implementada (D-022). Se revisa si CIEP o un auditor la piden.
 - El enrolamiento del segundo factor se hace con la sesión de contraseña (D-024); el alta por invitación lo mitiga.
 - Sin pantalla de "mi cuenta" para que cada persona vea sus sesiones o active el segundo factor por su cuenta (la API existe; el frontend solo lo ofrece cuando es obligatorio).
-- `npm audit`: 3 avisos de severidad moderada en `minimatch`/`glob` por `node-pg-migrate` (herramienta de desarrollo; no corre en producción). Revisar al actualizar.
 - TypeScript fijado en 6.0 hasta que `typescript-eslint` soporte la 7 (D-014).
 - Sin tests automáticos del frontend (solo typecheck, build y recorrido manual); se evalúa sumar tests de componentes cuando haya más pantallas.
-- Imagen de desarrollo: Mailpit sin versión fijada (`latest`).
 - Falta: Docker Compose de producción, Caddy/HTTPS, respaldo y alerta de caída (Etapa 9).
 - Respuestas de CIEP a P1 a P8 de la Fase 1 (horario del centro, duración de sesión, consultorios, umbrales de alerta, especialidades, organigrama, volumen, plataforma virtual). El seed usa valores ficticios y configurables (D-011). La duración del acceso de emergencia (120 min) también es provisoria.
 - P1 (¿el Administrador ve lo clínico?): el usuario decidió que sí (D-029); falta confirmarlo con CIEP. Es editable.
@@ -160,6 +159,12 @@ Esperar la aprobación de la Etapa 4. No iniciar la Etapa 5 sin autorización. P
 - Pruebas (PostgreSQL 16 local): API **214/214** (8 nuevas en `adjuntos.test.ts`; las de admisiones y la matriz se adaptaron a la ruta y al recurso nuevos), shared **11/11**. Lint y typecheck sin errores. Recorrido en el navegador (Chromium, sin Docker): Coordinación carga una nota con archivo y un consentimiento firmado por la madre de un menor, y lo descarga; la admisión muestra la misma sección; Recepción solo ofrece Administrativo y Consentimiento y no ve "Archivar".
 - Pendiente: cifrado de los archivos en la aplicación (Etapa 6) y revisión del tamaño de la base y los respaldos con archivos de hasta 20 MB (Etapa 9). Para revocar o archivar se usa un cuadro del navegador para el motivo, como antes.
 
+## Mantenimiento de pendientes (2026-12-09, D-044)
+
+- A1 del prompt maestro y la matriz de la sección 11 de `fase-1-centro.md` actualizados según D-029 (el Administrador tiene todo) y D-043 (fila "Adjuntos" en lugar de "Consentimientos"); la matriz del documento coincide con la que siembran las migraciones (test `matriz-permisos`).
+- `node-pg-migrate` 9.0.0 → 9.0.1: `npm audit` sin avisos. Mailpit fijado en `axllent/mailpit:v1.34.1`.
+- Validación en PostgreSQL 16 (local, no Compose): migraciones desde cero, ida y vuelta de la última, API **214/214** y shared **11/11**; lint, typecheck y `format:check` global sin errores.
+
 ## Cierre de la Etapa 4 (2026-12-08)
 
 - Admisiones: consulta inicial → evaluación / espera → ingreso → alta, baja o derivación; bajas y derivaciones también desde consulta/evaluación/espera. Estados terminales no se reabren: se crea otra admisión conservando la anterior. Solo una admisión abierta por paciente.
@@ -168,7 +173,7 @@ Esperar la aprobación de la Etapa 4. No iniciar la Etapa 5 sin autorización. P
 - Adjuntos privados en PostgreSQL, sin rutas públicas: límite 5 MB, validación de tipo/firma, descarga autenticada, auditada y sin caché. El cifrado de adjuntos en la aplicación sigue pendiente para la Etapa 6; solo datos ficticios hasta la revisión de Etapa 9.
 - Tipos requeridos: `configuracion.admision_consentimientos_requeridos`, lista JSON no vacía; valor provisorio `["TRATAMIENTO"]`, a validar con CIEP. Un tipo cualquiera no sustituye un consentimiento requerido. No se afirma validez legal de una firma.
 - Migraciones: `20261208100000_admisiones.sql`, `20261208100100_equipos_de_asignacion.sql`, `20261208100200_consentimientos_requeridos.sql`. Tipos Kysely regenerados desde PostgreSQL real. Sin variables de entorno nuevas.
-- Pruebas: suite completa API **206/206**, shared **11/11**, incluidas las 192 pruebas previas de API y 14 nuevas; las 14 de admisiones también se repitieron tras el ajuste final de la consulta del responsable. Lint, typecheck y build aprobados. Formato de todos los archivos modificados aprobado; `format:check` global informa problemas en archivos ajenos a la etapa (incluidos finales de línea Windows), sin reformatear todo el repositorio. Validación realizada en PostgreSQL 19 temporal local (no había Docker); PostgreSQL 16 de Compose queda por verificar en ese entorno.
+- Pruebas: suite completa API **206/206**, shared **11/11**, incluidas las 192 pruebas previas de API y 14 nuevas; las 14 de admisiones también se repitieron tras el ajuste final de la consulta del responsable. Lint, typecheck y build aprobados. Formato de todos los archivos modificados aprobado; `format:check` global informa problemas en archivos ajenos a la etapa (incluidos finales de línea Windows), sin reformatear todo el repositorio. Validación realizada en PostgreSQL 19 temporal local (no había Docker); PostgreSQL 16 de Compose queda por verificar en ese entorno (el 2026-12-09 se verificó en PostgreSQL 16 local, D-044).
 - Navegador: ingreso como Coordinación, listado de admisiones ficticias, ficha de espera, cambio de prioridad y asignación de profesional, con confirmación visible. El ciclo de ingreso con consentimiento y plan, equipos y controles de acceso se cubre por integración; no se recorrió entero a mano.
 - Límites: listados nuevos hasta 200 registros y selector de profesionales hasta 100; paginación/búsqueda ampliada pendiente para volúmenes mayores. La composición editable e historial de integrantes llegan en Etapa 8; el plan inicial es de solo alta/lectura, su evolución y versionado se integran en Etapa 6.
 

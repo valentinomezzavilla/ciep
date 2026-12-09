@@ -460,7 +460,7 @@ El modelo gira alrededor de tres entidades: la persona (paciente o profesional),
 
 ## 11. Matriz de permisos
 
-La matriz propone los permisos por defecto de cada rol; el administrador puede modificarlos desde la interfaz (RF-06). El Administrador queda sin acceso al contenido clínico por defecto, para que la gestión técnica no implique acceso a datos de salud (pregunta P1).
+La matriz propone los permisos por defecto de cada rol; el administrador puede modificarlos desde la interfaz (RF-06). La propuesta original dejaba al Administrador sin acceso clínico (pregunta P1); por decisión del usuario del 2026-12-01 (D-029) **el Administrador tiene todos los permisos, también los clínicos**. Falta que CIEP lo confirme y conviene limitar cuántas personas tienen ese rol.
 
 **Referencias:** V = ver, C = crear, E = editar, A = archivar o cancelar, — = sin acceso. "Propio" = solo sus pacientes, su equipo o sus turnos.
 
@@ -471,17 +471,20 @@ La matriz propone los permisos por defecto de cada rol; el administrador puede m
 | Reglas de alerta (configuración) | V C E | V | V C E | — | — |
 | Profesionales (fichas) | V C E A | V | V C E | V (datos básicos) | V; E sus datos de contacto |
 | Pacientes (datos administrativos) | V C E A | V | V C E | V C E | V (propio) |
-| Admisiones y lista de espera | V | V | V C E A | V C E | V (propio) |
-| Consentimientos | V | V | V C E | V C | V (propio) |
-| Historial clínico (evolutivas, informes) | — | V | V (propio) | — | V C E (propio; E solo sus evolutivas) |
-| Plan terapéutico | — | V | V (propio) | — | V C E (propio) |
-| Agenda y turnos | V | V | V C E A | V C E A | V C E (propio) |
-| Check-in y asistencia | V | V | V E | V C E | V C E (propio) |
-| Alertas de asistencia (gestión) | V | V | V C E | — | V C (propio) |
+| Admisiones y lista de espera | V C E A | V | V C E A | V C E | V (propio) |
+| Adjuntos del paciente: administrativos y consentimientos (D-043) | V C E | V | V C E | V C | V (propio) |
+| Historial clínico (evolutivas, informes, adjuntos clínicos) | V C E | V | V (propio) | — | V C E (propio; E solo sus evolutivas) |
+| Plan terapéutico | V C E | V | V (propio) | — | V C E (propio) |
+| Agenda y turnos | V C E A | V | V C E A | V C E A | V C E (propio) |
+| Check-in y asistencia | V C E | V | V E | V C E | V C E (propio) |
+| Alertas de asistencia (gestión) | V C E | V | V C E | — | V C (propio) |
 | Consultorios y salas | V C E A | V | V C E | V | V |
 | Equipos y organigrama | V C E A | V | V C E A | V | V |
 | Mensajes y avisos | V C | V C | V C | V C | V C |
+| Financiadores y coberturas (catálogo) | V C E A | V | V C E | V | — |
 | Reportes | V | V | V | — | V (propios) |
+
+La fila de financiadores se agregó en la Etapa 3 (no estaba en la propuesta original); la de adjuntos reemplaza a "Consentimientos" (D-043).
 
 **Acceso de emergencia (RF-07).** Permite la lectura temporal del historial de un paciente fuera del caseload del profesional. Exige un motivo, queda auditado con usuario, fecha, hora e IP, notifica a Coordinación y no habilita edición.
 

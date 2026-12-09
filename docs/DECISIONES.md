@@ -208,3 +208,7 @@ Cada decisión lleva fecha, motivo y alternativas descartadas. Si una decisión 
 - **Alternativas descartadas:** reemplazar consentimientos por adjuntos libres (perdía firmante y vigencia, y contradecía RN-12); dos tablas sin relación; tratar todo como clínico (Recepción no vería ni un DNI escaneado) o todo como administrativo (expondría lo clínico); aceptar cualquier archivo.
 - **Pendiente:** los archivos siguen en `bytea`, como D-040. El cifrado en la aplicación sigue para la Etapa 6; con 20 MB por archivo conviene revisar en la Etapa 9 el tamaño de la base y de los respaldos (la especificación sugiere almacenamiento fuera de la base). Solo datos ficticios hasta entonces. Adelanta parte de RF-32 (adjuntos en el historial); su vínculo con evolutivas e informes queda para la Etapa 6.
 
+### D-044 · Mantenimiento de pendientes de la Etapa 4 (2026-12-09)
+- El usuario pidió "seguir con lo pendiente". No es la aprobación de la Etapa 4 (la regla exige "aprobado, seguí con la etapa 5"), así que solo se resolvieron pendientes que no dependen de CIEP ni de etapas futuras: documentación de D-029 en A1 y la sección 11, `node-pg-migrate` 9.0.1 (corrige los avisos de `glob`/`minimatch`, misma versión mayor) y Mailpit fijado en `v1.34.1` en lugar de `latest`.
+- Descartado: `npm audit fix --force` u `overrides` (forzaban versiones que la herramienta no declara) y adelantar trabajo de las Etapas 5 a 9 (pantalla "mi cuenta", paginación ampliada, cifrado, HTTPS).
+
