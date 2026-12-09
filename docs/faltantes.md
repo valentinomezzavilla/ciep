@@ -2,7 +2,7 @@
 
 Cuando el usuario pregunta **"qué falta"** o **"qué quedó pendiente"**, la respuesta es el contenido de este archivo (decisiones abiertas que conviene revisar). El detalle técnico de pendientes y deuda está en `docs/PROGRESO.md`. Se actualiza al cerrar cada etapa.
 
-Última actualización: 2026-12-08 (cierre de la Etapa 4).
+Última actualización: 2026-12-09 (ajuste "Adjuntar otros" de la Etapa 4).
 
 ## Decisiones que conviene que mires
 
@@ -14,6 +14,7 @@ Cuando el usuario pregunta **"qué falta"** o **"qué quedó pendiente"**, la re
 6. **D-031 · Abrir la ficha de un paciente queda auditado.** Da trazabilidad (RF-08 por paciente) pero genera un evento por cada apertura; Recepción la abre muchas veces por día.
 
 7. **Etapa 4:** validar con CIEP los tipos de consentimiento requeridos (provisorio: Tratamiento), su contenido y aceptación con asesor legal. Adjuntos cifrados en la aplicación pendientes de Etapa 6; no usar datos reales. Equipos mínimos sin jerarquías hasta Etapa 8. El plan inicial lo carga un profesional asignado o Administrador, no Recepción ni Coordinación por defecto.
+8. **D-043 · Adjuntar otros.** Por defecto: Coordinación carga y archiva adjuntos administrativos y consentimientos, pero solo **ve** lo clínico de sus pacientes asignados (no lo carga); Recepción carga adjuntos administrativos pero no los archiva; el Profesional ve los administrativos de sus pacientes y carga los clínicos. Se cambia desde Roles sin tocar código. Los archivos (hasta 20 MB) siguen en la base y sin cifrar en la aplicación: revisar en las Etapas 6 y 9.
 
 ## Resueltas
 

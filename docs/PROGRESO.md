@@ -2,7 +2,7 @@
 
 **Fase activa: 1 · Núcleo y portal CENTRO CIEP** · **Etapa actual: 4 · Admisiones y lista de espera (terminada, pendiente de aprobación)**
 
-Última actualización: 2026-12-08
+Última actualización: 2026-12-09
 
 ## Fases y etapas
 
@@ -16,7 +16,7 @@ Estados: pendiente · en curso · terminada · aprobada.
 | 1 | Base del proyecto, Docker Compose, migraciones, `/health`, login, selector de portal, usuarios | aprobada (2026-12-01) |
 | 2 | Roles, permisos, auditoría y segundo factor | aprobada (2026-12-02) |
 | 3 | Profesionales, pacientes, vínculos y coberturas | aprobada (2026-12-08, el usuario autorizó continuar con la 4) |
-| 4 | Admisiones y lista de espera | terminada (2026-12-08), pendiente de aprobación |
+| 4 | Admisiones y lista de espera | terminada (2026-12-08; ajuste "Adjuntar otros" el 2026-12-09), pendiente de aprobación |
 | 5 | Agenda y turnos | pendiente |
 | 6 | Historial clínico | pendiente |
 | 7 | Asistencia, alertas y notificaciones en la app con outbox | pendiente |
@@ -55,7 +55,8 @@ Estados: pendiente · en curso · terminada · aprobada.
 | RF-22 | Cubierto | Institución educativa como texto, lista para el portal DAI |
 | RF-23, RF-24 | Cubiertos | Siete estados, transiciones validadas, historial de solo agregado, fecha, responsable y motivo obligatorio |
 | RF-25 | Cubierto | Lista de espera por prioridad (1 a 5) y antigüedad; repriorización sin perder fecha |
-| RF-26 | Cubierto | Registro de aceptación, firmante y responsable de carga, vigencia, adjunto privado PDF/PNG/JPEG de hasta 5 MB y revocación con motivo |
+| RF-26 | Cubierto | Registro de aceptación, firmante y responsable de carga, vigencia, archivo privado y revocación con motivo. Desde D-043 se carga como categoría "Consentimiento" de **Adjuntar otros** |
+| RF-32 | Parcial (D-043) | Adjuntos del paciente: notas, PDF, imágenes, documentos de oficina, texto y audio hasta 20 MB; los clínicos con permiso `historial_clinico` y lectura auditada. El vínculo con evolutivas e informes llega en la Etapa 6 |
 | RF-27 | Cubierto | Asignación individual o equipo mínimo; finalización e historial; activa el caseload |
 | RN-10, RN-12, RN-22 | Cubiertas | Historial inmutable; ingreso requiere todos los tipos vigentes configurados; espera ordenada |
 | RF-28 | Cubierto | Aviso de posible duplicado por documento, con confirmación |
@@ -120,11 +121,12 @@ Cambios de entorno: `DATABASE_URL` pasa a ser el usuario `ciep_api` de la aplica
 
 ## Decisiones tomadas
 
-`docs/DECISIONES.md`: D-001 a D-012 (Etapa 0), D-013 a D-020 (Etapa 1) y D-021 a D-029 (Etapa 2; D-021 reemplaza a D-019; D-029 es del 2026-12-01 y modifica D-025 y A1) y D-030 a D-038 (Etapa 3).
+`docs/DECISIONES.md`: D-001 a D-012 (Etapa 0), D-013 a D-020 (Etapa 1) y D-021 a D-029 (Etapa 2; D-021 reemplaza a D-019; D-029 es del 2026-12-01 y modifica D-025 y A1) y D-030 a D-038 (Etapa 3), D-039 a D-042 (Etapa 4) y D-043 (ajuste "Adjuntar otros").
 
 ## Pendientes y deuda técnica
 
 - **Antes de usar datos reales:** generar una `TOTP_ENCRYPTION_KEY` y un `APP_DB_PASSWORD` propios (los de `.env.example` son solo de desarrollo), `TRUST_PROXY=1` detrás de Caddy, y completar la Etapa 9 (HTTPS, respaldo). Con la Etapa 2 cerrada el sistema ya cumple los requisitos de auditoría y segundo factor que bloqueaban el uso de datos reales (D-018), pero **sigue siendo solo para datos ficticios hasta la revisión de seguridad de la Etapa 9**.
+- Adjuntos (D-043): cifrado en la aplicación (Etapa 6) y tamaño de base y respaldos con archivos de hasta 20 MB (Etapa 9).
 - RF-07 completo: endpoint y control de caseload (Etapa 6) y notificación a Coordinación (Etapa 7).
 - Caseload (RF-14, RF-27) y asignaciones: implementados en Etapa 4. Alcance `propio` en agenda e historial completo: Etapas 5 y 6.
 - Disponibilidad y licencias existen pero todavía no bloquean nada: la agenda (RN-04) las usa desde la Etapa 5.
@@ -149,6 +151,15 @@ Cambios de entorno: `DATABASE_URL` pasa a ser el usuario `ciep_api` de la aplica
 
 Esperar la aprobación de la Etapa 4. No iniciar la Etapa 5 sin autorización. Próxima: agenda y turnos, sin solapamientos, recurrencias, modalidad, grupales y check-in; la evaluación de admisión será un tipo de turno (A7).
 
+## Ajuste de la Etapa 4 · "Adjuntar otros" (2026-12-09, D-043)
+
+- Pedido del usuario: la sección de consentimientos pasa a ser **Adjuntar otros**, global del paciente, con texto, archivos, imágenes y audio. Decisiones del usuario: Consentimiento como categoría que el ingreso sigue exigiendo (RN-12 intacta); adjuntos del paciente visibles en su ficha y en la admisión; permisos por categoría; lista amplia de tipos hasta 20 MB, siempre como descarga.
+- API: `GET/POST /pacientes/:id/adjuntos`, `GET …/adjuntos/:adjuntoId/archivo`, `POST …/adjuntos/:adjuntoId/archivar`, `GET /pacientes/:id/firmantes`, `POST /pacientes/:id/consentimientos/:consentimientoId/revocar`. Se quitaron las rutas de consentimientos de `/admisiones`. Validación de extensión y firma del contenido; MIME fijado por el servidor; descarga con `attachment`, `nosniff` y CSP `sandbox`.
+- Permisos: `consentimientos` → `adjuntos` (mismos roles y alcances); lo clínico con `historial_clinico` y `LECTURA_CLINICA` antes de responder. Auditoría nueva: `ADJUNTO_CREADO`, `ADJUNTO_ARCHIVADO`, `ADJUNTOS_CONSULTADOS`, `ADJUNTO_DESCARGADO`, sin texto ni nombres de archivo en el detalle.
+- Migración `20261209100000_adjuntos_del_paciente.sql`: tabla `adjunto`, `consentimiento.adjunto_id` y movimiento de los archivos existentes. Probada en los dos sentidos con un consentimiento ficticio cargado. Tipos de Kysely regenerados.
+- Pruebas (PostgreSQL 16 local): API **214/214** (8 nuevas en `adjuntos.test.ts`; las de admisiones y la matriz se adaptaron a la ruta y al recurso nuevos), shared **11/11**. Lint y typecheck sin errores. Recorrido en el navegador (Chromium, sin Docker): Coordinación carga una nota con archivo y un consentimiento firmado por la madre de un menor, y lo descarga; la admisión muestra la misma sección; Recepción solo ofrece Administrativo y Consentimiento y no ve "Archivar".
+- Pendiente: cifrado de los archivos en la aplicación (Etapa 6) y revisión del tamaño de la base y los respaldos con archivos de hasta 20 MB (Etapa 9). Para revocar o archivar se usa un cuadro del navegador para el motivo, como antes.
+
 ## Cierre de la Etapa 4 (2026-12-08)
 
 - Admisiones: consulta inicial → evaluación / espera → ingreso → alta, baja o derivación; bajas y derivaciones también desde consulta/evaluación/espera. Estados terminales no se reabren: se crea otra admisión conservando la anterior. Solo una admisión abierta por paciente.
@@ -166,7 +177,7 @@ Esperar la aprobación de la Etapa 4. No iniciar la Etapa 5 sin autorización. P
 1. Con el entorno habitual configurado: `npm run db:migrate`, `npm run db:rol-app`, `npm run db:seed`; reiniciar API/web si estaban levantadas.
 2. Coordinación → CENTRO → **Admisiones**: el seed agrega Lucas en consulta y Sofía en espera; también se puede buscar otro paciente y registrar una consulta con motivo.
 3. Abrir una admisión, pasar a evaluación o espera, cambiar prioridad y asignar profesional; opcionalmente crear y asignar un equipo mínimo.
-4. Registrar consentimiento **Tratamiento**, seleccionar al paciente adulto o responsable legal y adjuntar PDF/PNG/JPEG firmado ficticio de hasta 5 MB.
+4. En **Adjuntar otros** (en la admisión o en la ficha del paciente) → **Adjuntar** → categoría **Consentimiento**, tipo **Tratamiento**, paciente adulto o responsable legal, fecha y archivo firmado ficticio. También se pueden cargar notas y archivos administrativos o clínicos (D-043).
 5. El profesional asignado carga su plan inicial desde la misma admisión (o el Administrador). Recepción no puede leer ni crear el plan.
 6. Coordinación completa el ingreso; si falta algún requisito el servidor explica cuál. Probar alta/baja/derivación con motivo, consultar historial y comprobar que el profesional pierde el acceso cuando termina la asignación.
 7. Profesionales → ficha → **Pacientes asignados e historial**. El seed no crea consentimientos ni firmas ficticias que puedan confundirse con aceptaciones reales.

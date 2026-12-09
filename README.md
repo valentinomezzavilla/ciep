@@ -43,7 +43,7 @@ Usuarios de ejemplo (todos con la contraseña `SEED_PASSWORD` de tu `.env`): `ad
 
 ### Etapa 4: admisiones
 
-Después de actualizar: `npm run db:migrate`, `npm run db:rol-app`, `npm run db:seed`; reiniciá API/web si ya estaban levantadas. En CENTRO → **Admisiones** podés registrar consultas, gestionar estados y espera, asignar profesionales o equipos y registrar consentimientos con adjunto privado (PDF/PNG/JPEG, hasta 5 MB). El seed agrega dos admisiones ficticias, sin simular firmas o consentimientos.
+Después de actualizar: `npm run db:migrate`, `npm run db:rol-app`, `npm run db:seed`; reiniciá API/web si ya estaban levantadas. En CENTRO → **Admisiones** podés registrar consultas, gestionar estados y espera, asignar profesionales o equipos. En la ficha del paciente y en la admisión, **Adjuntar otros** guarda notas, documentos, imágenes y audios (hasta 20 MB) como administrativos, clínicos o consentimientos (D-043). El seed agrega dos admisiones ficticias, sin simular firmas o consentimientos.
 
 Para ingresar se requieren fecha de nacimiento, responsable legal vigente si es menor, consentimientos vigentes requeridos, profesional activo y plan inicial. El plan lo carga el profesional asignado o Administrador, con permiso clínico; no se muestra a Recepción. Los pacientes asignados y su historial se consultan desde la ficha del profesional.
 

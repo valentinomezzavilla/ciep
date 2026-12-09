@@ -62,7 +62,8 @@ erDiagram
   PACIENTE ||--o{ PLAN_TERAPEUTICO : tiene
   PLAN_TERAPEUTICO ||--o{ OBJETIVO : contiene
   ADJUNTO }o--o| ENTRADA_CLINICA : adjunta
-  ADJUNTO }o--o| CONSENTIMIENTO : respalda
+  PACIENTE ||--o{ ADJUNTO : "D-043 Adjuntar otros"
+  ADJUNTO ||--o| CONSENTIMIENTO : respalda
   PACIENTE ||--o{ ACCESO_EMERGENCIA : "RF-07"
   USUARIO ||--o{ ACCESO_EMERGENCIA : solicita
 
@@ -208,7 +209,13 @@ Implementado: `persona`, `especialidad`, `profesional`, `profesional_especialida
 - `cambio_estado_admision`: estado, fecha UTC, usuario responsable y motivo. Trigger contra UPDATE/DELETE y permisos de aplicación de solo lectura/alta.
 - `asignacion_paciente`: paciente, profesional, desde/hasta, usuario responsable y equipo de origen opcional. Unicidad parcial de asignación vigente por paciente/profesional e índice por profesional.
 - `equipo` e `integrante_equipo`: nombre y composición inicial para RF-27; jerarquías y cambios de composición pendientes de Etapa 8. Una asignación de equipo se materializa por integrante conservando su origen; el diagrama general expresa la relación conceptual.
-- `consentimiento`: paciente, persona firmante, tipo, vigencia, usuario/fecha de registro, revocación y motivo; adjunto `bytea` privado de hasta 5 MB, MIME y nombre. En esta etapa no se crean `adjunto` ni `consentimiento_tipo` genéricos: tipos requeridos configurables en JSON; se integrarán al catálogo clínico cuando corresponda.
+- `consentimiento`: paciente, persona firmante, tipo, vigencia, usuario/fecha de registro, revocación y motivo. Desde `20261209100000` su archivo vive en `adjunto` (`adjunto_id`, único y obligatorio). `consentimiento_tipo` no se crea: tipos requeridos configurables en JSON.
 - `plan_inicial_admision`: una entrada inicial por admisión con contenido y autor/fecha, accesible solo con permiso clínico. Solo alta/lectura; no reemplaza el futuro plan terapéutico versionado.
 - `configuracion.admision_consentimientos_requeridos`: lista JSON no vacía de tipos exigidos, inicialmente `["TRATAMIENTO"]`. Sin modificaciones a las matrices de permisos de etapas previas.
+
+### Ajuste de la Etapa 4 · "Adjuntar otros" (migración `20261209100000`, D-043)
+
+- `adjunto`: paciente, `categoria` ∈ ADMINISTRATIVO, CLINICO, CONSENTIMIENTO; `titulo`; `texto` opcional (hasta 10.000 caracteres); archivo opcional (`nombre_archivo`, `mime` fijado por el servidor, `tamano`, `contenido` `bytea` hasta 20 MB); `registrado_por`/`registrado_en`; archivo lógico (`archivado_en`, `archivado_por`, `motivo_archivo`). Debe tener texto o archivo; un consentimiento siempre lleva archivo. Sin DELETE para la aplicación.
+- `consentimiento.adjunto_id` reemplaza a `nombre_adjunto`, `mime` y `contenido`; la migración mueve los archivos existentes conservando el id.
+- Permisos: el recurso `consentimientos` pasa a llamarse `adjuntos` (mismos roles y alcances). Los adjuntos clínicos se rigen por `historial_clinico`. En la Etapa 6 `entrada_clinica` podrá referenciar `adjunto` (aditivo).
 

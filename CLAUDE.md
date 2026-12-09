@@ -10,7 +10,7 @@ Prompt maestro: `docs/PROMPT_CIEP_MAESTRO.md`. **Si este archivo o `docs/` contr
 
 ## Fase y estado
 
-Etapa 4 terminada el 2026-12-08, pendiente de aprobación; no iniciar la 5. Admisiones con historial, consentimientos privados (hasta 5 MB), asignaciones individuales o por equipo mínimo y caseload activo. El plan inicial exige permiso clínico propio; no se expone por las rutas administrativas. Detalle y validación en `docs/PROGRESO.md`. Equipos completos y versionado clínico siguen en sus etapas 8 y 6.
+Etapa 4 terminada el 2026-12-08, pendiente de aprobación; no iniciar la 5. Admisiones con historial, "Adjuntar otros" del paciente (notas y archivos hasta 20 MB; categorías administrativa, clínica y consentimiento, D-043), asignaciones individuales o por equipo mínimo y caseload activo. El plan inicial exige permiso clínico propio; no se expone por las rutas administrativas. Detalle y validación en `docs/PROGRESO.md`. Equipos completos y versionado clínico siguen en sus etapas 8 y 6.
 
 La fase activa y la etapa actual están **siempre** en `docs/PROGRESO.md` (primera línea). No dependas de la memoria de sesiones anteriores: si algo no está en el repo, en este archivo o en `PROGRESO.md`, no está decidido.
 
