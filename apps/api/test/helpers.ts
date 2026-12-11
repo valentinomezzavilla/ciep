@@ -105,6 +105,11 @@ export async function limpiarUsuarios(db: Db) {
   await sql`TRUNCATE usuario CASCADE`.execute(db);
   // Etapa 3: personas y todo lo que cuelga de ellas; los catálogos propios de los tests se borran, "Particular" queda.
   await sql`TRUNCATE persona CASCADE`.execute(db);
+  // Etapa 5: los turnos y series caen con las personas y usuarios; lugares y tipos propios se borran.
+  await sql`TRUNCATE turno, serie_turnos CASCADE`.execute(db);
+  await sql`DELETE FROM consultorio`.execute(db);
+  await sql`DELETE FROM lugar`.execute(db);
+  await sql`DELETE FROM tipo_turno WHERE NOT es_sistema`.execute(db);
   await sql`DELETE FROM especialidad`.execute(db);
   await sql`DELETE FROM financiador WHERE NOT es_sistema`.execute(db);
   await sql`DELETE FROM rol_permiso WHERE rol_id IN (SELECT id FROM rol WHERE NOT es_sistema)`.execute(

@@ -25,6 +25,11 @@ export const RECURSOS = {
   PACIENTES: 'pacientes',
   FINANCIADORES: 'financiadores',
   ADJUNTOS: 'adjuntos',
+  ADMISIONES: 'admisiones',
+  AGENDA: 'agenda',
+  ASISTENCIA: 'asistencia',
+  CONSULTORIOS: 'consultorios',
+  CONFIGURACION: 'configuracion',
 } as const;
 
 export const LARGO_MIN_PASSWORD = 12;

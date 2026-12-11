@@ -17,3 +17,13 @@ export function aFechaIso(valor: string | Date | null): string | null {
   if (valor === null) return null;
   return typeof valor === 'string' ? valor.slice(0, 10) : valor.toISOString().slice(0, 10);
 }
+
+/** Agenda (Etapa 5): las conversiones entre Córdoba y UTC viven en `@ciep/shared` y se usan desde acá. */
+export {
+  diaDeLaSemana,
+  diasEntre,
+  enCordoba,
+  instanteCordoba,
+  sumarDias,
+  type MomentoCordoba,
+} from '@ciep/shared';

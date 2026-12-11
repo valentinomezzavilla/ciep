@@ -9,6 +9,9 @@ import { guardaOrigen } from './core/http/middleware';
 import { rutasAuth } from './modules/acceso/auth.routes';
 import { rutasAdjuntos } from './modules/adjuntos/adjuntos.routes';
 import { rutasAdmisiones } from './modules/admisiones/admisiones.routes';
+import { rutasLugares } from './modules/agenda/lugares.routes';
+import { rutasAgenda, rutasTurnos } from './modules/agenda/turnos.routes';
+import { rutasConfiguracion } from './modules/configuracion/configuracion.routes';
 import { rutasCatalogos } from './modules/acceso/catalogos.routes';
 import { rutasRoles } from './modules/acceso/roles.routes';
 import { rutasUsuarios } from './modules/acceso/usuarios.routes';
@@ -59,6 +62,10 @@ export function crearApp(deps: Deps): Express {
   api.use('/pacientes/:pacienteId', rutasAdjuntos(deps));
   api.use('/pacientes', rutasPacientes(deps));
   api.use('/admisiones', rutasAdmisiones(deps));
+  api.use('/agenda', rutasLugares(deps));
+  api.use('/agenda', rutasAgenda(deps));
+  api.use('/turnos', rutasTurnos(deps));
+  api.use('/configuracion', rutasConfiguracion(deps));
   api.use('/', rutasCatalogos(deps));
 
   app.get('/health', salud(deps));

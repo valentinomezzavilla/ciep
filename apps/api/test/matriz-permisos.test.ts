@@ -33,6 +33,8 @@ const MATRIZ: Record<string, Record<string, string>> = {
     mensajes: 'V C',
     reportes: 'V',
     financiadores: 'V C E A',
+    // D-046: módulo Configuración (Etapa 5).
+    configuracion: 'V E',
   },
   DIRECCION: {
     usuarios: 'V',
@@ -52,6 +54,7 @@ const MATRIZ: Record<string, Record<string, string>> = {
     mensajes: 'V C',
     reportes: 'V',
     financiadores: 'V',
+    configuracion: 'V',
   },
   // D-045: reemplaza a Coordinación; coordina su equipo ("propio" incluye a los integrantes que lidera).
   PROFESIONAL_LIDER: {

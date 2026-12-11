@@ -72,9 +72,9 @@ async function sembrarEquipoDelLider(db: Db, usuarioId: string) {
   await db
     .insertInto('integrante_equipo')
     .values([
-      { equipo_id: equipo.id, profesional_id: lider, es_lider: true },
-      { equipo_id: equipo.id, profesional_id: pablo, es_lider: false },
-      { equipo_id: equipo.id, profesional_id: facundo, es_lider: false },
+      { equipo_id: equipo.id, profesional_id: lider!, es_lider: true },
+      { equipo_id: equipo.id, profesional_id: pablo!, es_lider: false },
+      { equipo_id: equipo.id, profesional_id: facundo!, es_lider: false },
     ])
     .execute();
 }

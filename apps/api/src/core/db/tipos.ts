@@ -139,6 +139,22 @@ export interface Consentimiento {
   tipo: string;
 }
 
+export interface Consultorio {
+  actualizado_en: Generated<Timestamp>;
+  capacidad: Generated<number>;
+  creado_en: Generated<Timestamp>;
+  estado: Generated<string>;
+  id: Generated<string>;
+  lugar_id: string;
+  nombre: string;
+  observaciones: string | null;
+  /**
+   * AD-10: reservado, sin lógica activa.
+   */
+  sede_id: string | null;
+  tipo: Generated<string>;
+}
+
 export interface Disponibilidad {
   dia_semana: number;
   id: Generated<string>;
@@ -205,6 +221,19 @@ export interface Licencia {
   id: Generated<string>;
   motivo: string | null;
   profesional_id: string;
+  tipo: string;
+}
+
+export interface Lugar {
+  activo: Generated<boolean>;
+  creado_en: Generated<Timestamp>;
+  direccion: string | null;
+  id: Generated<string>;
+  nombre: string;
+  /**
+   * AD-10: reservado, sin lógica activa.
+   */
+  sede_id: string | null;
   tipo: string;
 }
 
@@ -310,6 +339,14 @@ export interface RolPermiso {
   rol_id: string;
 }
 
+export interface SerieTurnos {
+  creada_en: Generated<Timestamp>;
+  creada_por: string;
+  fecha_fin: Timestamp;
+  frecuencia_semanas: number;
+  id: Generated<string>;
+}
+
 export interface Sesion {
   creada_en: Generated<Timestamp>;
   csrf_token: string;
@@ -323,6 +360,74 @@ export interface Sesion {
   ultima_actividad_en: Generated<Timestamp>;
   user_agent: string | null;
   usuario_id: string;
+}
+
+export interface TipoTurno {
+  activo: Generated<boolean>;
+  codigo: string;
+  creado_en: Generated<Timestamp>;
+  cupo_maximo: number | null;
+  duracion_minutos: number;
+  es_evaluacion: Generated<boolean>;
+  es_sistema: Generated<boolean>;
+  grupal: Generated<boolean>;
+  id: Generated<string>;
+  nombre: string;
+}
+
+export interface Turno {
+  actualizado_en: Generated<Timestamp>;
+  admision_id: string | null;
+  cambio_en: Timestamp | null;
+  cambio_por: string | null;
+  consultorio_id: string | null;
+  creado_en: Generated<Timestamp>;
+  creado_por: string;
+  /**
+   * RF-46 / D-046: enlace de la videollamada (Google Meet). Sin nombres de pacientes.
+   */
+  enlace: string | null;
+  especialidad_id: string | null;
+  estado: Generated<string>;
+  fin: Timestamp;
+  finalizado_en: Timestamp | null;
+  id: Generated<string>;
+  iniciado_en: Timestamp | null;
+  inicio: Timestamp;
+  modalidad: string;
+  motivo_cambio: string | null;
+  observaciones: string | null;
+  origen_cancelacion: string | null;
+  profesional_atendio_id: string | null;
+  profesional_id: string;
+  reprogramado_desde: string | null;
+  /**
+   * AD-10: reservado, sin lógica activa.
+   */
+  sede_id: string | null;
+  serie_id: string | null;
+  tipo_turno_id: string;
+}
+
+export interface TurnoParticipante {
+  agregado_en: Generated<Timestamp>;
+  agregado_por: string;
+  asistencia: string | null;
+  asistencia_en: Timestamp | null;
+  asistencia_por: string | null;
+  cobertura_financiador_id: string | null;
+  cobertura_financiador_nombre: string | null;
+  cobertura_numero_afiliado: string | null;
+  cobertura_paciente_id: string | null;
+  cobertura_plan: string | null;
+  cobertura_registrada_en: Timestamp | null;
+  estado: Generated<string>;
+  llegada_en: Timestamp | null;
+  motivo_quitado: string | null;
+  paciente_id: string;
+  rango: string;
+  turno_id: string;
+  vigente: boolean;
 }
 
 export interface Usuario {
@@ -377,6 +482,7 @@ export interface DB {
   codigo_respaldo_2fa: CodigoRespaldo2fa;
   configuracion: Configuracion;
   consentimiento: Consentimiento;
+  consultorio: Consultorio;
   disponibilidad: Disponibilidad;
   equipo: Equipo;
   especialidad: Especialidad;
@@ -384,6 +490,7 @@ export interface DB {
   financiador: Financiador;
   integrante_equipo: IntegranteEquipo;
   licencia: Licencia;
+  lugar: Lugar;
   paciente: Paciente;
   permiso: Permiso;
   persona: Persona;
@@ -394,7 +501,11 @@ export interface DB {
   profesional_especialidad: ProfesionalEspecialidad;
   rol: Rol;
   rol_permiso: RolPermiso;
+  serie_turnos: SerieTurnos;
   sesion: Sesion;
+  tipo_turno: TipoTurno;
+  turno: Turno;
+  turno_participante: TurnoParticipante;
   usuario: Usuario;
   usuario_totp: UsuarioTotp;
   vinculo_paciente: VinculoPaciente;
