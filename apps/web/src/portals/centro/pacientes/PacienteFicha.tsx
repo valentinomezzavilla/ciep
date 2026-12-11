@@ -23,6 +23,7 @@ import {
   type PersonaForm,
 } from '../../../shared/ui/CamposPersona';
 import { Dialogo } from '../../../shared/ui/Dialogo';
+import { TurnosDelPaciente } from '../agenda/TurnosDelPaciente';
 import { AdjuntarOtros } from './Adjuntos';
 import { DialogoPaciente } from './PacientesPage';
 
@@ -147,6 +148,7 @@ export function PacienteFicha() {
         </dl>
       </section>
 
+      <TurnosDelPaciente paciente={d} editable={!p.archivado} />
       <Vinculos paciente={p} editable={editar && !p.archivado} alCambiar={cargar} />
       <Coberturas paciente={p} editable={editar && !p.archivado} alCambiar={cargar} />
       <AdjuntarOtros pacienteId={d.id} editable={!p.archivado} />

@@ -3,7 +3,10 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-route
 import { CentroLayout } from '../portals/centro/CentroLayout';
 import { AdmisionesPage, AdmisionFicha } from '../portals/centro/admisiones/AdmisionesPage';
 import { Inicio } from '../portals/centro/Inicio';
+import { AgendaPage } from '../portals/centro/agenda/AgendaPage';
 import { AuditoriaPage } from '../portals/centro/auditoria/AuditoriaPage';
+import { ConfiguracionPage } from '../portals/centro/configuracion/ConfiguracionPage';
+import { ConsultoriosPage } from '../portals/centro/consultorios/ConsultoriosPage';
 import { FinanciadoresPage } from '../portals/centro/financiadores/FinanciadoresPage';
 import { PacienteFicha } from '../portals/centro/pacientes/PacienteFicha';
 import { PacientesPage } from '../portals/centro/pacientes/PacientesPage';
@@ -165,6 +168,30 @@ export function App() {
               element={
                 <RequierePermiso recurso={RECURSOS.FINANCIADORES} accion="ver">
                   <FinanciadoresPage />
+                </RequierePermiso>
+              }
+            />
+            <Route
+              path="agenda"
+              element={
+                <RequierePermiso recurso={RECURSOS.AGENDA} accion="ver">
+                  <AgendaPage />
+                </RequierePermiso>
+              }
+            />
+            <Route
+              path="consultorios"
+              element={
+                <RequierePermiso recurso={RECURSOS.CONSULTORIOS} accion="ver">
+                  <ConsultoriosPage />
+                </RequierePermiso>
+              }
+            />
+            <Route
+              path="configuracion"
+              element={
+                <RequierePermiso recurso={RECURSOS.CONFIGURACION} accion="ver">
+                  <ConfiguracionPage />
                 </RequierePermiso>
               }
             />

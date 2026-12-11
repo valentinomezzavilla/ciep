@@ -1361,3 +1361,324 @@ textarea[aria-invalid='true']:focus-visible {
   gap: 1rem;
   align-items: center;
 }
+
+/* Etapa 5 · Agenda, consultorios y configuración */
+.boton.peligro {
+  color: var(--error);
+  border-color: var(--error);
+}
+.boton.peligro:hover:not(:disabled) {
+  background: var(--error-fondo);
+}
+.acciones-fila {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.9rem;
+}
+.subtitulo {
+  font-size: 1rem;
+  margin: 1.1rem 0 0.4rem;
+}
+.etiqueta-campo {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+}
+.opciones-en-linea {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.2rem;
+}
+.grupo-campos {
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  padding: 0.6rem 1rem 0.9rem;
+  margin: 0 0 1rem;
+}
+.grupo-campos legend {
+  font-weight: 600;
+  padding: 0 0.3rem;
+}
+
+/* Estados del turno (sección 12.2) */
+.estado-turno-programado {
+  background: var(--info-fondo);
+  color: var(--info);
+}
+.estado-turno-en_espera {
+  background: var(--aviso-fondo);
+  color: var(--aviso);
+}
+.estado-turno-en_atencion {
+  background: var(--violeta-tinte);
+  color: var(--violeta-oscuro);
+}
+.estado-turno-finalizado {
+  background: var(--ok-fondo);
+  color: var(--ok);
+}
+.estado-turno-ausente {
+  background: var(--error-fondo);
+  color: var(--error);
+}
+.estado-turno-cancelado,
+.estado-turno-reprogramado {
+  background: var(--superficie-2);
+  color: var(--suave);
+  text-decoration: line-through;
+}
+
+/* Barra de la agenda */
+.barra-agenda {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+.barra-agenda .pestanas {
+  margin: 0;
+}
+.navegacion-fecha {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.navegacion-fecha input[type='date'] {
+  width: auto;
+}
+.chip-filtro {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  background: var(--violeta-tinte);
+  color: var(--violeta-oscuro);
+  font-size: 0.9rem;
+}
+.titulo-rango {
+  font-size: 1.15rem;
+  margin: 0.5rem 0 0.75rem;
+}
+.titulo-rango::first-letter {
+  text-transform: uppercase;
+}
+
+/* Tarjeta de turno en semana y mes */
+.turno-tarjeta {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  font-size: 0.85rem;
+  line-height: 1.3;
+  padding: 0.35rem 0.5rem;
+  margin-bottom: 0.3rem;
+  border: 1px solid var(--borde);
+  border-left: 4px solid var(--info);
+  border-radius: 6px;
+  background: var(--blanco);
+  color: var(--texto);
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.turno-tarjeta small {
+  display: block;
+  color: var(--suave);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.turno-tarjeta:hover {
+  background: var(--violeta-tinte);
+}
+.turno-en_espera {
+  border-left-color: #c99a00;
+}
+.turno-en_atencion {
+  border-left-color: var(--violeta);
+}
+.turno-finalizado {
+  border-left-color: var(--ok);
+}
+.turno-ausente {
+  border-left-color: var(--error);
+}
+.turno-cancelado,
+.turno-reprogramado {
+  border-left-color: var(--borde-fuerte);
+  color: var(--suave);
+  text-decoration: line-through;
+}
+
+.grilla-semana {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.dia-semana {
+  background: var(--blanco);
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  padding: 0.5rem;
+  min-height: 8rem;
+}
+.dia-semana.hoy {
+  border-color: var(--violeta);
+  box-shadow: inset 0 3px 0 var(--violeta);
+}
+.cabecera-dia {
+  display: block;
+  width: 100%;
+  font-weight: 600;
+  text-align: left;
+  margin-bottom: 0.4rem;
+  text-transform: capitalize;
+}
+.vacio-dia {
+  font-size: 0.85rem;
+  margin: 0;
+}
+
+.grilla-mes {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--borde);
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.cabecera-mes {
+  background: var(--superficie-2);
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-align: center;
+  padding: 0.35rem;
+}
+.dia-mes {
+  background: var(--blanco);
+  min-height: 6.5rem;
+  padding: 0.3rem;
+}
+.dia-mes.fuera-de-mes {
+  background: var(--fondo);
+}
+.dia-mes.fuera-de-mes .numero-dia {
+  color: var(--suave);
+}
+.dia-mes.hoy .numero-dia {
+  background: var(--violeta);
+  color: var(--blanco);
+  border-radius: 999px;
+  padding: 0 0.45rem;
+}
+.numero-dia {
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin-bottom: 0.2rem;
+}
+.mas-turnos {
+  font-size: 0.8rem;
+}
+
+@media (max-width: 860px) {
+  .grilla-semana {
+    grid-template-columns: 1fr;
+  }
+  .dia-semana {
+    min-height: 0;
+  }
+  .dia-mes {
+    min-height: 4rem;
+  }
+  .dia-mes .turno-tarjeta small {
+    display: none;
+  }
+}
+
+/* Nuevo turno */
+.buscador {
+  position: relative;
+}
+.resultados-busqueda {
+  max-height: 14rem;
+  overflow: auto;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  margin-top: 0.3rem;
+}
+.horarios-libres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.3rem 0 1rem;
+}
+.chip-hora {
+  font: inherit;
+  font-size: 0.9rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--borde-fuerte);
+  background: var(--blanco);
+  color: var(--texto);
+  cursor: pointer;
+}
+.chip-hora:hover {
+  background: var(--violeta-tinte);
+}
+.chip-hora.elegido {
+  background: var(--violeta);
+  border-color: var(--violeta);
+  color: var(--blanco);
+}
+
+/* Detalle del turno */
+.encabezado-turno {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.9rem;
+  margin-bottom: 0.5rem;
+}
+.botones-turno {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+
+/* Configuración */
+.parametro {
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--borde);
+}
+.parametro:first-of-type {
+  border-top: none;
+}
+.fila-parametro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.4rem 0;
+}
+.fila-parametro input,
+.fila-parametro select {
+  width: auto;
+  min-width: 8rem;
+}
+.franja {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0.15rem 1rem 0.15rem 0;
+}
+.franja input[type='time'] {
+  width: auto;
+}
+.avisos-formulario {
+  scroll-margin-bottom: 6rem;
+}

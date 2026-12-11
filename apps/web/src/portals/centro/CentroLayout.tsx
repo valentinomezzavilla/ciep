@@ -53,6 +53,9 @@ export function CentroLayout() {
           <NavLink to="/centro" end>
             Inicio
           </NavLink>
+          {puede(PORTALES.CENTRO, RECURSOS.AGENDA, 'ver') && (
+            <NavLink to="/centro/agenda">Agenda</NavLink>
+          )}
           {puede(PORTALES.CENTRO, 'admisiones', 'ver') && (
             <NavLink to="/centro/admisiones">Admisiones</NavLink>
           )}
@@ -63,6 +66,9 @@ export function CentroLayout() {
             puede(PORTALES.CENTRO, RECURSOS.PROFESIONALES_DATOS_BASICOS, 'ver')) && (
             <NavLink to="/centro/profesionales">Profesionales</NavLink>
           )}
+          {puede(PORTALES.CENTRO, RECURSOS.CONSULTORIOS, 'ver') && (
+            <NavLink to="/centro/consultorios">Consultorios</NavLink>
+          )}
           {puede(PORTALES.CENTRO, RECURSOS.FINANCIADORES, 'ver') && (
             <NavLink to="/centro/financiadores">Financiadores</NavLink>
           )}
@@ -71,6 +77,9 @@ export function CentroLayout() {
           )}
           {puede(PORTALES.CENTRO, RECURSOS.USUARIOS, 'ver') && (
             <NavLink to="/centro/roles">Roles</NavLink>
+          )}
+          {puede(PORTALES.CENTRO, RECURSOS.CONFIGURACION, 'ver') && (
+            <NavLink to="/centro/configuracion">Configuración</NavLink>
           )}
           {puede(PORTALES.CENTRO, RECURSOS.AUDITORIA, 'ver') && (
             <NavLink to="/centro/auditoria">Auditoría</NavLink>

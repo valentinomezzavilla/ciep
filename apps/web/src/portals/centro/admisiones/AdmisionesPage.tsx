@@ -1,5 +1,6 @@
 import {
   PORTALES,
+  RECURSOS,
   TRANSICIONES_ADMISION,
   formatearFechaHora,
   type AdmisionResumen,
@@ -15,6 +16,7 @@ import { api } from '../../../shared/api/cliente';
 import { useAuth } from '../../../shared/auth/AuthContext';
 import { Alerta, Campo, Cargando } from '../../../shared/ui/componentes';
 import { AdjuntarOtros } from '../pacientes/Adjuntos';
+import { DialogoNuevoTurno } from '../agenda/NuevoTurno';
 
 const etiqueta = (s: EstadoAdmision) =>
   ({
@@ -170,6 +172,7 @@ export function AdmisionFicha() {
   const [ocupado, setOcupado] = useState(false);
   const [plan, setPlan] = useState('');
   const [equipos, setEquipos] = useState<{ id: string; nombre: string }[]>([]);
+  const [agendando, setAgendando] = useState(false);
   const editar = puede(PORTALES.CENTRO, 'admisiones', 'editar');
   const cargar = useCallback(async () => {
     setA(await api<AdmisionDetalle>('GET', `/admisiones/${id}`));
@@ -218,6 +221,32 @@ export function AdmisionFicha() {
       <h2>{etiqueta(a.estado)}</h2>
       {error && <Alerta>{error}</Alerta>}
       {ok && <Alerta tipo="ok">{ok}</Alerta>}
+      {['CONSULTA_INICIAL', 'EVALUACION', 'LISTA_ESPERA'].includes(a.estado) &&
+        puede(PORTALES.CENTRO, RECURSOS.AGENDA, 'crear') && (
+          <p>
+            <button className="boton secundario" onClick={() => setAgendando(true)}>
+              Agendar evaluación
+            </button>{' '}
+            <small className="sub">
+              La evaluación de admisión es un turno (A7); al agendarla, la admisión pasa a
+              Evaluación.
+            </small>
+          </p>
+        )}
+      {agendando && (
+        <DialogoNuevoTurno
+          inicial={{
+            paciente: { id: a.pacienteId, nombre: a.nombre, apellido: a.apellido },
+            admisionId: a.id,
+          }}
+          alCerrar={() => setAgendando(false)}
+          alCreado={(m) => {
+            setAgendando(false);
+            setOk(m);
+            void cargar();
+          }}
+        />
+      )}
       {editar && !cerrada && (
         <section className="tarjeta-seccion">
           <h2>Cambiar estado</h2>
