@@ -172,7 +172,7 @@ describe('D-043 · Adjuntar otros (RF-26, RF-32, RN-12, RN-15, RN-16, RN-17)', (
     expect((await recepcion.get(`${ruta()}/${clinico.body.id}/archivo`)).status).toBe(404);
     expect(
       (await recepcion.post(`${ruta()}/${clinico.body.id}/archivar`, { motivo: 'Intento' })).status,
-    ).toBe(403);
+    ).toBe(404);
 
     const antes = await ctx.db
       .selectFrom('evento_auditoria')
@@ -210,10 +210,15 @@ describe('D-043 · Adjuntar otros (RF-26, RF-32, RN-12, RN-15, RN-16, RN-17)', (
     });
     expect(nota.status).toBe(201);
     expect((await profesional.get(ruta())).body).toHaveLength(1);
-    // Por defecto el Profesional solo ve los administrativos: no los carga (RN-16 al revés no aplica).
+    // D-045: todos los roles cargan adjuntos administrativos; el Profesional no los archiva.
+    const dni = await profesional.post(ruta(), {
+      categoria: 'ADMINISTRATIVO',
+      titulo: 'DNI',
+      texto: 'x',
+    });
+    expect(dni.status).toBe(201);
     expect(
-      (await profesional.post(ruta(), { categoria: 'ADMINISTRATIVO', titulo: 'DNI', texto: 'x' }))
-        .status,
+      (await profesional.post(`${ruta()}/${dni.body.id}/archivar`, { motivo: 'Intento' })).status,
     ).toBe(403);
     await admin.post(
       `/api/v1/admisiones/${a.body.id}/asignaciones/${asignacion.body.id}/finalizar`,
@@ -228,12 +233,10 @@ describe('D-043 · Adjuntar otros (RF-26, RF-32, RN-12, RN-15, RN-16, RN-17)', (
       titulo: 'Constancia',
       archivo: { nombre: 'constancia.pdf', contenido: b64(PDF) },
     });
-    // Recepción tiene ver y crear, no editar: no archiva.
+    // D-045: archivan Recepción, Dirección y Administrador.
     expect(
-      (await recepcion.post(`${ruta()}/${a.body.id}/archivar`, { motivo: 'Error' })).status,
-    ).toBe(403);
-    expect(
-      (await admin.post(`${ruta()}/${a.body.id}/archivar`, { motivo: 'Cargado por error' })).status,
+      (await recepcion.post(`${ruta()}/${a.body.id}/archivar`, { motivo: 'Cargado por error' }))
+        .status,
     ).toBe(204);
     expect(
       (await admin.post(`${ruta()}/${a.body.id}/archivar`, { motivo: 'Otra vez' })).status,

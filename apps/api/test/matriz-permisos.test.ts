@@ -39,9 +39,9 @@ const MATRIZ: Record<string, Record<string, string>> = {
     auditoria: 'V',
     reglas_alerta: 'V',
     profesionales: 'V',
-    pacientes: 'V',
+    pacientes: 'V A',
     admisiones: 'V',
-    adjuntos: 'V',
+    adjuntos: 'V C E',
     historial_clinico: 'V',
     plan_terapeutico: 'V',
     agenda: 'V',
@@ -53,28 +53,31 @@ const MATRIZ: Record<string, Record<string, string>> = {
     reportes: 'V',
     financiadores: 'V',
   },
-  COORDINACION: {
+  // D-045: reemplaza a Coordinación; coordina su equipo ("propio" incluye a los integrantes que lidera).
+  PROFESIONAL_LIDER: {
     reglas_alerta: 'V C E',
-    profesionales: 'V C E',
-    pacientes: 'V C E',
-    admisiones: 'V C E A',
-    adjuntos: 'V C E',
-    historial_clinico: 'V*',
-    plan_terapeutico: 'V*',
-    agenda: 'V C E A',
-    asistencia: 'V E',
-    alertas: 'V C E',
-    consultorios: 'V C E',
-    equipos: 'V C E A',
+    profesionales: 'V* E*',
+    profesionales_datos_basicos: 'V',
+    pacientes: 'V* C E* A*',
+    admisiones: 'V* C* E* A*',
+    adjuntos: 'V* C*',
+    historial_clinico: 'V* C* E*',
+    plan_terapeutico: 'V* C* E*',
+    agenda: 'V* C* E* A*',
+    asistencia: 'V* C* E*',
+    alertas: 'V* C* E*',
+    consultorios: 'V',
+    equipos: 'V E*',
     mensajes: 'V C',
-    reportes: 'V',
-    financiadores: 'V C E',
+    reportes: 'V*',
+    financiadores: 'V',
   },
+  // Rol "Recepción" (código interno ADMINISTRATIVO).
   ADMINISTRATIVO: {
     profesionales_datos_basicos: 'V',
-    pacientes: 'V C E',
+    pacientes: 'V C E A',
     admisiones: 'V C E',
-    adjuntos: 'V C',
+    adjuntos: 'V C E',
     agenda: 'V C E A',
     asistencia: 'V C E',
     consultorios: 'V',
@@ -83,10 +86,11 @@ const MATRIZ: Record<string, Record<string, string>> = {
     financiadores: 'V',
   },
   PROFESIONAL: {
-    profesionales: 'V E*',
-    pacientes: 'V*',
+    profesionales: 'V* E*',
+    profesionales_datos_basicos: 'V',
+    pacientes: 'V* A*',
     admisiones: 'V*',
-    adjuntos: 'V*',
+    adjuntos: 'V* C*',
     historial_clinico: 'V* C* E*',
     plan_terapeutico: 'V* C* E*',
     agenda: 'V* C* E*',
@@ -195,7 +199,9 @@ describe('A1 · D-029 · RN-16 · RN-17 · permisos clínicos por defecto', () =
     const centroAdmin = (await admin.get('/api/v1/auth/me')).body.portales[0];
     expect(centroProf.permisos).toContain('historial_clinico.editar');
     expect(centroProf.alcances['historial_clinico.editar']).toBe('propio');
-    expect(centroProf.alcances['profesionales.ver']).toBe('todos');
+    // D-045: el Profesional ve completa solo su ficha; de los demás, datos básicos.
+    expect(centroProf.alcances['profesionales.ver']).toBe('propio');
+    expect(centroProf.alcances['profesionales_datos_basicos.ver']).toBe('todos');
     expect(centroAdmin.permisos).toContain('historial_clinico.ver');
     await limpiarUsuarios(ctx.db);
   });

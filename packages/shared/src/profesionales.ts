@@ -134,6 +134,8 @@ export interface ProfesionalListado {
 
 export interface ProfesionalDetalle extends ProfesionalListado {
   completo: boolean;
+  /** Qué puede editar quien consulta (D-045): toda la ficha, solo su contacto o nada. */
+  edicion?: 'TOTAL' | 'CONTACTO' | null;
   datos?: PersonaDatos;
   usuario?: { id: string; correo: string } | null;
 }

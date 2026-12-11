@@ -191,6 +191,7 @@ export interface Financiador {
 
 export interface IntegranteEquipo {
   equipo_id: string;
+  es_lider: Generated<boolean>;
   profesional_id: string;
 }
 

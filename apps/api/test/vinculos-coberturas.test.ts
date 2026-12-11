@@ -351,17 +351,15 @@ describe('A5 · financiadores', () => {
     );
   });
 
-  it('Recepción ve el catálogo pero no lo modifica; Coordinación crea y edita pero no desactiva', async () => {
+  it('Recepción y Profesional Líder ven el catálogo pero no lo modifican (D-045)', async () => {
     expect(
       (await recep.post('/api/v1/financiadores', { nombre: 'X Salud', tipo: 'PREPAGA' })).status,
     ).toBe(403);
-    const coord = await entrarComo(ctx, 'COORDINACION');
-    const f = await coord.post('/api/v1/financiadores', { nombre: 'X Salud', tipo: 'PREPAGA' });
-    expect(f.status).toBe(201);
+    const lider = await entrarComo(ctx, 'PROFESIONAL_LIDER');
+    expect((await lider.get('/api/v1/financiadores')).status).toBe(200);
     expect(
-      (await coord.patch(`/api/v1/financiadores/${f.body.id}`, { cuit: '30712345678' })).status,
-    ).toBe(200);
-    expect((await coord.post(`/api/v1/financiadores/${f.body.id}/desactivar`)).status).toBe(403);
+      (await lider.post('/api/v1/financiadores', { nombre: 'X Salud', tipo: 'PREPAGA' })).status,
+    ).toBe(403);
   });
 });
 

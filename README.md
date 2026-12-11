@@ -37,7 +37,7 @@ Los roles Administrador y Dirección exigen **verificación en dos pasos**: la p
 
 Si una pantalla o ruta nueva no aparece, reiniciá los contenedores de desarrollo: `docker compose restart api web` (los observadores de archivos de Docker en macOS a veces no ven los cambios).
 
-Usuarios de ejemplo (todos con la contraseña `SEED_PASSWORD` de tu `.env`): `admin@`, `direccion@`, `coordinacion@`, `recepcion@`, `profesional@` y `profesional.dai@ciep.example`; además `baja@` (inactivo) y `pendiente@` (sin contraseña).
+Usuarios de ejemplo (todos con la contraseña `SEED_PASSWORD` de tu `.env`): `admin@`, `direccion@`, `lider@` (Profesional Líder del equipo ficticio), `recepcion@`, `profesional@` y `profesional.dai@ciep.example`; además `baja@` (inactivo) y `pendiente@` (sin contraseña).
 
 ## Comandos
 

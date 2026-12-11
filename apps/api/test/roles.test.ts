@@ -53,7 +53,7 @@ describe('RF-06 · consultar roles y permisos', () => {
     const res = await admin.get('/api/v1/roles');
     expect(res.status).toBe(200);
     expect(res.body.map((r: { codigo: string }) => r.codigo).sort()).toEqual(
-      ['ADMINISTRADOR', 'ADMINISTRATIVO', 'COORDINACION', 'DIRECCION', 'PROFESIONAL'].sort(),
+      ['ADMINISTRADOR', 'ADMINISTRATIVO', 'PROFESIONAL_LIDER', 'DIRECCION', 'PROFESIONAL'].sort(),
     );
     const administrador = await rol('ADMINISTRADOR');
     expect(administrador.cantidadUsuarios).toBe(1);
@@ -79,7 +79,7 @@ describe('RF-06 · consultar roles y permisos', () => {
     });
     const dir = await entrar(ctx.app, 'dir@ciep.example');
     expect((await dir.get('/api/v1/roles')).status).toBe(200);
-    const r = await rol('COORDINACION');
+    const r = await rol('PROFESIONAL_LIDER');
     expect((await dir.put(`/api/v1/roles/${r.id}`, cuerpoDe(r))).status).toBe(403);
     expect((await dir.post('/api/v1/roles', { nombre: 'X', permisos: [] })).status).toBe(403);
   });
@@ -179,10 +179,10 @@ describe('RF-06 · crear y editar roles', () => {
   });
 
   it('A1: el Administrador puede otorgar lectura clínica a un rol y queda marcado como cambio clínico', async () => {
-    const coord = await rol('COORDINACION');
+    const coord = await rol('ADMINISTRATIVO');
     const permisos = [
       ...coord.permisos,
-      { recurso: 'historial_clinico', accion: 'crear', alcance: 'propio' },
+      { recurso: 'historial_clinico', accion: 'ver', alcance: 'propio' },
     ];
     const res = await admin.put(`/api/v1/roles/${coord.id}`, { ...cuerpoDe(coord), permisos });
     expect(res.status).toBe(200);
@@ -194,7 +194,7 @@ describe('RF-06 · crear y editar roles', () => {
       .orderBy('id', 'desc')
       .executeTakeFirstOrThrow();
     expect(evento.detalle).toMatchObject({
-      agregados: ['historial_clinico.crear:propio'],
+      agregados: ['historial_clinico.ver:propio'],
       quitados: [],
       cambioClinico: true,
     });

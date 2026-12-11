@@ -46,7 +46,7 @@ describe('RF-05 · crear, editar y desactivar usuarios', () => {
       nuevoUsuario({
         accesos: [
           { portal: 'CENTRO', rolId: rolIds.PROFESIONAL },
-          { portal: 'DAI', rolId: rolIds.COORDINACION },
+          { portal: 'DAI', rolId: rolIds.PROFESIONAL_LIDER },
         ],
       }),
     );
@@ -55,7 +55,7 @@ describe('RF-05 · crear, editar y desactivar usuarios', () => {
     expect(res.body.usuario).toMatchObject({ correo: 'nuevo@ciep.example', estado: 'PENDIENTE' });
     expect(res.body.usuario.accesos).toEqual([
       expect.objectContaining({ portal: 'CENTRO', rol: 'Profesional' }),
-      expect.objectContaining({ portal: 'DAI', rol: 'Coordinación' }),
+      expect.objectContaining({ portal: 'DAI', rol: 'Profesional Líder' }),
     ]);
     expect(ctx.mailer.enviados.at(-1)?.para).toBe('nuevo@ciep.example');
     expect(JSON.stringify(res.body)).not.toMatch(/password|hash|token/i);
@@ -112,7 +112,7 @@ describe('RF-05 · crear, editar y desactivar usuarios', () => {
       nuevoUsuario({
         accesos: [
           { portal: 'CENTRO', rolId: rolIds.PROFESIONAL },
-          { portal: 'CENTRO', rolId: rolIds.COORDINACION },
+          { portal: 'CENTRO', rolId: rolIds.PROFESIONAL_LIDER },
         ],
       }),
     );
@@ -232,7 +232,7 @@ describe('RF-05 · permisos sobre usuarios (matriz sección 11)', () => {
     expect((await dir.post(`/api/v1/usuarios/${admin.usuarioId}/desactivar`)).status).toBe(403);
   });
 
-  it.each(['COORDINACION', 'ADMINISTRATIVO', 'PROFESIONAL'])(
+  it.each(['PROFESIONAL_LIDER', 'ADMINISTRATIVO', 'PROFESIONAL'])(
     '%s: sin acceso a usuarios',
     async (rol) => {
       const correo = `${rol.toLowerCase()}@ciep.example`;

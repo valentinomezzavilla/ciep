@@ -101,14 +101,14 @@ Las integraciones (Fase 3) van antes que la facturación (Fase 4) porque CIEP pr
 
 ## 4. Actores y roles
 
-El sistema tiene cinco roles iniciales, todos editables por el administrador, más los sistemas externos que se integrarán en fases posteriores. Los roles son una propuesta de partida y deben confirmarse con CIEP (pregunta P1).
+El sistema tiene cinco roles iniciales, todos editables por el administrador (nombres y alcance según D-045), más los sistemas externos que se integrarán en fases posteriores. Los roles son una propuesta de partida y deben confirmarse con CIEP (pregunta P1).
 
 | Actor | Descripción | Acceso por portal |
 | --- | --- | --- |
 | Administrador | Configura el sistema, usuarios, roles y reglas; ve ambos portales | CENTRO y DAI |
-| Dirección | Supervisa la operación completa y los reportes; acceso clínico total | CENTRO y DAI |
-| Coordinación | Gestiona equipos, asignaciones, alertas de asistencia y admisiones | CENTRO (y DAI en Fase 2) |
-| Administrativo / Recepción | Carga pacientes, agenda turnos, hace check-in y registra asistencia; sin acceso clínico | CENTRO |
+| Dirección | Supervisa la operación completa y los reportes; lectura clínica auditada (dos personas) | CENTRO y DAI |
+| Profesional Líder | Atiende a sus pacientes y coordina su equipo: admisiones, asignaciones, agenda, alertas e historial de los pacientes del equipo; ubica al equipo en el organigrama (reemplaza a "Coordinación", D-045) | CENTRO (y DAI en Fase 2) |
+| Recepción | Carga pacientes, agenda turnos, hace check-in y registra asistencia; sin acceso clínico | CENTRO |
 | Profesional | Atiende a sus pacientes, registra evolutivas y consulta su agenda | CENTRO (y DAI si trabaja en ambos) |
 | Paciente / Familia | No accede al sistema en la Fase 1 | Fuera de alcance |
 
@@ -462,31 +462,31 @@ El modelo gira alrededor de tres entidades: la persona (paciente o profesional),
 
 La matriz propone los permisos por defecto de cada rol; el administrador puede modificarlos desde la interfaz (RF-06). La propuesta original dejaba al Administrador sin acceso clínico (pregunta P1); por decisión del usuario del 2026-12-01 (D-029) **el Administrador tiene todos los permisos, también los clínicos**. Falta que CIEP lo confirme y conviene limitar cuántas personas tienen ese rol.
 
-**Referencias:** V = ver, C = crear, E = editar, A = archivar o cancelar, — = sin acceso. "Propio" = solo sus pacientes, su equipo o sus turnos.
+**Referencias:** V = ver, C = crear, E = editar (en adjuntos, archivar), A = archivar o cancelar, — = sin acceso. "Propio" = solo sus pacientes, su equipo o sus turnos; para el Profesional Líder incluye los pacientes y las fichas de los integrantes de los equipos que lidera (D-045).
 
-| Recurso | Administrador | Dirección | Coordinación | Administrativo | Profesional |
+| Recurso | Administrador | Dirección | Profesional Líder | Recepción | Profesional |
 | --- | --- | --- | --- | --- | --- |
 | Usuarios y roles | V C E A | V | — | — | — |
 | Auditoría | V | V | — | — | — |
 | Reglas de alerta (configuración) | V C E | V | V C E | — | — |
-| Profesionales (fichas) | V C E A | V | V C E | V (datos básicos) | V; E sus datos de contacto |
-| Pacientes (datos administrativos) | V C E A | V | V C E | V C E | V (propio) |
-| Admisiones y lista de espera | V C E A | V | V C E A | V C E | V (propio) |
-| Adjuntos del paciente: administrativos y consentimientos (D-043) | V C E | V | V C E | V C | V (propio) |
-| Historial clínico (evolutivas, informes, adjuntos clínicos) | V C E | V | V (propio) | — | V C E (propio; E solo sus evolutivas) |
-| Plan terapéutico | V C E | V | V (propio) | — | V C E (propio) |
-| Agenda y turnos | V C E A | V | V C E A | V C E A | V C E (propio) |
-| Check-in y asistencia | V C E | V | V E | V C E | V C E (propio) |
-| Alertas de asistencia (gestión) | V C E | V | V C E | — | V C (propio) |
-| Consultorios y salas | V C E A | V | V C E | V | V |
-| Equipos y organigrama | V C E A | V | V C E A | V | V |
+| Profesionales (fichas) | V C E A | V | V E (propio: su equipo; de su ficha, solo contacto) | V (datos básicos) | V (datos básicos); V E su ficha, solo contacto |
+| Pacientes (datos administrativos) | V C E A | V A | C; V E A (propio) | V C E A | V A (propio) |
+| Admisiones y lista de espera | V C E A | V | V C E A (propio) | V C E | V (propio) |
+| Adjuntos del paciente: administrativos y consentimientos (D-043) | V C E | V C E | V C (propio) | V C E | V C (propio) |
+| Historial clínico (evolutivas, informes, adjuntos clínicos) | V C E | V | V C E (propio) | — | V C E (propio) |
+| Plan terapéutico | V C E | V | V C E (propio) | — | V C E (propio) |
+| Agenda y turnos | V C E A | V | V C E A (propio) | V C E A | V C E (propio) |
+| Check-in y asistencia | V C E | V | V C E (propio) | V C E | V C E (propio) |
+| Alertas de asistencia (gestión) | V C E | V | V C E (propio) | — | V C (propio) |
+| Consultorios y salas | V C E A | V | V | V | V |
+| Equipos y organigrama | V C E A | V | V; E (propio) | V | V |
 | Mensajes y avisos | V C | V C | V C | V C | V C |
-| Financiadores y coberturas (catálogo) | V C E A | V | V C E | V | — |
-| Reportes | V | V | V | — | V (propios) |
+| Financiadores y coberturas (catálogo) | V C E A | V | V | V | — |
+| Reportes | V | V | V (propio) | — | V (propios) |
 
-La fila de financiadores se agregó en la Etapa 3 (no estaba en la propuesta original); la de adjuntos reemplaza a "Consentimientos" (D-043).
+La fila de financiadores se agregó en la Etapa 3 (no estaba en la propuesta original); la de adjuntos reemplaza a "Consentimientos" (D-043). Columnas y permisos de Profesional Líder, Recepción y Profesional según D-045 (2026-12-11); coinciden con la migración y con el test `matriz-permisos`.
 
-**Acceso de emergencia (RF-07).** Permite la lectura temporal del historial de un paciente fuera del caseload del profesional. Exige un motivo, queda auditado con usuario, fecha, hora e IP, notifica a Coordinación y no habilita edición.
+**Acceso de emergencia (RF-07).** Permite la lectura temporal del historial de un paciente fuera del caseload del profesional. Exige un motivo, queda auditado con usuario, fecha, hora e IP, notifica al Profesional Líder del equipo (D-045) y no habilita edición.
 
 **Acciones por jerarquía (RF-62).** Son independientes de los roles y se configuran por equipo. Valores iniciales propuestos:
 

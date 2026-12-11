@@ -67,7 +67,7 @@ erDiagram
   PACIENTE ||--o{ ACCESO_EMERGENCIA : "RF-07"
   USUARIO ||--o{ ACCESO_EMERGENCIA : solicita
 
-  EQUIPO ||--o{ INTEGRANTE_EQUIPO : "RN-19 superior_id"
+  EQUIPO ||--o{ INTEGRANTE_EQUIPO : "RN-19 superior_id, es_lider (D-045)"
   EQUIPO ||--o{ ACCION_PERMITIDA : "RF-62"
   CONVERSACION ||--o{ MENSAJE : contiene
   CONVERSACION ||--o{ PARTICIPANTE_CONVERSACION : integra
@@ -212,6 +212,11 @@ Implementado: `persona`, `especialidad`, `profesional`, `profesional_especialida
 - `consentimiento`: paciente, persona firmante, tipo, vigencia, usuario/fecha de registro, revocación y motivo. Desde `20261209100000` su archivo vive en `adjunto` (`adjunto_id`, único y obligatorio). `consentimiento_tipo` no se crea: tipos requeridos configurables en JSON.
 - `plan_inicial_admision`: una entrada inicial por admisión con contenido y autor/fecha, accesible solo con permiso clínico. Solo alta/lectura; no reemplaza el futuro plan terapéutico versionado.
 - `configuracion.admision_consentimientos_requeridos`: lista JSON no vacía de tipos exigidos, inicialmente `["TRATAMIENTO"]`. Sin modificaciones a las matrices de permisos de etapas previas.
+
+### Ajuste de roles (migración `20261211100000`, D-045)
+
+- `integrante_equipo.es_lider` (booleano, falso por defecto) con índice único parcial: a lo sumo un líder por equipo. El alcance `propio` del Profesional Líder suma los pacientes asignados a los integrantes de los equipos que lidera.
+- `rol`: `COORDINACION` pasa a `PROFESIONAL_LIDER` ("Profesional Líder", mismo id); `ADMINISTRATIVO` se muestra como "Recepción". Matriz `rol_permiso` nueva para Dirección, Profesional Líder, Recepción y Profesional; la bajada restaura la anterior.
 
 ### Ajuste de la Etapa 4 · "Adjuntar otros" (migración `20261209100000`, D-043)
 

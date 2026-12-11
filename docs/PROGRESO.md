@@ -2,7 +2,7 @@
 
 **Fase activa: 1 · Núcleo y portal CENTRO CIEP** · **Etapa actual: 4 · Admisiones y lista de espera (terminada, pendiente de aprobación)**
 
-Última actualización: 2026-12-09
+Última actualización: 2026-12-11
 
 ## Fases y etapas
 
@@ -16,7 +16,7 @@ Estados: pendiente · en curso · terminada · aprobada.
 | 1 | Base del proyecto, Docker Compose, migraciones, `/health`, login, selector de portal, usuarios | aprobada (2026-12-01) |
 | 2 | Roles, permisos, auditoría y segundo factor | aprobada (2026-12-02) |
 | 3 | Profesionales, pacientes, vínculos y coberturas | aprobada (2026-12-08, el usuario autorizó continuar con la 4) |
-| 4 | Admisiones y lista de espera | terminada (2026-12-08; ajuste "Adjuntar otros" el 2026-12-09), pendiente de aprobación |
+| 4 | Admisiones y lista de espera | terminada (2026-12-08; ajustes "Adjuntar otros" el 2026-12-09 y roles el 2026-12-11), pendiente de aprobación |
 | 5 | Agenda y turnos | pendiente |
 | 6 | Historial clínico | pendiente |
 | 7 | Asistencia, alertas y notificaciones en la app con outbox | pendiente |
@@ -42,7 +42,7 @@ Estados: pendiente · en curso · terminada · aprobada.
 | RF-04 | Cubierto | DAI figura como "Próximamente" (`portal.disponible = false`); el servidor responde `PORTAL_NO_DISPONIBLE` |
 | RF-05 | Cubierto | Crear, editar y desactivar usuarios con acceso y rol por portal; invitación por correo; reenviar invitación; reactivar; reiniciar el segundo factor |
 | RF-06 | Cubierto | Roles editables (crear, editar, archivar) con matriz recurso × acción × alcance; la matriz de la sección 11 está sembrada como datos |
-| RF-07 | Parcial | La base y el servicio están (tabla `acceso_emergencia`, motivo obligatorio, vencimiento configurable, auditado, solo lectura). El endpoint, el control "fuera del caseload" y la notificación a Coordinación llegan en las Etapas 6 y 7 (D-027) |
+| RF-07 | Parcial | La base y el servicio están (tabla `acceso_emergencia`, motivo obligatorio, vencimiento configurable, auditado, solo lectura). El endpoint, el control "fuera del caseload" y la notificación al Profesional Líder llegan en las Etapas 6 y 7 (D-027, D-045) |
 | RF-08 | Cubierto | Consulta de auditoría por usuario, paciente, acción, categoría, resultado y fecha (días de Córdoba), paginada |
 | RF-10 | Cubierto | Ficha del profesional: datos personales, matrícula, especialidades, tipo (Centro, DAI o ambos), estado y contacto; vínculo opcional con un usuario |
 | RF-11 | Cubierto | Disponibilidad semanal por franjas; la base impide superposiciones del mismo día |
@@ -123,13 +123,13 @@ Cambios de entorno: `DATABASE_URL` pasa a ser el usuario `ciep_api` de la aplica
 
 ## Decisiones tomadas
 
-`docs/DECISIONES.md`: D-001 a D-012 (Etapa 0), D-013 a D-020 (Etapa 1) y D-021 a D-029 (Etapa 2; D-021 reemplaza a D-019; D-029 es del 2026-12-01 y modifica D-025 y A1) y D-030 a D-038 (Etapa 3), D-039 a D-042 (Etapa 4) D-043 (ajuste "Adjuntar otros") y D-044 (mantenimiento).
+`docs/DECISIONES.md`: D-001 a D-012 (Etapa 0), D-013 a D-020 (Etapa 1) y D-021 a D-029 (Etapa 2; D-021 reemplaza a D-019; D-029 es del 2026-12-01 y modifica D-025 y A1) y D-030 a D-038 (Etapa 3), D-039 a D-042 (Etapa 4) D-043 (ajuste "Adjuntar otros"), D-044 (mantenimiento), D-045 (Profesional Líder y Recepción) y D-046 (respuestas para las Etapas 5 a 9).
 
 ## Pendientes y deuda técnica
 
 - **Antes de usar datos reales:** generar una `TOTP_ENCRYPTION_KEY` y un `APP_DB_PASSWORD` propios (los de `.env.example` son solo de desarrollo), `TRUST_PROXY=1` detrás de Caddy, y completar la Etapa 9 (HTTPS, respaldo). Con la Etapa 2 cerrada el sistema ya cumple los requisitos de auditoría y segundo factor que bloqueaban el uso de datos reales (D-018), pero **sigue siendo solo para datos ficticios hasta la revisión de seguridad de la Etapa 9**.
 - Adjuntos (D-043): cifrado en la aplicación (Etapa 6) y tamaño de base y respaldos con archivos de hasta 20 MB (Etapa 9).
-- RF-07 completo: endpoint y control de caseload (Etapa 6) y notificación a Coordinación (Etapa 7).
+- RF-07 completo: endpoint y control de caseload (Etapa 6) y notificación al Profesional Líder del equipo (Etapa 7).
 - Caseload (RF-14, RF-27) y asignaciones: implementados en Etapa 4. Alcance `propio` en agenda e historial completo: Etapas 5 y 6.
 - Disponibilidad y licencias existen pero todavía no bloquean nada: la agenda (RN-04) las usa desde la Etapa 5.
 - Sin edición de un vínculo o cobertura más allá de marcas, contacto y finalizar desde la pantalla (la API acepta más cambios).
@@ -140,11 +140,11 @@ Cambios de entorno: `DATABASE_URL` pasa a ser el usuario `ciep_api` de la aplica
 - TypeScript fijado en 6.0 hasta que `typescript-eslint` soporte la 7 (D-014).
 - Sin tests automáticos del frontend (solo typecheck, build y recorrido manual); se evalúa sumar tests de componentes cuando haya más pantallas.
 - Falta: Docker Compose de producción, Caddy/HTTPS, respaldo y alerta de caída (Etapa 9).
-- Respuestas de CIEP a P1 a P8 de la Fase 1 (horario del centro, duración de sesión, consultorios, umbrales de alerta, especialidades, organigrama, volumen, plataforma virtual). El seed usa valores ficticios y configurables (D-011). La duración del acceso de emergencia (120 min) también es provisoria.
+- Respuestas de CIEP a P1 a P8 de la Fase 1: el usuario pidió que horario, duración de sesión, consultorios, umbrales, especialidades y plazos se administren desde un módulo "Configuración" (D-046, desde la Etapa 5); las virtuales van por Google Meet. Los valores del seed siguen siendo ficticios (D-011).
 - P1 (¿el Administrador ve lo clínico?): el usuario decidió que sí (D-029); falta confirmarlo con CIEP. Es editable.
 - P6 (retención de historias clínicas, consentimientos, acceso del paciente a sus datos): requiere asesor legal. Marcado en `CUMPLIMIENTO.md`.
 - Servidor SMTP para recuperación de contraseña en producción (en desarrollo: Mailpit).
-- Destino de la copia de respaldo fuera del servidor (Etapa 9) y dominio del VPS.
+- Destino de la copia de respaldo fuera del servidor: recomendación en D-046 (S3 compatible, cifrado con restic, bloqueo de objetos), a confirmar en la Etapa 9 con el asesor legal; dominio del VPS sin comprar.
 
 ## Próxima tarea concreta
 
@@ -165,6 +165,15 @@ Esperar la aprobación de la Etapa 4. No iniciar la Etapa 5 sin autorización. P
 - `node-pg-migrate` 9.0.0 → 9.0.1: `npm audit` sin avisos. Mailpit fijado en `axllent/mailpit:v1.34.1`.
 - Validación en PostgreSQL 16 (local, no Compose): migraciones desde cero, ida y vuelta de la última, API **214/214** y shared **11/11**; lint, typecheck y `format:check` global sin errores.
 
+## Ajuste de roles · Profesional Líder y Recepción (2026-12-11, D-045)
+
+- Pedido del usuario: sin rol Coordinación; sus tareas pasan al **Profesional Líder**, limitado a su equipo y con lo clínico de ese equipo; "Administrativo" se muestra como **Recepción**; todos los roles archivan pacientes (dentro de su alcance) y cargan adjuntos administrativos; el Profesional ve solo datos básicos de los demás profesionales.
+- Migración `20261211100000_roles_profesional_lider_y_recepcion.sql`: `integrante_equipo.es_lider` (un líder por equipo), rol `COORDINACION` → `PROFESIONAL_LIDER` (mismo id) y matriz nueva de Dirección, Líder, Recepción y Profesional. La bajada restaura la matriz anterior exacta.
+- API: el alcance `propio` del Líder suma los pacientes y las fichas de los integrantes de los equipos que lidera; edita por completo la ficha de un integrante salvo el vínculo con el usuario; su propia ficha, solo contacto. `POST /admisiones/equipos` acepta `liderId` (tiene que ser integrante). La ficha del profesional devuelve `edicion` (`TOTAL`, `CONTACTO` o nada) y la pantalla la respeta.
+- Web: selector "Líder del equipo" al crear un equipo; la ficha del profesional habilita campos según `edicion`.
+- Seed: `lider@ciep.example` (Lucía Líder) con ficha de profesional y el "Equipo infanto-juvenil (ficticio)" con Pablo y Facundo. `coordinacion@` deja de existir en bases nuevas.
+- Pruebas (PostgreSQL 16 local): API **220/220** (6 nuevas en `profesional-lider.test.ts`; se adaptaron matriz, pacientes, roles, coberturas y adjuntos), shared **11/11**. Lint, typecheck y `format:check` sin errores. Seed idempotente probado dos veces.
+
 ## Cierre de la Etapa 4 (2026-12-08)
 
 - Admisiones: consulta inicial → evaluación / espera → ingreso → alta, baja o derivación; bajas y derivaciones también desde consulta/evaluación/espera. Estados terminales no se reabren: se crea otra admisión conservando la anterior. Solo una admisión abierta por paciente.
@@ -180,9 +189,9 @@ Esperar la aprobación de la Etapa 4. No iniciar la Etapa 5 sin autorización. P
 ### Cómo probar la Etapa 4
 
 1. Con el entorno habitual configurado: `npm run db:migrate`, `npm run db:rol-app`, `npm run db:seed`; reiniciar API/web si estaban levantadas.
-2. Coordinación → CENTRO → **Admisiones**: el seed agrega Lucas en consulta y Sofía en espera; también se puede buscar otro paciente y registrar una consulta con motivo.
+2. Recepción o el Profesional Líder (`lider@`) → CENTRO → **Admisiones**: el seed agrega Lucas en consulta y Sofía en espera; también se puede buscar otro paciente y registrar una consulta con motivo.
 3. Abrir una admisión, pasar a evaluación o espera, cambiar prioridad y asignar profesional; opcionalmente crear y asignar un equipo mínimo.
 4. En **Adjuntar otros** (en la admisión o en la ficha del paciente) → **Adjuntar** → categoría **Consentimiento**, tipo **Tratamiento**, paciente adulto o responsable legal, fecha y archivo firmado ficticio. También se pueden cargar notas y archivos administrativos o clínicos (D-043).
 5. El profesional asignado carga su plan inicial desde la misma admisión (o el Administrador). Recepción no puede leer ni crear el plan.
-6. Coordinación completa el ingreso; si falta algún requisito el servidor explica cuál. Probar alta/baja/derivación con motivo, consultar historial y comprobar que el profesional pierde el acceso cuando termina la asignación.
+6. Recepción o el Líder completan el ingreso; si falta algún requisito el servidor explica cuál. Probar alta/baja/derivación con motivo, consultar historial y comprobar que el profesional pierde el acceso cuando termina la asignación.
 7. Profesionales → ficha → **Pacientes asignados e historial**. El seed no crea consentimientos ni firmas ficticias que puedan confundirse con aceptaciones reales.

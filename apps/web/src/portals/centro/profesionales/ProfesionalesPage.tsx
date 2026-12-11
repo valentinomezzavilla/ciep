@@ -278,7 +278,14 @@ export function DialogoProfesional({
       const p = normalizarForm(persona);
       const cuerpo = soloContacto
         ? { email: p.email, telefono: p.telefono, domicilio: p.domicilio }
-        : { ...p, matricula, tipo, especialidadIds: espIds, usuarioId };
+        : {
+            ...p,
+            matricula,
+            tipo,
+            especialidadIds: espIds,
+            // D-045: solo quien administra usuarios cambia el vínculo con un usuario.
+            ...(puede(PORTALES.CENTRO, RECURSOS.USUARIOS, 'ver') && { usuarioId }),
+          };
       const r = profesional
         ? await api<ProfesionalDetalle>('PATCH', `/profesionales/${profesional.id}`, cuerpo)
         : await api<ProfesionalDetalle>('POST', '/profesionales', cuerpo);

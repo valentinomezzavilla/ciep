@@ -25,7 +25,7 @@ async function minutosDeAcceso(db: Db): Promise<number> {
  * usuario, paciente, fecha, hora e IP en la misma transacción.
  *
  * Etapas posteriores: la Etapa 6 lo expone en la API y verifica que el paciente esté fuera del caseload;
- * la Etapa 7 notifica a Coordinación por la bandeja de salida (A3/A4).
+ * la Etapa 7 notifica al Profesional Líder por la bandeja de salida (A3/A4).
  */
 export async function concederAccesoEmergencia(
   db: Db,

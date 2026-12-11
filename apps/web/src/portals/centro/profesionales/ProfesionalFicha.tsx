@@ -26,7 +26,7 @@ const fechaCorta = (iso: string) => formatearFecha(new Date(`${iso}T12:00:00-03:
 /** Ficha del profesional: datos, disponibilidad semanal (RF-11) y licencias (RF-12). */
 export function ProfesionalFicha() {
   const { id = '' } = useParams();
-  const { alcance, sesion, puede } = useAuth();
+  const { alcance, puede } = useAuth();
   const [p, setP] = useState<ProfesionalDetalle | null>(null);
   const [especialidades, setEspecialidades] = useState<Especialidad[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -53,10 +53,9 @@ export function ProfesionalFicha() {
     return () => clearTimeout(t);
   }, [cargar]);
 
-  const alcanceEditar = alcance(PORTALES.CENTRO, RECURSOS.PROFESIONALES, 'editar');
-  const edicionTotal = alcanceEditar === 'todos';
-  const esMia = p?.usuarioId != null && p.usuarioId === sesion?.usuario.id;
-  const soloContacto = alcanceEditar === 'propio' && esMia;
+  // D-045: el servidor dice qué puede editar quien consulta (todo, solo su contacto o nada).
+  const edicionTotal = p?.edicion === 'TOTAL';
+  const soloContacto = p?.edicion === 'CONTACTO';
   const puedeArchivar = alcance(PORTALES.CENTRO, RECURSOS.PROFESIONALES, 'archivar') !== null;
 
   async function cambiarEstado(accion: 'archivar' | 'reactivar') {

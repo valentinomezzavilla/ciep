@@ -472,15 +472,31 @@ export async function cambiarEstadoProfesional(
   return obtenerProfesional(db, id, true);
 }
 
-/** ¿Es esta la ficha del usuario? Lo usa el alcance "propio". */
-export async function esFichaDelUsuario(db: Db, profesionalId: string, usuarioId: string) {
-  const fila = await db
+/**
+ * Alcance "propio" sobre profesionales (D-045): la ficha vinculada al usuario y, si lidera equipos
+ * (`integrante_equipo.es_lider`), las de los integrantes de esos equipos. Solo líderes activos.
+ */
+export async function profesionalesDelAlcance(
+  db: Db,
+  usuarioId: string,
+): Promise<{ propio: string | null; equipo: string[] }> {
+  const propio = await db
     .selectFrom('profesional')
     .select('persona_id')
-    .where('persona_id', '=', profesionalId)
     .where('usuario_id', '=', usuarioId)
     .executeTakeFirst();
-  return Boolean(fila);
+  const equipo = await db
+    .selectFrom('integrante_equipo as lider')
+    .innerJoin('profesional as pl', 'pl.persona_id', 'lider.profesional_id')
+    .innerJoin('integrante_equipo as i', 'i.equipo_id', 'lider.equipo_id')
+    .select('i.profesional_id')
+    .distinct()
+    .where('pl.usuario_id', '=', usuarioId)
+    .where('pl.estado', '=', 'ACTIVO')
+    .where('lider.es_lider', '=', true)
+    .whereRef('i.profesional_id', '!=', 'lider.profesional_id')
+    .execute();
+  return { propio: propio?.persona_id ?? null, equipo: equipo.map((f) => f.profesional_id) };
 }
 
 // ---------------------------------------------------------------- disponibilidad (RF-11)

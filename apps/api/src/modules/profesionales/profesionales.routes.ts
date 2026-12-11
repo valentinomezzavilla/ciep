@@ -21,7 +21,7 @@ import {
   exigirPermiso,
   portalesDelRequest,
 } from '../../core/http/middleware';
-import { alcanceDe, tienePermiso } from '../../core/permissions/permisos';
+import { alcanceDe } from '../../core/permissions/permisos';
 import {
   actualizarEspecialidad,
   actualizarProfesional,
@@ -30,7 +30,7 @@ import {
   crearEspecialidad,
   crearLicencia,
   crearProfesional,
-  esFichaDelUsuario,
+  profesionalesDelAlcance,
   listarEspecialidades,
   listarLicencias,
   listarProfesionales,
@@ -60,13 +60,42 @@ export function rutasProfesionales(deps: Deps): Router {
     if (!portal) throw prohibido('PORTAL_NO_HABILITADO', 'No tenés acceso a este portal');
     return portal;
   }
-  async function veCompleto(req: Request) {
-    return tienePermiso(await portalDe(req), RECURSOS.PROFESIONALES, 'ver');
+  /**
+   * D-045: con alcance "todos" se ve y edita cualquier ficha. Con "propio", la ficha propia se ve
+   * completa y solo se edita el contacto; las de los integrantes de los equipos que lidera, completas.
+   */
+  async function sobreFicha(req: Request, id?: string) {
+    const portal = await portalDe(req);
+    const ver = alcanceDe(portal, RECURSOS.PROFESIONALES, 'ver');
+    const editar = alcanceDe(portal, RECURSOS.PROFESIONALES, 'editar');
+    const alcance =
+      (ver === 'propio' || editar === 'propio') && id
+        ? await profesionalesDelAlcance(deps.db, req.auth!.usuario.id)
+        : { propio: null, equipo: [] as string[] };
+    const enEquipo = !!id && alcance.equipo.includes(id);
+    const esPropia = !!id && alcance.propio === id;
+    const completo = ver === 'todos' || (ver === 'propio' && (enEquipo || esPropia));
+    const edicion: 'TOTAL' | 'CONTACTO' | null =
+      editar === 'todos' || (editar === 'propio' && enEquipo)
+        ? 'TOTAL'
+        : editar === 'propio' && esPropia
+          ? 'CONTACTO'
+          : null;
+    return { completo, edicion };
   }
-  /** Editar disponibilidad y licencias exige alcance "todos": con "propio" solo se editan los datos de contacto. */
-  async function exigirEdicionTotal(req: Request) {
-    if (alcanceDe(await portalDe(req), RECURSOS.PROFESIONALES, 'editar') !== 'todos')
-      throw prohibido();
+  async function veCompleto(req: Request) {
+    return alcanceDe(await portalDe(req), RECURSOS.PROFESIONALES, 'ver') === 'todos';
+  }
+  /** Disponibilidad, licencias y catálogo exigen edición total sobre esa ficha (o alcance "todos"). */
+  async function exigirEdicionTotal(req: Request, id?: string) {
+    if ((await sobreFicha(req, id)).edicion !== 'TOTAL') throw prohibido();
+  }
+  async function detalle(req: Request, id: string) {
+    const permisos = await sobreFicha(req, id);
+    return {
+      ...(await obtenerProfesional(deps.db, id, permisos.completo)),
+      edicion: permisos.edicion,
+    };
   }
 
   router.use(autenticar(deps), exigirCsrf);
@@ -99,9 +128,7 @@ export function rutasProfesionales(deps: Deps): Router {
   });
 
   router.get('/:id', verCompletoOBasico, async (req, res) => {
-    res.json(
-      await obtenerProfesional(deps.db, validar(idSchema, req.params.id), await veCompleto(req)),
-    );
+    res.json(await detalle(req, validar(idSchema, req.params.id)));
   });
 
   router.post('/', puede('crear'), async (req, res) => {
@@ -113,22 +140,38 @@ export function rutasProfesionales(deps: Deps): Router {
   router.patch('/:id', puede('editar'), async (req, res) => {
     const id = validar(idSchema, req.params.id);
     const cambios = validar(actualizarProfesionalSchema, req.body);
-    const soloContacto =
-      alcanceDe(await portalDe(req), RECURSOS.PROFESIONALES, 'editar') === 'propio';
-    // Con alcance "propio" solo se edita la ficha vinculada al propio usuario y solo el contacto.
-    if (soloContacto && !(await esFichaDelUsuario(deps.db, id, req.auth!.usuario.id)))
+    const { edicion } = await sobreFicha(req, id);
+    if (!edicion) throw prohibido();
+    // El líder edita la ficha de su equipo, pero el vínculo con usuarios queda para quien tiene "todos".
+    if (
+      cambios.usuarioId !== undefined &&
+      alcanceDe(await portalDe(req), RECURSOS.PROFESIONALES, 'editar') !== 'todos'
+    )
       throw prohibido();
-    res.json(await actualizarProfesional(deps.db, id, cambios, actor(req), { soloContacto }));
+    await actualizarProfesional(deps.db, id, cambios, actor(req), {
+      soloContacto: edicion === 'CONTACTO',
+    });
+    res.json(await detalle(req, id));
   });
 
   router.post('/:id/archivar', puede('archivar'), async (req, res) => {
     res.json(
-      await cambiarEstadoProfesional(deps.db, validar(idSchema, req.params.id), false, actor(req)),
+      await cambiarEstadoProfesional(
+        deps.db,
+        validar(idSchema, req.params.id),
+        false,
+        actor(req),
+      ).then((p) => detalle(req, p.id)),
     );
   });
   router.post('/:id/reactivar', puede('archivar'), async (req, res) => {
     res.json(
-      await cambiarEstadoProfesional(deps.db, validar(idSchema, req.params.id), true, actor(req)),
+      await cambiarEstadoProfesional(
+        deps.db,
+        validar(idSchema, req.params.id),
+        true,
+        actor(req),
+      ).then((p) => detalle(req, p.id)),
     );
   });
 
@@ -137,7 +180,7 @@ export function rutasProfesionales(deps: Deps): Router {
     res.json(await obtenerDisponibilidad(deps.db, validar(idSchema, req.params.id)));
   });
   router.put('/:id/disponibilidad', puede('editar'), async (req, res) => {
-    await exigirEdicionTotal(req);
+    await exigirEdicionTotal(req, validar(idSchema, req.params.id));
     const id = validar(idSchema, req.params.id);
     const { franjas } = validar(reemplazarDisponibilidadSchema, req.body);
     res.json(await reemplazarDisponibilidad(deps.db, id, franjas, actor(req)));
@@ -152,14 +195,14 @@ export function rutasProfesionales(deps: Deps): Router {
     );
   });
   router.post('/:id/licencias', puede('editar'), async (req, res) => {
-    await exigirEdicionTotal(req);
+    await exigirEdicionTotal(req, validar(idSchema, req.params.id));
     const id = validar(idSchema, req.params.id);
     res
       .status(201)
       .json(await crearLicencia(deps.db, id, validar(crearLicenciaSchema, req.body), actor(req)));
   });
   router.post('/:id/licencias/:licenciaId/anular', puede('editar'), async (req, res) => {
-    await exigirEdicionTotal(req);
+    await exigirEdicionTotal(req, validar(idSchema, req.params.id));
     await anularLicencia(
       deps.db,
       validar(idSchema, req.params.id),

@@ -56,6 +56,15 @@ const PROFESIONALES = [
     usuario: null,
     matricula: 'MP 0004',
   },
+  {
+    nombre: 'Lucía',
+    apellido: 'Líder',
+    doc: '90000005',
+    tipo: 'CENTRO',
+    esp: ['Psicología'],
+    usuario: 'lider@ciep.example',
+    matricula: 'MP 0005',
+  },
 ];
 
 const PACIENTES = [

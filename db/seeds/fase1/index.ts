@@ -39,11 +39,12 @@ const USUARIOS: UsuarioSeed[] = [
     ],
   },
   {
-    correo: 'coordinacion@ciep.example',
-    nombre: 'Camila',
-    apellido: 'Coordinación',
+    // D-045: Coordinación pasa a ser "Profesional Líder" (coordina su equipo y atiende).
+    correo: 'lider@ciep.example',
+    nombre: 'Lucía',
+    apellido: 'Líder',
     estado: 'ACTIVO',
-    accesos: [{ portal: 'CENTRO', rol: 'COORDINACION' }],
+    accesos: [{ portal: 'CENTRO', rol: 'PROFESIONAL_LIDER' }],
   },
   {
     correo: 'recepcion@ciep.example',

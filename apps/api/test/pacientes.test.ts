@@ -236,8 +236,9 @@ describe('RF-29 · RN-18 · archivar sin borrar', () => {
   it('archiva (con permiso), conserva todo y se ve solo en el listado de archivados', async () => {
     const { body } = await recep.post('/api/v1/pacientes', alta());
     const id = body.datos.id;
-    // Recepción no tiene "archivar" en la matriz.
-    expect((await recep.post(`/api/v1/pacientes/${id}/archivar`, {})).status).toBe(403);
+    // D-045: todos los roles archivan; el Profesional sin asignación no ve al paciente.
+    const prof = await entrarComo(ctx, 'PROFESIONAL');
+    expect((await prof.post(`/api/v1/pacientes/${id}/archivar`, {})).status).toBe(404);
 
     const res = await admin.post(`/api/v1/pacientes/${id}/archivar`, {
       motivo: 'Se mudó de ciudad',
@@ -351,12 +352,12 @@ describe('RN-15 · alcance "propio" (falla cerrado hasta que existan las asignac
     );
   });
 
-  it('Coordinación, Dirección y Administrador ven todos (alcance "todos")', async () => {
+  it('Dirección y Administrador ven todos; el Profesional Líder, solo los de su equipo (D-045)', async () => {
     await recep.post('/api/v1/pacientes', alta());
-    for (const rol of ['COORDINACION', 'DIRECCION']) {
-      const c = await entrarComo(ctx, rol);
-      expect((await c.get('/api/v1/pacientes')).body.total, rol).toBe(1);
-    }
+    const direccion = await entrarComo(ctx, 'DIRECCION');
+    expect((await direccion.get('/api/v1/pacientes')).body.total).toBe(1);
+    const lider = await entrarComo(ctx, 'PROFESIONAL_LIDER');
+    expect((await lider.get('/api/v1/pacientes')).body.total).toBe(0);
     expect((await admin.get('/api/v1/pacientes')).body.total).toBe(1);
   });
 

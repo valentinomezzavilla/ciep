@@ -9,7 +9,7 @@ export async function sembrarEtapa4(db: Db) {
   const usuario = await db
     .selectFrom('usuario')
     .select('id')
-    .where('correo', '=', 'coordinacion@ciep.example')
+    .where('correo', '=', 'lider@ciep.example')
     .executeTakeFirstOrThrow();
   const pacientes = await db
     .selectFrom('paciente as p')
@@ -43,5 +43,38 @@ export async function sembrarEtapa4(db: Db) {
         actor,
       );
   }
-  return 'admisiones ficticias de la Etapa 4';
+  await sembrarEquipoDelLider(db, usuario.id);
+  return 'admisiones ficticias de la Etapa 4 y equipo del Profesional Líder';
+}
+
+/** D-045: equipo ficticio que lidera Lucía Líder, con Pablo y Facundo como integrantes. */
+async function sembrarEquipoDelLider(db: Db, usuarioId: string) {
+  const NOMBRE = 'Equipo infanto-juvenil (ficticio)';
+  if (await db.selectFrom('equipo').select('id').where('nombre', '=', NOMBRE).executeTakeFirst())
+    return;
+  const idPorDoc = async (doc: string) =>
+    (
+      await db
+        .selectFrom('profesional as pr')
+        .innerJoin('persona as pe', 'pe.id', 'pr.persona_id')
+        .select('pr.persona_id')
+        .where('pe.documento_numero', '=', doc)
+        .executeTakeFirstOrThrow()
+    ).persona_id;
+  const [lider, pablo, facundo] = await Promise.all(
+    ['90000005', '90000001', '90000004'].map(idPorDoc),
+  );
+  const equipo = await db
+    .insertInto('equipo')
+    .values({ nombre: NOMBRE, creado_por: usuarioId })
+    .returning('id')
+    .executeTakeFirstOrThrow();
+  await db
+    .insertInto('integrante_equipo')
+    .values([
+      { equipo_id: equipo.id, profesional_id: lider, es_lider: true },
+      { equipo_id: equipo.id, profesional_id: pablo, es_lider: false },
+      { equipo_id: equipo.id, profesional_id: facundo, es_lider: false },
+    ])
+    .execute();
 }

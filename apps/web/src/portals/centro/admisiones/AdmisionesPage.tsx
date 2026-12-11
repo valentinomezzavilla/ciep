@@ -369,9 +369,16 @@ export function AdmisionFicha() {
             onSubmit={(e) => {
               e.preventDefault();
               const f = new FormData(e.currentTarget);
+              const profesionalIds = f.getAll('integrantes') as string[];
+              const lider = f.get('lider') as string;
               void operar('crear-equipo', {
                 nombre: f.get('nombre'),
-                profesionalIds: f.getAll('integrantes'),
+                // D-045: el líder coordina el equipo; si no está entre los integrantes, se suma.
+                profesionalIds:
+                  lider && !profesionalIds.includes(lider)
+                    ? [...profesionalIds, lider]
+                    : profesionalIds,
+                liderId: lider || undefined,
               });
             }}
           >
@@ -383,6 +390,19 @@ export function AdmisionFicha() {
               minLength={2}
               maxLength={100}
             />
+            <label>
+              Líder del equipo (Profesional Líder, opcional)
+              <select name="lider">
+                <option value="">Sin líder</option>
+                {profesionales
+                  .filter((p) => p.estado === 'ACTIVO' && p.tipo !== 'DAI')
+                  .map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.apellido}, {p.nombre}
+                    </option>
+                  ))}
+              </select>
+            </label>
             <label>
               Integrantes (Ctrl para seleccionar varios)
               <select name="integrantes" multiple required>

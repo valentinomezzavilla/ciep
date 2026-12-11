@@ -212,3 +212,33 @@ Cada decisión lleva fecha, motivo y alternativas descartadas. Si una decisión 
 - El usuario pidió "seguir con lo pendiente". No es la aprobación de la Etapa 4 (la regla exige "aprobado, seguí con la etapa 5"), así que solo se resolvieron pendientes que no dependen de CIEP ni de etapas futuras: documentación de D-029 en A1 y la sección 11, `node-pg-migrate` 9.0.1 (corrige los avisos de `glob`/`minimatch`, misma versión mayor) y Mailpit fijado en `v1.34.1` en lugar de `latest`.
 - Descartado: `npm audit fix --force` u `overrides` (forzaban versiones que la herramienta no declara) y adelantar trabajo de las Etapas 5 a 9 (pantalla "mi cuenta", paginación ampliada, cifrado, HTTPS).
 
+
+### D-045 · Profesional Líder, Recepción y permisos por rol (2026-12-11)
+- Pedido del usuario (respuestas 5 y 15 del repaso de faltantes): no hay rol "Coordinación". Las tareas de coordinación pasan al **Profesional Líder**, que coordina su equipo y sirve para el organigrama; "Administrativo" se llama **Recepción**; el Administrador es el usuario; Dirección son dos personas. Respuestas a las preguntas de seguimiento: el Líder hace "todo sobre su equipo" (ve y edita lo clínico de los pacientes del equipo); adjuntos administrativos "todos cargan, algunos archivan" (son documentos no clínicos: DNI, carnet de obra social, autorizaciones, constancias; los pagos son de la Fase 4). 15a: todos los roles pueden archivar pacientes (Profesional y Líder, los suyos); 15b: el Profesional ve solo datos básicos de los demás profesionales; 15c: el recurso `financiadores` queda como está.
+- Modelo: `integrante_equipo.es_lider` (a lo sumo un líder por equipo, índice único parcial). El rol `COORDINACION` se renombra a `PROFESIONAL_LIDER` (mismo id, así los usuarios existentes conservan su acceso) y `ADMINISTRATIVO` muestra el nombre "Recepción" (el código no cambia para no tocar datos ni catálogo).
+- Alcance `propio` del Líder: los pacientes con asignación vigente a su ficha **o a cualquier integrante de los equipos que lidera**, y las fichas de esos integrantes. Edita por completo la ficha de un integrante, salvo el vínculo con el usuario (solo con `profesionales.editar:todos`); su propia ficha, solo el contacto, igual que el Profesional.
+- Matriz nueva (migración `20261211100000_roles_profesional_lider_y_recepcion.sql`, reversible con la matriz anterior exacta):
+  - **Dirección**: lectura de todo (lo clínico auditado), pacientes ver y archivar, adjuntos ver, cargar y archivar, mensajes. No edita lo clínico.
+  - **Profesional Líder**: lo que tenía Coordinación, pero limitado a su equipo, y además lo clínico (historial y plan) de su equipo; reglas de alerta globales (ver, crear, editar).
+  - **Recepción**: pacientes, admisiones, adjuntos administrativos y consentimientos (ver, cargar, archivar) y agenda; sin lo clínico; profesionales solo datos básicos.
+  - **Profesional**: lo suyo; carga adjuntos administrativos y clínicos de sus pacientes, pero no los archiva; de los demás profesionales, solo datos básicos.
+- El paciente nuevo sin asignación lo ve Recepción (y Administrador/Dirección), que lo asigna a un profesional o a un equipo; desde ahí lo ve el Líder.
+- Alternativas descartadas: un rol nuevo además de Coordinación (dejaba un rol que el usuario no quiere), y el alcance del Líder sobre todos los pacientes (el usuario eligió "todo sobre su equipo").
+- Sigue siendo editable desde Roles sin tocar código (D-029); el organigrama completo es de la Etapa 8.
+
+### D-046 · Respuestas del usuario para las Etapas 5 a 9 (2026-12-11)
+Registradas, **no implementadas** (la Etapa 5 espera "aprobado, seguí con la etapa 5"):
+1. **Módulo "Configuración"** (respuestas 1 y 2): horario del centro, duración de sesión, consultorios, especialidades, tipos de turno, umbrales de alerta, plazos, consentimientos requeridos y duración del acceso de emergencia se administran desde una pantalla, sin tocar código. Se empieza al inicio de la Etapa 5 con los parámetros de agenda y crece en cada etapa.
+2. **Alertas** (3): se cuentan las inasistencias consecutivas, pero el aviso se ve dentro del panel del paciente, no como notificación en el inicio (Etapa 7).
+3. **Lugares** (4): una sede con consultorios y lugares externos configurables para talleres (Etapa 5; se apoya en `sede_id`, reservado).
+4. **Organigrama** (6): sigue el orden de los roles (Administrador > Dirección > Profesional Líder > Profesional, con Recepción aparte) y es editable (Etapa 8).
+5. **Datos existentes** (7): están en planillas y mensajes; los carga la secretaria a mano. No se hace importador.
+6. **Virtuales** (8): por Google Meet (campo de enlace en el turno). Una integración futura con un calendario que muestre presenciales, virtuales y huecos queda anotada, sin implementar y sin bloquearla; los eventos externos no deben llevar nombres de pacientes.
+7. **Caídas** (9): poca tolerancia; en la Etapa 9 se suman monitoreo de disponibilidad con aviso y respaldos más frecuentes.
+8. **Evolutiva** (10): siempre editable, con versionado de cada cambio (Etapa 6; nada se pisa).
+9. **Retención** (12): sin límite por ahora; el paciente pide sus datos a su profesional (sin portal de pacientes). Sigue marcado para asesor legal.
+10. **Coberturas** (13): varias por paciente; cada turno guarda la información completa de la cobertura usada (Etapa 5, A6; confirma D-033).
+11. **Auditoría de apertura de ficha** (14): se mantiene (D-031, opción a). **Cadena de hashes** (16): no por ahora (D-022).
+12. **Dominio y correo** (17, 18): el dominio no está comprado (puede ser un subdominio); el SMTP se configura cuando exista. Las contraseñas van al `.env` del servidor, nunca al chat ni al repositorio.
+13. **Respaldo externo** (19): recomendado un almacenamiento compatible con S3 (por ejemplo Backblaze B2) con cifrado del lado del servidor de CIEP antes de subir (restic), bloqueo de objetos contra borrado y retención de 30 copias diarias y 12 mensuales. La transferencia internacional de datos de salud (Ley 25.326) queda para el asesor legal (Etapa 9).
+14. **Marca** (20): solo existe el logo en PNG; el favicon se genera a partir de él. El nombre visible "CIEP Camenas" sigue a confirmar.

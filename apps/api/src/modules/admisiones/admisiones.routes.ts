@@ -93,14 +93,21 @@ export function rutasAdmisiones(deps: Deps) {
   r.post('/equipos', puede('equipos', 'crear'), async (req, res) => {
     // RF-27: composición inicial; la administración completa del equipo queda para la Etapa 8.
     const d = validar(
-      z.object({
-        nombre: z.string().trim().min(2).max(100),
-        profesionalIds: z
-          .array(z.uuid())
-          .min(1)
-          .max(50)
-          .refine((ids) => new Set(ids).size === ids.length),
-      }),
+      z
+        .object({
+          nombre: z.string().trim().min(2).max(100),
+          profesionalIds: z
+            .array(z.uuid())
+            .min(1)
+            .max(50)
+            .refine((ids) => new Set(ids).size === ids.length),
+          /** D-045: integrante que coordina el equipo (amplía su alcance "propio" al equipo). */
+          liderId: z.uuid().optional(),
+        })
+        .refine((e) => !e.liderId || e.profesionalIds.includes(e.liderId), {
+          message: 'El líder tiene que ser integrante del equipo',
+          path: ['liderId'],
+        }),
       req.body,
     );
     const equipo = await deps.db.transaction().execute(async (trx) => {
@@ -124,14 +131,20 @@ export function rutasAdmisiones(deps: Deps) {
         .executeTakeFirstOrThrow();
       await trx
         .insertInto('integrante_equipo')
-        .values(d.profesionalIds.map((profesional_id) => ({ equipo_id: e.id, profesional_id })))
+        .values(
+          d.profesionalIds.map((profesional_id) => ({
+            equipo_id: e.id,
+            profesional_id,
+            es_lider: profesional_id === d.liderId,
+          })),
+        )
         .execute();
       await auditar(trx, {
         accion: 'ASIGNACION_CREADA',
         actor: actor(req),
         recurso: 'equipos',
         recursoId: e.id,
-        detalle: { profesionalIds: d.profesionalIds },
+        detalle: { profesionalIds: d.profesionalIds, liderId: d.liderId ?? null },
       });
       return e;
     });
