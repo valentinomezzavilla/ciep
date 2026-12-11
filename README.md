@@ -41,6 +41,17 @@ Usuarios de ejemplo (todos con la contraseña `SEED_PASSWORD` de tu `.env`): `ad
 
 ## Comandos
 
+### Etapa 5: agenda y turnos
+
+Después de actualizar: `npm run db:migrate`, `npm run db:rol-app`, `npm run db:seed`; reiniciá API/web si ya estaban levantadas. En CENTRO:
+
+- **Agenda**: vistas de día (con el check-in: llegó, iniciar, finalizar), semana y mes, con filtros por profesional, lugar y paciente. **Nuevo turno** muestra los horarios y consultorios libres, permite repetirlo cada 1 a 4 semanas y, si choca, explica el conflicto y sugiere el horario libre más cercano. Desde el detalle se edita, reprograma, cancela, se agregan o quitan participantes de un taller y se registran ausencias.
+- **Consultorios**: la sede con sus consultorios y salas, y lugares externos para talleres (ahí no rige el horario de la sede).
+- **Configuración** (Administrador; Dirección solo ve): horario de la sede por día, intervalo de los horarios libres, consentimientos requeridos, duración del acceso de emergencia y tipos de turno.
+- En la ficha del paciente, la sección **Turnos** (últimos 30 días y próximos); en una admisión abierta, **Agendar evaluación** (la admisión pasa a Evaluación).
+
+El seed suma la sede y un lugar externo ficticios, consultorios y salas, ingresa a Tomás y Carla, y agenda desde el próximo lunes una serie semanal, un turno virtual, un taller y la evaluación de Lucas. Recorrido y resultados: [PROGRESO](docs/PROGRESO.md#cierre-de-la-etapa-5-2026-12-11).
+
 ### Etapa 4: admisiones
 
 Después de actualizar: `npm run db:migrate`, `npm run db:rol-app`, `npm run db:seed`; reiniciá API/web si ya estaban levantadas. En CENTRO → **Admisiones** podés registrar consultas, gestionar estados y espera, asignar profesionales o equipos. En la ficha del paciente y en la admisión, **Adjuntar otros** guarda notas, documentos, imágenes y audios (hasta 20 MB) como administrativos, clínicos o consentimientos (D-043). El seed agrega dos admisiones ficticias, sin simular firmas o consentimientos.

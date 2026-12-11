@@ -1,6 +1,6 @@
 # PROGRESO
 
-**Fase activa: 1 · Núcleo y portal CENTRO CIEP** · **Etapa actual: 4 · Admisiones y lista de espera (terminada, pendiente de aprobación)**
+**Fase activa: 1 · Núcleo y portal CENTRO CIEP** · **Etapa actual: 5 · Agenda y turnos (terminada, pendiente de aprobación)**
 
 Última actualización: 2026-12-11
 
@@ -16,8 +16,8 @@ Estados: pendiente · en curso · terminada · aprobada.
 | 1 | Base del proyecto, Docker Compose, migraciones, `/health`, login, selector de portal, usuarios | aprobada (2026-12-01) |
 | 2 | Roles, permisos, auditoría y segundo factor | aprobada (2026-12-02) |
 | 3 | Profesionales, pacientes, vínculos y coberturas | aprobada (2026-12-08, el usuario autorizó continuar con la 4) |
-| 4 | Admisiones y lista de espera | terminada (2026-12-08; ajustes "Adjuntar otros" el 2026-12-09 y roles el 2026-12-11), pendiente de aprobación |
-| 5 | Agenda y turnos | pendiente |
+| 4 | Admisiones y lista de espera | aprobada (2026-12-11; ajustes "Adjuntar otros" el 2026-12-09 y roles el 2026-12-11) |
+| 5 | Agenda y turnos (con el inicio del módulo Configuración y los lugares, D-046) | terminada (2026-12-11), pendiente de aprobación |
 | 6 | Historial clínico | pendiente |
 | 7 | Asistencia, alertas y notificaciones en la app con outbox | pendiente |
 | 8 | Equipos, organigrama y comunicación | pendiente |
@@ -46,7 +46,7 @@ Estados: pendiente · en curso · terminada · aprobada.
 | RF-08 | Cubierto | Consulta de auditoría por usuario, paciente, acción, categoría, resultado y fecha (días de Córdoba), paginada |
 | RF-10 | Cubierto | Ficha del profesional: datos personales, matrícula, especialidades, tipo (Centro, DAI o ambos), estado y contacto; vínculo opcional con un usuario |
 | RF-11 | Cubierto | Disponibilidad semanal por franjas; la base impide superposiciones del mismo día |
-| RF-12 | Cubierto | Licencias, vacaciones y excepciones (se anulan, no se borran). El bloqueo efectivo de la agenda llega en la Etapa 5 |
+| RF-12 | Cubierto | Licencias, vacaciones y excepciones (se anulan, no se borran). Desde la Etapa 5 bloquean la agenda (RN-04) |
 | RF-13 | Cubierto | Listar y buscar por texto, especialidad, tipo y estado |
 | RF-14 | Cubierto | Caseload e historial de asignaciones en la ficha del profesional; alcance propio en servidor |
 | RF-15 | Cubierto (reserva) | Sin interfaz; la modalidad de pago se agrega en la Fase 4 como tabla propia (D-035) |
@@ -62,6 +62,23 @@ Estados: pendiente · en curso · terminada · aprobada.
 | RF-28 | Cubierto | Aviso de posible duplicado por documento, con confirmación |
 | RF-29 | Cubierto | Archivo lógico y reactivación; nada se elimina |
 | A2 | Cubierto | `vinculo_paciente` con las cuatro marcas y vigencia |
+| RF-40 | Cubierto | Turnos individuales y grupales (talleres con cupo y participantes); tipos de turno configurables |
+| RF-41 | Cubierto | Series cada 1 a 4 semanas hasta un año; editar o reprogramar "solo este" o "este y los siguientes" |
+| RF-42 | Cubierto | Reprogramar (crea un turno nuevo y conserva el original) y cancelar con motivo y origen |
+| RF-43 | Cubierto | Sin superposición de profesional, consultorio ni paciente: verificado en el servicio y garantizado por `EXCLUDE` en la base |
+| RF-44 | Cubierto | Horario de la sede (configurable; no rige en lugares externos), disponibilidad y licencias del profesional (D-047) |
+| RF-45 | Cubierto | Lugares (sede y externos) y consultorios o salas: alta, edición, capacidad, desactivar y reactivar; no se desactiva uno con turnos futuros |
+| RF-46 | Cubierto | Modalidad presencial (con consultorio) o virtual (con enlace https, Google Meet) |
+| RF-47 | Cubierto | Vistas de día, semana y mes; filtros por profesional, consultorio o lugar y paciente; turnos en la ficha del paciente |
+| RF-48 | Cubierto | Check-in del día: llegó (en espera), en atención, finalizado, ausente con o sin aviso |
+| RF-49 | Parcial | Finalizar el turno marca `habilitaEvolutiva` en su detalle; la carga de la evolutiva es de la Etapa 6 (RN-07) |
+| RN-01 a RN-04 | Cubiertas | `EXCLUDE` por profesional, consultorio (un taller ocupa la sala una vez) y paciente; RN-04 con horario, disponibilidad y licencias |
+| RN-05, RN-06 | Cubiertas | Motivo obligatorio; el original queda `REPROGRAMADO` o `CANCELADO`; ediciones por ocurrencia o serie |
+| RN-09 | Cubierta | Asistencia por paciente: presente, ausente con aviso, ausente sin aviso, cancelado por el centro (no cuenta como falta) |
+| A6 | Cubierto | Profesional que atendió y copia completa de la cobertura usada por paciente (D-046 #10) |
+| A7 | Cubierto | La evaluación de admisión es un tipo de turno ligado a una admisión abierta; al agendarla la admisión pasa a Evaluación |
+| A8 | Cubierto | `turno_participante` con asistencia, llegada y cobertura por paciente |
+| D-046 #1 y #3 | Cubierto (inicio) | Módulo **Configuración** (parámetros de agenda, admisiones y emergencia, tipos de turno) y lugares externos para talleres |
 | A5 | Cubierto | Catálogo de financiadores (con "Particular") y `cobertura_paciente` con vigencia |
 | RN-11 | Cubierta | El ingreso exige fecha de nacimiento y responsable legal vigente para menores; no se acepta firma propia de un menor |
 | RN-15 | Parcial | Asignaciones activan el acceso propio a pacientes, admisiones y consentimientos; finalizar o cerrar la admisión lo revoca. Falta el historial completo (Etapa 6) |
@@ -90,7 +107,7 @@ Si una pantalla o ruta nueva no aparece, reiniciá los contenedores de desarroll
 
 Recorrido corto (usuarios y datos ficticios; contraseña = `SEED_PASSWORD` del `.env`):
 
-1. Ingresar con `coordinacion@ciep.example` → CENTRO. El menú muestra **Pacientes**, **Profesionales** y **Financiadores**.
+1. Ingresar con `admin@ciep.example` (pide el segundo factor) → CENTRO. El menú muestra **Pacientes**, **Profesionales** y **Financiadores**.
 2. **Pacientes**: 4 pacientes ficticios; el listado solo muestra nombre y documento. Buscar por apellido o por `90100001` (con o sin puntos). Abrir la ficha de **Lucas Ficticio**: datos, madre como responsable legal y de pago, y cobertura vigente.
 3. **Nuevo paciente** con el documento `90.100.001`: avisa del posible duplicado con el botón "Es otra persona, crear igual".
 4. En la ficha de Lucas: **Agregar vínculo** (persona nueva o ya cargada, con marcas), **Finalizar** un vínculo, **Agregar cobertura** (no deja superponer dos del mismo financiador) y **Archivar** (motivo opcional; en el listado aparece con "Ver archivados").
@@ -118,20 +135,21 @@ Los resultados de la Etapa 4 y de sus ajustes están en sus secciones, más abaj
 | `20261201120000_administrador_todos_los_permisos.sql` | El Administrador recibe todos los permisos con alcance "todos" (D-029) |
 | `20261202100000_personas_profesionales_pacientes.sql` | `persona`, `especialidad`, `profesional`, `profesional_especialidad`, `disponibilidad`, `licencia`, `paciente`, `financiador` (con "Particular"), `cobertura_paciente` y `vinculo_paciente`, con `EXCLUDE` contra superposiciones |
 | `20261202100100_permisos_financiadores.sql` | Recurso `financiadores` en la matriz |
+| `20261212100000_agenda_y_turnos.sql` | Etapa 5: `lugar`, `consultorio`, `tipo_turno`, `serie_turnos`, `turno`, `turno_participante`, `EXCLUDE` de RN-01 a RN-03, triggers, sin DELETE para la aplicación, claves de agenda en `configuracion` y recurso `configuracion` |
 
 Cambios de entorno: `DATABASE_URL` pasa a ser el usuario `ciep_api` de la aplicación; `MIGRATION_DATABASE_URL` es el dueño (migraciones, seed, tipos). Variables nuevas: `APP_DB_USER`, `APP_DB_PASSWORD`, `TOTP_ENCRYPTION_KEY`, `TOTP_ISSUER`. Comando nuevo: `npm run db:rol-app`. Detalle del modelo: `docs/modelo-datos.md`.
 
 ## Decisiones tomadas
 
-`docs/DECISIONES.md`: D-001 a D-012 (Etapa 0), D-013 a D-020 (Etapa 1) y D-021 a D-029 (Etapa 2; D-021 reemplaza a D-019; D-029 es del 2026-12-01 y modifica D-025 y A1) y D-030 a D-038 (Etapa 3), D-039 a D-042 (Etapa 4) D-043 (ajuste "Adjuntar otros"), D-044 (mantenimiento), D-045 (Profesional Líder y Recepción) y D-046 (respuestas para las Etapas 5 a 9).
+`docs/DECISIONES.md`: D-001 a D-012 (Etapa 0), D-013 a D-020 (Etapa 1) y D-021 a D-029 (Etapa 2; D-021 reemplaza a D-019; D-029 es del 2026-12-01 y modifica D-025 y A1) y D-030 a D-038 (Etapa 3), D-039 a D-042 (Etapa 4) D-043 (ajuste "Adjuntar otros"), D-044 (mantenimiento), D-045 (Profesional Líder y Recepción), D-046 (respuestas para las Etapas 5 a 9) y D-047 (criterios de la agenda, Etapa 5).
 
 ## Pendientes y deuda técnica
 
 - **Antes de usar datos reales:** generar una `TOTP_ENCRYPTION_KEY` y un `APP_DB_PASSWORD` propios (los de `.env.example` son solo de desarrollo), `TRUST_PROXY=1` detrás de Caddy, y completar la Etapa 9 (HTTPS, respaldo). Con la Etapa 2 cerrada el sistema ya cumple los requisitos de auditoría y segundo factor que bloqueaban el uso de datos reales (D-018), pero **sigue siendo solo para datos ficticios hasta la revisión de seguridad de la Etapa 9**.
 - Adjuntos (D-043): cifrado en la aplicación (Etapa 6) y tamaño de base y respaldos con archivos de hasta 20 MB (Etapa 9).
 - RF-07 completo: endpoint y control de caseload (Etapa 6) y notificación al Profesional Líder del equipo (Etapa 7).
-- Caseload (RF-14, RF-27) y asignaciones: implementados en Etapa 4. Alcance `propio` en agenda e historial completo: Etapas 5 y 6.
-- Disponibilidad y licencias existen pero todavía no bloquean nada: la agenda (RN-04) las usa desde la Etapa 5.
+- Caseload (RF-14, RF-27) y asignaciones: implementados en Etapa 4; alcance `propio` en la agenda en la Etapa 5. Historial completo: Etapa 6.
+- Agenda (D-047): cerrar una admisión no cancela los turnos futuros; llegada, inicio y fin solo el día del turno (un turno de un día pasado que quedó en atención se cierra con la Etapa 7); el Profesional no cancela (matriz, ver faltantes). La integración con un calendario externo (D-046 #6) no se hizo. Listados de agenda hasta 62 días por consulta.
 - Sin edición de un vínculo o cobertura más allá de marcas, contacto y finalizar desde la pantalla (la API acepta más cambios).
 - Especialidades y financiadores del seed son ficticios y provisorios hasta que CIEP responda.
 - Cadena de hashes de la auditoría: no implementada (D-022). Se revisa si CIEP o un auditor la piden.
@@ -148,7 +166,27 @@ Cambios de entorno: `DATABASE_URL` pasa a ser el usuario `ciep_api` de la aplica
 
 ## Próxima tarea concreta
 
-Esperar la aprobación de la Etapa 4. No iniciar la Etapa 5 sin autorización. Próxima: agenda y turnos, sin solapamientos, recurrencias, modalidad, grupales y check-in; la evaluación de admisión será un tipo de turno (A7).
+Esperar la aprobación de la Etapa 5 ("aprobado, seguí con la etapa 6"). No iniciar la Etapa 6 sin autorización. Próxima: historial clínico (evolutivas siempre editables con versionado, D-046 #8; informes; plan terapéutico; adjuntos clínicos cifrados; acceso de emergencia completo, RF-07), sobre los turnos finalizados (RN-07).
+
+## Cierre de la Etapa 5 (2026-12-11)
+
+- **Qué se hizo:** agenda y turnos del Centro (RF-40 a RF-48, RF-49 parcial), con RN-01 a RN-06 y RN-09, A6, A7 y A8; el inicio del módulo **Configuración** (D-046 #1) y los lugares externos para talleres (D-046 #3). Criterios en D-047.
+- **API:** `/configuracion/parametros` (ver y editar, validado por clave), `/configuracion/tipos-turno`; `/agenda/lugares`, `/agenda/consultorios` (alta, edición, desactivar, reactivar), `/agenda/parametros`, `/agenda/horarios-libres`; `/turnos` (listar hasta 62 días con alcance, detalle, crear con serie y `omitirConflictos`, editar, reprogramar, cancelar, participantes, llegada, iniciar, finalizar, ausente). Conflictos: 409 `AGENDA_CONFLICTO` con la lista y el horario libre más cercano. Auditoría de cada alta y cambio sin datos personales en el detalle.
+- **Web:** Agenda (día con check-in, semana, mes; filtros por URL), diálogo de turno nuevo con horarios y consultorios libres, detalle del turno con todas las acciones, Consultorios y lugares, Configuración, sección Turnos en la ficha del paciente y "Agendar evaluación" en la admisión. Menú: Agenda, Consultorios y Configuración según permisos.
+- **Seed:** sede y lugar externo ficticios, tres consultorios y dos salas, Tomás y Carla ingresados y asignados (Pablo y Lucía), y desde el próximo lunes una serie semanal de 8 sesiones, un turno virtual, un taller en el lugar externo y la evaluación de Lucas (su admisión pasa a Evaluación). Pasa por el servicio de turnos e idempotente (si la agenda ya tiene turnos, no agrega).
+- **Migración:** `20261212100000_agenda_y_turnos.sql`, probada en los dos sentidos (subida, bajada, subida) en PostgreSQL 16; tipos de Kysely regenerados. Sin variables de entorno nuevas.
+- **Pruebas (PostgreSQL 16 local, 2026-12-11):** API **251/251** (31 nuevas en `agenda.test.ts`: configuración, lugares, RN-01 a RN-04, lugar externo, A7, RF-46, A6, series y RN-06, RN-05, RN-09, sin DELETE para la aplicación, talleres, check-in, alcance propio, vistas y horarios libres; la matriz suma `configuracion`). Las 220 de las etapas anteriores siguen pasando. Shared **14/14** (3 nuevas de fechas de Córdoba). `npm run lint`, `npm run typecheck`, `npm run format:check` y `npm run build`: sin errores.
+- **Navegador (Chromium con Playwright, sin Docker):** Recepción ve la semana y el mes con los turnos del seed, abre el detalle del taller (participantes con cobertura) y agenda desde la ficha de Carla con un horario libre; el segundo intento en el mismo horario muestra el conflicto y el horario libre sugerido. En la admisión de Sofía (espera) aparece "Agendar evaluación" con el tipo Evaluación de admisión. Administradora: Configuración (horario por día, intervalo, consentimientos, emergencia, tipos de turno) y Consultorios. No se recorrieron a mano reprogramar una serie, cancelar, quitar participantes ni el check-in de un turno del día (los cubren los tests de la API).
+
+### Cómo probar la Etapa 5
+
+1. `npm run db:migrate`, `npm run db:rol-app`, `npm run db:seed`; reiniciar API y web si estaban levantadas.
+2. `recepcion@ciep.example` → **Agenda** → **Semana** → avanzar al próximo lunes: sesión de Tomás (10:00, serie semanal), virtual de Carla, taller en el Club Barrial y evaluación de Lucas. Abrir el taller: participantes, quitar o agregar.
+3. **Nuevo turno**: paciente Carla, profesional Pablo, un día hábil; elegir un horario libre y un consultorio. Repetir el mismo horario: aparece el conflicto con "Usar ese horario". Probar "Repetir el turno" cada semana.
+4. Desde el detalle: **Reprogramar** (solo este o este y los siguientes), **Cancelar** (por el centro o por el paciente) y ver que el original queda tachado con "Mostrar cancelados y reprogramados".
+5. Check-in: con un turno de hoy, en la vista **Día**: **Llegó** → **Iniciar** → **Finalizar** (asistencia por paciente).
+6. `admin@ciep.example` → **Configuración**: cambiar el horario del sábado o el intervalo y ver los horarios libres en "Nuevo turno"; crear un tipo de turno. **Consultorios**: crear un lugar externo y una sala; desactivar un consultorio sin turnos futuros.
+7. Ficha de un paciente → **Turnos**; admisión abierta → **Agendar evaluación**.
 
 ## Ajuste de la Etapa 4 · "Adjuntar otros" (2026-12-09, D-043)
 

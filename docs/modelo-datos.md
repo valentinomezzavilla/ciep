@@ -42,15 +42,16 @@ erDiagram
   PROFESIONAL ||--o{ ASIGNACION_PACIENTE : atiende
   EQUIPO ||--o{ ASIGNACION_PACIENTE : atiende
 
+  LUGAR ||--o{ CONSULTORIO : "sede o externo"
   CONSULTORIO ||--o{ TURNO : aloja
   PROFESIONAL ||--o{ TURNO : agenda
   TIPO_TURNO ||--o{ TURNO : "A7"
-  SERIE_TURNO ||--o{ TURNO : agrupa
+  SERIE_TURNOS ||--o{ TURNO : agrupa
+  TURNO |o--o| TURNO : "reprogramado_desde RN-05"
+  ADMISION ||--o{ TURNO : "evaluación A7"
   TURNO ||--|{ TURNO_PARTICIPANTE : "A8"
   PACIENTE ||--o{ TURNO_PARTICIPANTE : participa
-  COBERTURA_PACIENTE ||--o{ TURNO_PARTICIPANTE : "A6 vigente al realizarse"
-  TURNO ||--o{ TURNO_HISTORIAL : "RN-05"
-  TURNO_PARTICIPANTE ||--o| ASISTENCIA : resulta
+  COBERTURA_PACIENTE ||--o{ TURNO_PARTICIPANTE : "A6 copia al realizarse"
 
   REGLA_ALERTA ||--o{ ALERTA : dispara
   PACIENTE ||--o{ ALERTA : tiene
@@ -108,8 +109,8 @@ erDiagram
   TURNO_PARTICIPANTE { uuid turno_id
     uuid paciente_id
     tstzrange rango "EXCLUDE paciente"
-    uuid cobertura_id "A6/A8"
-    text asistencia_resultado }
+    uuid cobertura_paciente_id "A6/A8"
+    text asistencia "RN-09" }
   NOTIFICACION { uuid id PK
     uuid usuario_id "o contacto_externo"
     text canal
@@ -130,7 +131,7 @@ erDiagram
 
 | Tabla | Para qué |
 | --- | --- |
-| `horario_centro` | Horario de atención por día de la semana (RN-04). Configurable |
+| `configuracion.agenda_horario_centro` | Horario de atención por día de la semana (RN-04), editable desde Configuración. Implementado en la Etapa 5 como clave de `configuracion` en lugar de tabla propia |
 | `configuracion` | Parámetros del sistema: plazo de edición de evolutivas (48 h), duración del acceso de emergencia (2 h), tiempo de sesión, bloqueo por intentos |
 | `consentimiento_tipo` | Catálogo de consentimientos requeridos para el ingreso (RN-12) |
 | `aviso` | Avisos generales o por equipo (RF-65) |
@@ -154,7 +155,7 @@ erDiagram
 
 ## Invariantes a nivel base de datos
 
-- **Solapamientos** (RN-01, RN-02, RN-03): `EXCLUDE USING gist` sobre profesional, consultorio y paciente con `tstzrange`, ignorando turnos cancelados. Requiere `btree_gist`.
+- **Solapamientos** (RN-01, RN-02, RN-03): `EXCLUDE USING gist` sobre profesional, consultorio y paciente con `tstzrange`, ignorando turnos cancelados y reprogramados. Requiere `btree_gist`. Implementado en la Etapa 5.
 - **Auditoría de solo agregado** (AD-05): trigger BEFORE UPDATE/DELETE que lanza error y sin permisos de UPDATE/DELETE para el rol de la aplicación.
 - **Sin borrado físico de lo clínico** (RN-18): sin DELETE para el rol de la aplicación en tablas clínicas.
 - **Jerarquía** (RN-19): un solo `superior_id` por integrante y equipo; los ciclos se rechazan en el servicio con una consulta recursiva y tienen test.
@@ -224,3 +225,14 @@ Implementado: `persona`, `especialidad`, `profesional`, `profesional_especialida
 - `consentimiento.adjunto_id` reemplaza a `nombre_adjunto`, `mime` y `contenido`; la migración mueve los archivos existentes conservando el id.
 - Permisos: el recurso `consentimientos` pasa a llamarse `adjuntos` (mismos roles y alcances). Los adjuntos clínicos se rigen por `historial_clinico`. En la Etapa 6 `entrada_clinica` podrá referenciar `adjunto` (aditivo).
 
+
+### Etapa 5 · Agenda y turnos (migración `20261212100000`, D-047)
+
+- `lugar`: nombre único (citext), `tipo` ∈ SEDE, EXTERNO (D-046 #3), dirección, `activo`, `sede_id` reservado. En un lugar externo no rige el horario de la sede.
+- `consultorio`: lugar, nombre (único por lugar sin distinguir mayúsculas), `tipo` ∈ CONSULTORIO, SALA, `capacidad` 1 a 100, observaciones, `estado` ∈ ACTIVO, INACTIVO, `sede_id` reservado.
+- `tipo_turno`: código, nombre, `grupal`, `es_evaluacion`, `duracion_minutos` (10 a 480), `cupo_maximo` (solo grupales), `activo`, `es_sistema`. Sembrados: sesión individual (45 min), taller grupal (90 min, cupo 12) y evaluación de admisión (60 min, A7).
+- `serie_turnos`: frecuencia en semanas (1 a 4), fecha de fin, quién y cuándo (RN-06). Reemplaza a `SERIE_TURNO` del plan.
+- `turno`: tipo, profesional, especialidad, modalidad PRESENCIAL/VIRTUAL, consultorio (obligatorio solo en presencial, CHECK), `enlace` (https, solo virtual), `inicio` y `fin` (UTC), siete estados (PROGRAMADO, EN_ESPERA, EN_ATENCION, FINALIZADO, AUSENTE, CANCELADO, REPROGRAMADO), serie, `admision_id` (evaluación), observaciones administrativas, `reprogramado_desde` (único), motivo del cambio, origen de la cancelación (CENTRO, PACIENTE), `cambio_por/en`, `iniciado_en`, `finalizado_en`, `profesional_atendio_id` (A6), `sede_id` reservado. `EXCLUDE` por profesional (RN-01) y por consultorio (RN-02), sin contar cancelados ni reprogramados.
+- `turno_participante` (A8): PK (turno, paciente), `estado` ACTIVO/QUITADO con motivo, `rango` y `vigente` sincronizados por trigger desde el turno, `EXCLUDE` por paciente (RN-03), llegada, `asistencia` ∈ PRESENTE, AUSENTE_CON_AVISO, AUSENTE_SIN_AVISO, CANCELADO_CENTRO (RN-09) con quién y cuándo, cobertura elegida y **copia** de la cobertura usada (financiador, nombre, plan, afiliado, fecha; A6, D-046 #10).
+- Diferencias con el plan: no hay `turno_historial` (el original reprogramado se conserva y apunta al nuevo, más la auditoría) ni tabla `asistencia` separada (el resultado vive en `turno_participante`; la Etapa 7 suma lo que haga falta para alertas). El horario de la sede es una clave de `configuracion`.
+- Sin DELETE ni TRUNCATE para `ciep_app` en las seis tablas. Claves nuevas de `configuracion`: `agenda_horario_centro` (lunes a viernes 8 a 20, sábado 9 a 13) y `agenda_intervalo_minutos` (15). Recurso de permisos nuevo `configuracion` (ver, editar).

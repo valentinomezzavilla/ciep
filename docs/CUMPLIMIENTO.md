@@ -2,7 +2,7 @@
 
 Este documento lista las **medidas técnicas** del sistema relacionadas con la normativa argentina de referencia. **No afirma que el sistema cumpla la ley.** Lo que necesita validación del asesor legal o del contador de CIEP está marcado con ⚖ (legal) o 🧮 (contable).
 
-Se completa al cerrar cada fase. Estado actual: Etapa 2 de la Fase 1 cerrada (2026-12-01). Las medidas marcadas como implementadas son técnicas y no equivalen a un cumplimiento legal.
+Se completa al cerrar cada fase. Estado actual: Etapa 5 de la Fase 1 cerrada (2026-12-11). Las medidas marcadas como implementadas son técnicas y no equivalen a un cumplimiento legal.
 
 ## Normas de referencia
 
@@ -33,6 +33,8 @@ Se completa al cerrar cada fase. Estado actual: Etapa 2 de la Fase 1 cerrada (20
 | Sesión | Expira a los 30 minutos de inactividad; cierre remoto | 1 | **Implementado** | |
 | Respaldo | Volcado diario, copia fuera del servidor, restauración probada | 9 | Pendiente | |
 | Monitoreo | `/health`, logs estructurados sin datos personales, alerta documentada | 1, 9 | Pendiente | |
+| Agenda y turnos | Turnos, cancelaciones y asistencia se conservan (sin DELETE para la aplicación); cada alta y cambio queda auditado sin datos personales en el detalle; observaciones del turno solo administrativas | 5 | **Implementado** | |
+| Sesiones virtuales (Google Meet) | El turno guarda solo el enlace (https); el sistema no crea reuniones ni envía datos a Google. Una integración futura con un calendario no debe llevar nombres de pacientes (D-046 #6) | 5 | **Implementado** (enlace manual) | ⚖ uso de un servicio de terceros para sesiones de salud mental |
 | Separación de privilegios en la base | La API usa un usuario sin permiso para modificar o borrar la auditoría ni cambiar el esquema | 2 | **Implementado** (D-021) | |
 | Datos de prueba | Solo datos ficticios en desarrollo y pruebas | Todas | En curso (seed y tests ficticios) | |
 
