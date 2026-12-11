@@ -23,6 +23,7 @@ export {
   diaDeLaSemana,
   diasEntre,
   enCordoba,
+  hoyCordoba,
   instanteCordoba,
   sumarDias,
   type MomentoCordoba,
