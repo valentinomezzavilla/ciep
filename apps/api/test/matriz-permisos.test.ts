@@ -30,7 +30,8 @@ const MATRIZ: Record<string, Record<string, string>> = {
     alertas: 'V C E',
     consultorios: 'V C E A',
     equipos: 'V C E A',
-    mensajes: 'V C',
+    // D-050: archivar avisos de otros (moderación).
+    mensajes: 'V C A',
     reportes: 'V',
     financiadores: 'V C E A',
     // D-046: módulo Configuración (Etapa 5).

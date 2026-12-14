@@ -6,12 +6,16 @@ import { noEncontrado, prohibido } from '../../core/http/errores';
 import { portalesDelRequest } from '../../core/http/middleware';
 import { alcanceDe } from '../../core/permissions/permisos';
 import { tieneAccesoEmergenciaVigente } from '../acceso/emergencia.service';
+import { pacientesPorJerarquia } from '../equipos/equipos.service';
 import { idsDePacientesPropios } from '../pacientes/alcance';
 
 export type RecursoClinico = 'historial_clinico' | 'plan_terapeutico';
 export type AccionClinica = 'ver' | 'crear' | 'editar';
-/** Cómo accede el usuario: a todos, por su caseload o su equipo (RN-15), o por emergencia (RF-07). */
-export type ModoAcceso = 'todos' | 'propio' | 'emergencia';
+/**
+ * Cómo accede el usuario: a todos, por su caseload o su equipo (RN-15), como superior de quien lo
+ * atiende según las acciones del equipo (RF-62, RN-20), o por emergencia (RF-07).
+ */
+export type ModoAcceso = 'todos' | 'propio' | 'jerarquia' | 'emergencia';
 
 /**
  * RF-36 / RN-15: lo clínico se ve según el rol (permiso y alcance) y la relación con el paciente
@@ -31,6 +35,9 @@ export async function modoDeAcceso(
   if (alcance === 'todos') return 'todos';
   const usuarioId = req.auth!.usuario.id;
   if ((await idsDePacientesPropios(deps.db, usuarioId)).includes(pacienteId)) return 'propio';
+  const porJerarquia = accion === 'ver' ? 'VER_EVOLUTIVAS' : 'EDITAR_EVOLUTIVAS';
+  if ((await pacientesPorJerarquia(deps.db, usuarioId, porJerarquia)).includes(pacienteId))
+    return 'jerarquia';
   if (accion === 'ver' && (await tieneAccesoEmergenciaVigente(deps.db, usuarioId, pacienteId)))
     return 'emergencia';
   return 'fuera';

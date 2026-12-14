@@ -135,7 +135,7 @@ export function ProfesionalFicha() {
       </section>
 
       <Disponibilidad profesionalId={id} editable={edicionTotal} />
-      <Licencias profesionalId={id} editable={edicionTotal} />
+      <Licencias profesionalId={id} editable={edicionTotal || !!p?.licencias} />
 
       {puede(PORTALES.CENTRO, 'admisiones', 'ver') && <Caseload profesionalId={id} />}
       {editando && (

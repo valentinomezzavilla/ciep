@@ -32,6 +32,7 @@ import {
   intervaloDeAgenda,
   listarTiposTurno,
 } from '../configuracion/configuracion.service';
+import { subordinadosCon } from '../equipos/equipos.service';
 import { idsDePacientesPropios } from '../pacientes/alcance';
 import { profesionalesDelAlcance } from '../profesionales/profesionales.service';
 import { listarLugares } from './lugares.service';
@@ -55,7 +56,8 @@ import {
 const idSchema = z.uuid('Identificador inválido');
 
 /**
- * Alcance por profesional: "todos" o "propio" (su agenda y, si lidera equipos, la de sus integrantes; D-045).
+ * Alcance por profesional: "todos" o "propio" (su agenda y, si lidera equipos, la de sus integrantes; D-045;
+ * para ver, también la de quienes le reportan, RF-62).
  * El permiso en sí ya lo validó `exigirPermiso`.
  */
 async function filtroProfesionales(
@@ -69,7 +71,14 @@ async function filtroProfesionales(
   if (alcance === 'todos') return null;
   if (alcance !== 'propio') throw prohibido();
   const { propio, equipo } = await profesionalesDelAlcance(deps.db, req.auth!.usuario.id);
-  return [...(propio ? [propio] : []), ...equipo];
+  // RF-62: un superior ve la agenda de quienes le reportan si el equipo lo permite (RN-20: con agenda.ver).
+  const supervisados =
+    accion === 'ver'
+      ? (await subordinadosCon(deps.db, req.auth!.usuario.id, 'VER_AGENDA')).map(
+          (s) => s.profesionalId,
+        )
+      : [];
+  return [...new Set([...(propio ? [propio] : []), ...equipo, ...supervisados])];
 }
 
 async function alcanceDeAlta(deps: Deps, req: Request, accion: Accion) {

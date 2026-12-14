@@ -4,6 +4,7 @@ import {
   asignarPacienteSchema,
   cambiarAdmisionSchema,
   crearAdmisionSchema,
+  crearEquipoSchema,
   PORTALES,
 } from '@ciep/shared';
 import { sql } from 'kysely';
@@ -19,6 +20,7 @@ import {
 import { alcanceDe } from '../../core/permissions/permisos';
 import { crearCifradorClinico } from '../../core/crypto/clinico';
 import { agregarVersionPlan, planInicialDeAdmision } from '../historial/historial.service';
+import { crearEquipo } from '../equipos/equipos.service';
 import { idsDePacientesPropios } from '../pacientes/alcance';
 import {
   bloquearPaciente,
@@ -90,68 +92,35 @@ export function rutasAdmisiones(deps: Deps) {
   });
   r.get('/equipos', puede('admisiones', 'ver'), async (_req, res) => {
     res.json(
-      await deps.db.selectFrom('equipo').select(['id', 'nombre']).orderBy('nombre').execute(),
+      await deps.db
+        .selectFrom('equipo')
+        .select(['id', 'nombre'])
+        .where('estado', '=', 'ACTIVO')
+        .orderBy('nombre')
+        .execute(),
     );
   });
   r.post('/equipos', puede('equipos', 'crear'), async (req, res) => {
-    // RF-27: composición inicial; la administración completa del equipo queda para la Etapa 8.
+    // RF-27 con la Etapa 8: alta rápida desde Admisiones (nombre, integrantes y Líder); la
+    // administración completa está en /equipos (RF-60 a RF-62).
     const d = validar(
-      z
-        .object({
-          nombre: z.string().trim().min(2).max(100),
-          profesionalIds: z
-            .array(z.uuid())
-            .min(1)
-            .max(50)
-            .refine((ids) => new Set(ids).size === ids.length),
-          /** D-045: integrante que coordina el equipo (amplía su alcance "propio" al equipo). */
-          liderId: z.uuid().optional(),
-        })
-        .refine((e) => !e.liderId || e.profesionalIds.includes(e.liderId), {
-          message: 'El líder tiene que ser integrante del equipo',
-          path: ['liderId'],
-        }),
+      z.object({
+        nombre: z.string().trim().min(2).max(100),
+        profesionalIds: z
+          .array(z.uuid())
+          .min(1)
+          .max(50)
+          .refine((ids) => new Set(ids).size === ids.length),
+        liderId: z.uuid().optional(),
+      }),
       req.body,
     );
-    const equipo = await deps.db.transaction().execute(async (trx) => {
-      const profesionales = await trx
-        .selectFrom('profesional')
-        .select('persona_id')
-        .where('persona_id', 'in', d.profesionalIds)
-        .where('estado', '=', 'ACTIVO')
-        .where('tipo', '!=', 'DAI')
-        .execute();
-      if (profesionales.length !== d.profesionalIds.length)
-        throw new ErrorApp(
-          409,
-          'EQUIPO_INVALIDO',
-          'Todos los integrantes deben ser profesionales activos de Centro',
-        );
-      const e = await trx
-        .insertInto('equipo')
-        .values({ nombre: d.nombre, creado_por: actor(req).usuarioId! })
-        .returning('id')
-        .executeTakeFirstOrThrow();
-      await trx
-        .insertInto('integrante_equipo')
-        .values(
-          d.profesionalIds.map((profesional_id) => ({
-            equipo_id: e.id,
-            profesional_id,
-            es_lider: profesional_id === d.liderId,
-          })),
-        )
-        .execute();
-      await auditar(trx, {
-        accion: 'ASIGNACION_CREADA',
-        actor: actor(req),
-        recurso: 'equipos',
-        recursoId: e.id,
-        detalle: { profesionalIds: d.profesionalIds, liderId: d.liderId ?? null },
-      });
-      return e;
+    const datos = validar(crearEquipoSchema, {
+      nombre: d.nombre,
+      liderId: d.liderId ?? null,
+      integrantes: d.profesionalIds.map((profesionalId) => ({ profesionalId })),
     });
-    res.status(201).json(equipo);
+    res.status(201).json(await crearEquipo(deps.db, datos, actor(req)));
   });
   r.get('/', puede('admisiones', 'ver'), async (req, res) => {
     const { espera } = validar(z.object({ espera: z.enum(['0', '1']).default('0') }), req.query);
@@ -277,8 +246,11 @@ export function rutasAdmisiones(deps: Deps) {
       const miembros = await trx
         .selectFrom('integrante_equipo as i')
         .innerJoin('profesional as p', 'p.persona_id', 'i.profesional_id')
+        .innerJoin('equipo as e', 'e.id', 'i.equipo_id')
         .select(['i.profesional_id', 'p.estado', 'p.tipo'])
         .where('i.equipo_id', '=', equipoId)
+        .where('i.hasta', 'is', null)
+        .where('e.estado', '=', 'ACTIVO')
         .execute();
       if (!miembros.length || miembros.some((p) => p.estado !== 'ACTIVO' || p.tipo === 'DAI'))
         throw new ErrorApp(

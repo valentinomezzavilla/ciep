@@ -481,11 +481,11 @@ La matriz propone los permisos por defecto de cada rol; el administrador puede m
 | Consultorios y salas | V C E A | V | V | V | V |
 | Configuración (parámetros y tipos de turno, D-046) | V E | V | — | — | — |
 | Equipos y organigrama | V C E A | V | V; E (propio) | V | V |
-| Mensajes y avisos | V C | V C | V C | V C | V C |
+| Mensajes y avisos | V C A | V C | V C | V C | V C |
 | Financiadores y coberturas (catálogo) | V C E A | V | V | V | — |
 | Reportes | V | V | V (propio) | — | V (propios) |
 
-La fila de financiadores se agregó en la Etapa 3 (no estaba en la propuesta original); la de adjuntos reemplaza a "Consentimientos" (D-043); la de Configuración se agregó en la Etapa 5 (D-046; los tipos de turno activos los leen también quienes ven la agenda). Columnas y permisos de Profesional Líder, Recepción y Profesional según D-045 (2026-12-11); coinciden con la migración y con el test `matriz-permisos`.
+La fila de financiadores se agregó en la Etapa 3 (no estaba en la propuesta original); la de adjuntos reemplaza a "Consentimientos" (D-043); la de Configuración se agregó en la Etapa 5 (D-046; los tipos de turno activos los leen también quienes ven la agenda). En Mensajes y avisos, "A" es archivar avisos de otros (Etapa 8, D-050); cada autor archiva los suyos. Columnas y permisos de Profesional Líder, Recepción y Profesional según D-045 (2026-12-11); coinciden con la migración y con el test `matriz-permisos`.
 
 **Acceso de emergencia (RF-07).** Permite la lectura temporal del historial de un paciente fuera del caseload del profesional. Exige un motivo, queda auditado con usuario, fecha, hora e IP, notifica al Profesional Líder del equipo (D-045) y no habilita edición.
 

@@ -136,6 +136,8 @@ export interface ProfesionalDetalle extends ProfesionalListado {
   completo: boolean;
   /** Qué puede editar quien consulta (D-045): toda la ficha, solo su contacto o nada. */
   edicion?: 'TOTAL' | 'CONTACTO' | null;
+  /** Puede registrar o anular licencias: edición total o, por la jerarquía del equipo, RF-62. */
+  licencias?: boolean;
   datos?: PersonaDatos;
   usuario?: { id: string; correo: string } | null;
 }

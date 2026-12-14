@@ -22,6 +22,7 @@ import {
   portalesDelRequest,
 } from '../../core/http/middleware';
 import { alcanceDe } from '../../core/permissions/permisos';
+import { subordinadosCon } from '../equipos/equipos.service';
 import {
   actualizarEspecialidad,
   actualizarProfesional,
@@ -90,11 +91,25 @@ export function rutasProfesionales(deps: Deps): Router {
   async function exigirEdicionTotal(req: Request, id?: string) {
     if ((await sobreFicha(req, id)).edicion !== 'TOTAL') throw prohibido();
   }
+  /**
+   * Licencias (RF-12): con edición total o, por RF-62, como superior del integrante en un equipo con
+   * "registrar su licencia" permitido. RN-20: siempre con permiso de editar profesionales en el rol.
+   */
+  async function puedeLicencias(req: Request, id: string) {
+    if ((await sobreFicha(req, id)).edicion === 'TOTAL') return true;
+    if (!alcanceDe(await portalDe(req), RECURSOS.PROFESIONALES, 'editar')) return false;
+    const subs = await subordinadosCon(deps.db, req.auth!.usuario.id, 'APROBAR_LICENCIA');
+    return subs.some((s) => s.profesionalId === id);
+  }
+  async function exigirLicencias(req: Request, id: string) {
+    if (!(await puedeLicencias(req, id))) throw prohibido();
+  }
   async function detalle(req: Request, id: string) {
     const permisos = await sobreFicha(req, id);
     return {
       ...(await obtenerProfesional(deps.db, id, permisos.completo)),
       edicion: permisos.edicion,
+      licencias: await puedeLicencias(req, id),
     };
   }
 
@@ -195,14 +210,14 @@ export function rutasProfesionales(deps: Deps): Router {
     );
   });
   router.post('/:id/licencias', puede('editar'), async (req, res) => {
-    await exigirEdicionTotal(req, validar(idSchema, req.params.id));
+    await exigirLicencias(req, validar(idSchema, req.params.id));
     const id = validar(idSchema, req.params.id);
     res
       .status(201)
       .json(await crearLicencia(deps.db, id, validar(crearLicenciaSchema, req.body), actor(req)));
   });
   router.post('/:id/licencias/:licenciaId/anular', puede('editar'), async (req, res) => {
-    await exigirEdicionTotal(req, validar(idSchema, req.params.id));
+    await exigirLicencias(req, validar(idSchema, req.params.id));
     await anularLicencia(
       deps.db,
       validar(idSchema, req.params.id),

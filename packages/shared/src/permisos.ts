@@ -91,7 +91,11 @@ export const CATALOGO_PERMISOS: readonly RecursoDelCatalogo[] = [
     etiqueta: 'Equipos y organigrama',
     acciones: ['ver', 'crear', 'editar', 'archivar'],
   },
-  { recurso: 'mensajes', etiqueta: 'Mensajes y avisos', acciones: ['ver', 'crear'] },
+  {
+    recurso: 'mensajes',
+    etiqueta: 'Mensajes y avisos (archivar: avisos de otros)',
+    acciones: ['ver', 'crear', 'archivar'],
+  },
   {
     recurso: 'financiadores',
     etiqueta: 'Financiadores y coberturas (catálogo)',
@@ -318,6 +322,14 @@ export const ACCIONES_AUDITORIA = {
   ALERTA_CONSULTADA: { categoria: 'ACCESO', etiqueta: 'Alerta y sus gestiones consultadas' },
   REGLA_ALERTA_CREADA: { categoria: 'CAMBIO', etiqueta: 'Regla de alerta creada' },
   REGLA_ALERTA_EDITADA: { categoria: 'CAMBIO', etiqueta: 'Regla de alerta editada' },
+  // Etapa 8 (RF-60 a RF-65).
+  EQUIPO_CREADO: { categoria: 'CAMBIO', etiqueta: 'Equipo creado' },
+  EQUIPO_EDITADO: { categoria: 'CAMBIO', etiqueta: 'Equipo editado' },
+  EQUIPO_ARCHIVADO: { categoria: 'CAMBIO', etiqueta: 'Equipo archivado' },
+  PACIENTE_REASIGNADO: { categoria: 'CAMBIO', etiqueta: 'Paciente reasignado dentro del equipo' },
+  MENSAJE_ENVIADO: { categoria: 'CAMBIO', etiqueta: 'Mensaje enviado' },
+  AVISO_PUBLICADO: { categoria: 'CAMBIO', etiqueta: 'Aviso publicado' },
+  AVISO_ARCHIVADO: { categoria: 'CAMBIO', etiqueta: 'Aviso archivado' },
 } as const satisfies Record<string, { categoria: CategoriaAuditoria; etiqueta: string }>;
 export type AccionAuditoria = keyof typeof ACCIONES_AUDITORIA;
 

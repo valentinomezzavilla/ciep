@@ -474,7 +474,8 @@ export async function cambiarEstadoProfesional(
 
 /**
  * Alcance "propio" sobre profesionales (D-045): la ficha vinculada al usuario y, si lidera equipos
- * (`integrante_equipo.es_lider`), las de los integrantes de esos equipos. Solo líderes activos.
+ * (`integrante_equipo.es_lider`), las de los integrantes vigentes de esos equipos activos. Solo líderes
+ * activos (los quitados del equipo pierden la marca de Líder, D-050).
  */
 export async function profesionalesDelAlcance(
   db: Db,
@@ -489,11 +490,14 @@ export async function profesionalesDelAlcance(
     .selectFrom('integrante_equipo as lider')
     .innerJoin('profesional as pl', 'pl.persona_id', 'lider.profesional_id')
     .innerJoin('integrante_equipo as i', 'i.equipo_id', 'lider.equipo_id')
+    .innerJoin('equipo as e', 'e.id', 'lider.equipo_id')
     .select('i.profesional_id')
     .distinct()
     .where('pl.usuario_id', '=', usuarioId)
     .where('pl.estado', '=', 'ACTIVO')
     .where('lider.es_lider', '=', true)
+    .where('e.estado', '=', 'ACTIVO')
+    .where('i.hasta', 'is', null)
     .whereRef('i.profesional_id', '!=', 'lider.profesional_id')
     .execute();
   return { propio: propio?.persona_id ?? null, equipo: equipo.map((f) => f.profesional_id) };

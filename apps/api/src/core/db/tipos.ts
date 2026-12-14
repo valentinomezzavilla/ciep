@@ -42,6 +42,14 @@ export interface AccesoUsuario {
   usuario_id: string;
 }
 
+export interface AccionEquipo {
+  accion: string;
+  actualizada_en: Generated<Timestamp>;
+  actualizada_por: string | null;
+  equipo_id: string;
+  permitida: boolean;
+}
+
 export interface Adjunto {
   archivado_en: Timestamp | null;
   archivado_por: string | null;
@@ -91,6 +99,17 @@ export interface AsignacionPaciente {
   paciente_id: string;
   profesional_id: string;
   responsable_id: string;
+}
+
+export interface Aviso {
+  archivado_en: Timestamp | null;
+  archivado_por: string | null;
+  autor_id: string;
+  creado_en: Generated<Timestamp>;
+  cuerpo: string;
+  equipo_id: string | null;
+  id: Generated<string>;
+  titulo: string;
 }
 
 export interface CambioEstadoAdmision {
@@ -170,6 +189,16 @@ export interface Consultorio {
   tipo: Generated<string>;
 }
 
+export interface Conversacion {
+  creada_en: Generated<Timestamp>;
+  equipo_id: string | null;
+  id: Generated<string>;
+  tipo: string;
+  ultimo_mensaje_en: Timestamp | null;
+  usuario_a: string | null;
+  usuario_b: string | null;
+}
+
 export interface Disponibilidad {
   dia_semana: number;
   id: Generated<string>;
@@ -196,10 +225,15 @@ export interface EntradaClinica {
 }
 
 export interface Equipo {
+  actualizado_en: Generated<Timestamp>;
+  archivado_en: Timestamp | null;
   creado_en: Generated<Timestamp>;
   creado_por: string;
+  descripcion: string | null;
+  estado: Generated<string>;
   id: Generated<string>;
   nombre: string;
+  tipo: Generated<string>;
 }
 
 export interface Especialidad {
@@ -248,9 +282,19 @@ export interface GestionAlerta {
 }
 
 export interface IntegranteEquipo {
+  cargo: string | null;
+  desde: Generated<Timestamp>;
   equipo_id: string;
   es_lider: Generated<boolean>;
+  hasta: Timestamp | null;
   profesional_id: string;
+  superior_id: string | null;
+}
+
+export interface LecturaConversacion {
+  conversacion_id: string;
+  leido_hasta: Timestamp;
+  usuario_id: string;
 }
 
 export interface Licencia {
@@ -277,6 +321,14 @@ export interface Lugar {
    */
   sede_id: string | null;
   tipo: string;
+}
+
+export interface Mensaje {
+  autor_id: string;
+  conversacion_id: string;
+  creado_en: Generated<Timestamp>;
+  id: string;
+  texto: Buffer;
 }
 
 export interface Notificacion {
@@ -588,10 +640,12 @@ export interface VinculoPaciente {
 export interface DB {
   acceso_emergencia: AccesoEmergencia;
   acceso_usuario: AccesoUsuario;
+  accion_equipo: AccionEquipo;
   adjunto: Adjunto;
   admision: Admision;
   alerta: Alerta;
   asignacion_paciente: AsignacionPaciente;
+  aviso: Aviso;
   cambio_estado_admision: CambioEstadoAdmision;
   cobertura_paciente: CoberturaPaciente;
   codigo_recuperacion: CodigoRecuperacion;
@@ -599,6 +653,7 @@ export interface DB {
   configuracion: Configuracion;
   consentimiento: Consentimiento;
   consultorio: Consultorio;
+  conversacion: Conversacion;
   disponibilidad: Disponibilidad;
   entrada_clinica: EntradaClinica;
   equipo: Equipo;
@@ -607,8 +662,10 @@ export interface DB {
   financiador: Financiador;
   gestion_alerta: GestionAlerta;
   integrante_equipo: IntegranteEquipo;
+  lectura_conversacion: LecturaConversacion;
   licencia: Licencia;
   lugar: Lugar;
+  mensaje: Mensaje;
   notificacion: Notificacion;
   paciente: Paciente;
   permiso: Permiso;

@@ -106,7 +106,7 @@ export type ItemCronologia =
       plan: { numero: number; autor: string; creadaEn: string; motivo: string | null };
     };
 
-export type ModoAccesoClinico = 'todos' | 'propio' | 'emergencia';
+export type ModoAccesoClinico = 'todos' | 'propio' | 'jerarquia' | 'emergencia';
 
 export interface SesionSinEvolutiva {
   turnoId: string;

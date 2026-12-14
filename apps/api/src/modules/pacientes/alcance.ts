@@ -70,11 +70,14 @@ export async function responsablesDelPaciente(
     .innerJoin('integrante_equipo as il', (j) =>
       j.onRef('il.equipo_id', '=', 'ie.equipo_id').on('il.es_lider', '=', true),
     )
+    .innerJoin('equipo as e', 'e.id', 'ie.equipo_id')
     .innerJoin('profesional as pl', 'pl.persona_id', 'il.profesional_id')
     .select('pl.usuario_id')
     .distinct()
     .where('a.paciente_id', '=', pacienteId)
     .where('a.hasta', 'is', null)
+    .where('ie.hasta', 'is', null)
+    .where('e.estado', '=', 'ACTIVO')
     .where('pl.estado', '=', 'ACTIVO')
     .where('pl.usuario_id', 'is not', null)
     .execute();

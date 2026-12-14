@@ -45,8 +45,9 @@ const sinCache: RequestHandler = (_req, res, next) => {
   res.set('Cache-Control', 'no-store');
   next();
 };
-const conAcceso = (m: string): m is ModoAcceso => ['todos', 'propio', 'emergencia'].includes(m);
-const escribe = (m: string) => m === 'todos' || m === 'propio';
+const conAcceso = (m: string): m is ModoAcceso =>
+  ['todos', 'propio', 'jerarquia', 'emergencia'].includes(m);
+const escribe = (m: string) => m === 'todos' || m === 'propio' || m === 'jerarquia';
 
 /**
  * Historial clínico de un paciente (Etapa 6), montado en /pacientes/:pacienteId/historial.
@@ -93,6 +94,7 @@ export function rutasHistorial(deps: Deps) {
         metodo: req.method,
         ...extra.detalle,
         ...(modo === 'emergencia' ? { emergencia: true } : {}),
+        ...(modo === 'jerarquia' ? { jerarquia: true } : {}),
       },
     });
 
