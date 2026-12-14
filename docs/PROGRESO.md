@@ -1,8 +1,8 @@
 # PROGRESO
 
-**Fase activa: 1 · Núcleo y portal CENTRO CIEP** · **Etapa actual: 8 · Equipos, organigrama y comunicación (terminada; la 7 y la 8 esperan aprobación)**
+**Fase activa: 1 · Núcleo y portal CENTRO CIEP** · **Etapa actual: 9 · Panel, reportes, respaldo y cierre (terminada; es la última de la Fase 1 y espera aprobación)**
 
-Última actualización: 2026-12-14 (cierre de la Etapa 8)
+Última actualización: 2026-12-14 (cierre de la Etapa 9 y resumen de la Fase 1)
 
 ## Fases y etapas
 
@@ -19,9 +19,9 @@ Estados: pendiente · en curso · terminada · aprobada.
 | 4 | Admisiones y lista de espera | aprobada (2026-12-11; ajustes "Adjuntar otros" el 2026-12-09 y roles el 2026-12-11) |
 | 5 | Agenda y turnos (con el inicio del módulo Configuración y los lugares, D-046) | aprobada (2026-12-14) |
 | 6 | Historial clínico | aprobada (2026-12-14) |
-| 7 | Asistencia, alertas y notificaciones en la app con outbox | terminada (2026-12-14), pendiente de aprobación |
-| 8 | Equipos, organigrama y comunicación | terminada (2026-12-14), pendiente de aprobación |
-| 9 | Panel, reportes, respaldo y cierre | pendiente |
+| 7 | Asistencia, alertas y notificaciones en la app con outbox | aprobada (2026-12-14) |
+| 8 | Equipos, organigrama y comunicación | aprobada (2026-12-14) |
+| 9 | Panel, reportes, respaldo y cierre | terminada (2026-12-14), pendiente de aprobación |
 
 ### Fases siguientes (no se trabajan hasta que el usuario escriba "activá la Fase N")
 
@@ -86,6 +86,11 @@ Estados: pendiente · en curso · terminada · aprobada.
 | RF-55 | Cubierto | Gestiones con medio, fecha y resultado (cifrado), de solo agregado; la consulta se audita |
 | RF-56 | Cubierto | Cierre automático al retomar la asistencia, sin efecto con motivo o baja por abandono (admisión a BAJA en la misma transacción) |
 | RF-66 | Cubierto | Campanita con no leídas, bandeja, marcar leída una o todas: alertas, emergencias (Etapa 7), equipos, reasignaciones, mensajes (una por conversación sin leer) y avisos (Etapa 8, D-050) |
+| RF-70 | Cubierto | Panel de inicio por rol: turnos de hoy, alertas abiertas y admisiones en curso de su alcance, cada tarjeta según el permiso, más los avisos (D-051) |
+| RF-71 | Cubierto | Reporte de asistencia por período, por profesional o paciente, con filtros; alcance del rol en el servidor |
+| RF-72 | Cubierto | Ocupación de la agenda por profesional (sobre su disponibilidad menos licencias) o por consultorio (sobre el horario del centro; solo con alcance "todos") |
+| RF-73 | Cubierto | Ingresos, altas, bajas, derivaciones y bajas por abandono por período, sin motivos |
+| RF-74 | Cubierto | Exportación a CSV (Excel, fórmulas neutralizadas) y PDF hecho en el servidor; cada exportación auditada como `EXPORTACION` |
 | RF-60 | Cubierto | Equipos con tipo, descripción, integrantes con cargo y Líder; nombre único entre los activos; quitar integrantes y archivar sin borrar (D-050) |
 | RF-61 | Cubierto | "Reporta a" por integrante dentro del equipo; quien no tiene superior le reporta al Líder |
 | RF-62 | Cubierto | Acciones del superior por equipo (ver agenda, reasignar pacientes, licencias, ver y escribir evolutivas) con valores iniciales; rigen para superiores que no son el Líder sobre toda su línea (D-050) |
@@ -114,15 +119,17 @@ Estados: pendiente · en curso · terminada · aprobada.
 | RN-16 | Cubierta | Administrativo/Recepción sin permisos clínicos por defecto (test de la matriz) |
 | RN-17 | Cubierta | Dirección lee todo lo clínico y no escribe; cada lectura de historial, versiones y plan se audita antes de responder (con tests) |
 | RN-21 | Cubierta | Sin rol en un portal no se ingresa a él (`PORTAL_NO_HABILITADO`), validado en el servidor |
-| RNF-01 | Parcial | argon2id para contraseñas; HTTPS se configura en la Etapa 9 |
+| RNF-01 | Cubierto | argon2id para contraseñas; HTTPS obligatorio con Caddy (Let's Encrypt), redirección y HSTS; cookie `Secure` (D-051) |
 | RNF-02 | Cubierto | Sesión en servidor, vence a los 30 min sin actividad (y 12 h absolutas); cierre remoto propio y por Administrador |
-| RNF-03 | Parcial | CSRF, Origin, cabeceras (helmet), consultas parametrizadas, validación zod, límite de intentos, accesos denegados auditados. Revisión OWASP completa antes de cada entrega |
+| RNF-03 | Cubierto (revisión del 2026-12-14) | CSRF, Origin, cabeceras (helmet y Caddy, CSP estricta), consultas parametrizadas, validación zod, límite de intentos, accesos denegados auditados, CSV sin fórmulas, `npm audit` sin vulnerabilidades. Se repite antes de cada entrega |
 | RNF-04 | Cubierto (Fase 1 hasta acá) | El `detalle` de la auditoría y los logs no llevan datos personales ni clínicos (con tests, también en el historial y la búsqueda de emergencia) |
 | RNF-05 | Cubierto (lo existente) | Auditoría de solo agregado: trigger y permisos de base. Registra accesos, cambios de usuarios y roles, segundo factor, denegaciones y consultas a la auditoría. Desde la Etapa 6, lecturas clínicas, exportaciones, búsquedas y accesos de emergencia |
+| RNF-08 | Cubierto | Respaldo cifrado dos veces por día, copia inmutable fuera del servidor, prueba de restauración automatizada y probada en un servidor vacío (`docs/DESPLIEGUE.md`) |
+| RNF-15 | Cubierto | `Dockerfile` y `docker-compose.prod.yml` con variables de entorno; instalación paso a paso en `docs/DESPLIEGUE.md`, probada de punta a punta |
 | RNF-11 | Parcial | UTC en la base, `America/Argentina/Cordoba` en pantalla (`@ciep/shared/fechas`) |
 | A1 | Cubierto, con cambio | Dirección con lectura clínica; configurable desde la interfaz. Por decisión del usuario (2026-12-01, D-029) el **Administrador tiene todos los permisos, también los clínicos**, en lugar del valor por defecto original |
 | A10 | Cubierto | TOTP obligatorio para Administrador y Dirección, con códigos de respaldo y reinicio por un administrador |
-| A11 | Parcial | `/health` (API y base) y logs sin datos personales. Falta la alerta documentada (Etapa 9) |
+| A11 | Cubierto | `/health` (API y base), logs sin datos personales y con tope, Caddy sin log de accesos, monitor externo con aviso y monitor del respaldo documentados (`infra/monitoring/README.md`) |
 
 ## Cómo probarlo
 
@@ -173,11 +180,11 @@ Cambios de entorno: `DATABASE_URL` pasa a ser el usuario `ciep_api` de la aplica
 
 ## Decisiones tomadas
 
-`docs/DECISIONES.md`: D-001 a D-012 (Etapa 0), D-013 a D-020 (Etapa 1) y D-021 a D-029 (Etapa 2; D-021 reemplaza a D-019; D-029 es del 2026-12-01 y modifica D-025 y A1) y D-030 a D-038 (Etapa 3), D-039 a D-042 (Etapa 4) D-043 (ajuste "Adjuntar otros"), D-044 (mantenimiento), D-045 (Profesional Líder y Recepción), D-046 (respuestas para las Etapas 5 a 9), D-047 (criterios de la agenda, Etapa 5), D-048 (historial clínico, Etapa 6), D-049 (asistencia, alertas y notificaciones, Etapa 7) y D-050 (equipos, jerarquía y comunicación, Etapa 8).
+`docs/DECISIONES.md`: D-001 a D-012 (Etapa 0), D-013 a D-020 (Etapa 1) y D-021 a D-029 (Etapa 2; D-021 reemplaza a D-019; D-029 es del 2026-12-01 y modifica D-025 y A1) y D-030 a D-038 (Etapa 3), D-039 a D-042 (Etapa 4) D-043 (ajuste "Adjuntar otros"), D-044 (mantenimiento), D-045 (Profesional Líder y Recepción), D-046 (respuestas para las Etapas 5 a 9), D-047 (criterios de la agenda, Etapa 5), D-048 (historial clínico, Etapa 6), D-049 (asistencia, alertas y notificaciones, Etapa 7), D-050 (equipos, jerarquía y comunicación, Etapa 8) y D-051 (panel, reportes, despliegue y respaldo, Etapa 9).
 
 ## Pendientes y deuda técnica
 
-- **Antes de usar datos reales:** generar una `TOTP_ENCRYPTION_KEY`, una `CLINICAL_ENCRYPTION_KEY` (guardada aparte del servidor y de los respaldos: sin ella lo clínico no se lee) y un `APP_DB_PASSWORD` propios (los de `.env.example` son solo de desarrollo), `TRUST_PROXY=1` detrás de Caddy, y completar la Etapa 9 (HTTPS, respaldo). Con la Etapa 2 cerrada el sistema ya cumple los requisitos de auditoría y segundo factor que bloqueaban el uso de datos reales (D-018), pero **sigue siendo solo para datos ficticios hasta la revisión de seguridad de la Etapa 9**.
+- **Antes de usar datos reales:** aprobar la Fase 1 e instalar con `docs/DESPLIEGUE.md` (claves propias, guardadas fuera del servidor; bucket de respaldo; monitor externo) y revisar con el asesor legal los puntos ⚖ de `CUMPLIMIENTO.md` (transferencia internacional de los respaldos, inscripción de la base, P6). La revisión de seguridad de la Etapa 9 está hecha.
 - Adjuntos (D-043): cifrados en la aplicación desde la Etapa 6; tamaño de base y respaldos con archivos de hasta 20 MB (Etapa 9).
 - Alertas (D-049): umbrales provisorios (P2) e iguales para todas las especialidades; los días sin asistir no descuentan licencias; la baja por abandono no cancela turnos futuros; sin aviso al cerrarse una alerta sola. Notificaciones solo en la app (correo y WhatsApp en la Fase 3).
 - Equipos y comunicación (D-050): organigrama real y acciones por nivel a confirmar con CIEP (P5); el Líder no suma integrantes; sin conexión en vivo para los mensajes (se actualizan cada 15 s); sin adjuntos ni búsqueda en mensajes (están cifrados); los avisos no se editan (se archivan y se publica otro); reasignar no mueve los turnos futuros del paciente.
@@ -190,16 +197,43 @@ Cambios de entorno: `DATABASE_URL` pasa a ser el usuario `ciep_api` de la aplica
 - Sin pantalla de "mi cuenta" para que cada persona vea sus sesiones o active el segundo factor por su cuenta (la API existe; el frontend solo lo ofrece cuando es obligatorio).
 - TypeScript fijado en 6.0 hasta que `typescript-eslint` soporte la 7 (D-014).
 - Sin tests automáticos del frontend (solo typecheck, build y recorrido manual); se evalúa sumar tests de componentes cuando haya más pantallas.
-- Falta: Docker Compose de producción, Caddy/HTTPS, respaldo y alerta de caída (Etapa 9).
+- Producción (D-051): sin instalar todavía (faltan dominio, VPS, SMTP y bucket). Metas de disponibilidad y rendimiento (P9) sin medir con datos reales. Los adjuntos viven en la base y entran en cada respaldo. Reportes: sin gráficos ni XLSX; ver un reporte en pantalla no se audita (solo exportarlo).
 - Respuestas de CIEP a P1 a P8 de la Fase 1: el usuario pidió que horario, duración de sesión, consultorios, umbrales, especialidades y plazos se administren desde un módulo "Configuración" (D-046, desde la Etapa 5); las virtuales van por Google Meet. Los valores del seed siguen siendo ficticios (D-011).
 - P1 (¿el Administrador ve lo clínico?): el usuario decidió que sí (D-029); falta confirmarlo con CIEP. Es editable.
 - P6 (retención de historias clínicas, consentimientos, acceso del paciente a sus datos): requiere asesor legal. Marcado en `CUMPLIMIENTO.md`.
 - Servidor SMTP para recuperación de contraseña en producción (en desarrollo: Mailpit).
-- Destino de la copia de respaldo fuera del servidor: recomendación en D-046 (S3 compatible, cifrado con restic, bloqueo de objetos), a confirmar en la Etapa 9 con el asesor legal; dominio del VPS sin comprar.
+- Destino de la copia de respaldo fuera del servidor: mecanismo listo (S3 compatible, cifrado con age, bloqueo de objetos, D-051); proveedor por elegir y transferencia internacional a confirmar con el asesor legal; dominio del VPS sin comprar.
 
 ## Próxima tarea concreta
 
-Etapas 7 y 8 terminadas el 2026-12-14. **Esperar** que el usuario las apruebe y escriba "aprobado, seguí con la etapa 9" (panel, reportes, respaldo y cierre de la Fase 1). No empezar la 9 sin eso.
+Etapa 9 terminada el 2026-12-14: es la última de la Fase 1. **Esperar** que el usuario la apruebe. Con eso la Fase 1 queda aprobada (A.10). **No** empezar la Fase 2: se activa solo con "activá la Fase 2" y con la validación D0 aprobada con CIEP.
+
+## Cierre de la Etapa 9 (2026-12-14)
+
+- **Qué se hizo:** panel de inicio por rol (RF-70); reportes de asistencia, ocupación y movimientos (RF-71 a RF-73) con exportación a CSV y PDF auditada (RF-74); despliegue de producción con Docker Compose y Caddy (RNF-01, RNF-15); respaldo cifrado con copia fuera del servidor y prueba de restauración (RNF-08); monitoreo y aviso de caídas (A11); revisión de seguridad (RNF-03). Criterios en D-051.
+- **API:** `/reportes` (`GET /alcance`, `GET /asistencia`, `GET /ocupacion`, `GET /movimientos`, con `formato=json|csv|pdf`). El panel usa los endpoints existentes.
+- **Web:** inicio con tarjetas por rol (turnos de hoy, alertas, admisiones en curso, avisos); menú **Reportes** con pestañas, períodos rápidos, agrupación y descargas; el menú pasa a dos líneas cuando hay muchas opciones. Zod en modo `jitless` para respetar la CSP de producción.
+- **Producción:** `Dockerfile` (herramientas, API y web), `docker-compose.prod.yml`, `infra/caddy/Caddyfile`, `.env.produccion.example`, `infra/backup/` (respaldo, restauración y prueba), `infra/monitoring/README.md`, `npm run db:crear-admin` y la guía `docs/DESPLIEGUE.md`.
+- **Seed:** dos turnos virtuales de hoy (Pablo con Tomás y Carla) para el panel. Ficticio.
+- **Migraciones:** ninguna. Sin cambios al modelo ni dependencias nuevas (`pdfkit` ya se usaba en el historial). Variables nuevas solo de producción (`.env.produccion.example`).
+- **Pruebas (PostgreSQL 16 local, 2026-12-14):** API **309/309** (8 nuevas en `reportes.test.ts`: asistencia por profesional y paciente con cada estado; alcance propio y Recepción sin acceso; validación del período; ocupación por profesional con licencia y sin disponibilidad; ocupación por consultorio y 403 con alcance propio; movimientos con baja por abandono desde una alerta y alcance propio; exportación CSV y PDF auditada sin nombres; neutralización de fórmulas). Las 301 anteriores (Etapas 1 a 8) siguen pasando. Shared **14/14**. `npm run lint`, `npm run typecheck`, `npm run format:check`, `npm run build` y `npm audit`: sin errores ni vulnerabilidades.
+- **Navegador (Chromium con Playwright):** panel de `admin@`, `profesional@`, `recepcion@` (sin Reportes) y `lider@` en celular; los tres reportes con cada agrupación; descarga de CSV (abierto y revisado) y PDF (renderizado y revisado). Sin errores en la consola más allá de los 401 esperables antes de iniciar sesión.
+- **Producción, probada de punta a punta en Docker (dominio `localhost`):** las cuatro imágenes se construyen; `migrate` termina bien y la API queda sana; HTTPS con redirección desde HTTP, cabeceras de seguridad y CSP sin violaciones; `db:crear-admin` → definir contraseña → segundo factor → panel → PDF; cookie `Secure`, `HttpOnly`, `SameSite=Lax`. Respaldo cifrado con copia remota (rclone), prueba de restauración OK (52 tablas, permisos y triggers iguales), clave ilegible → error claro, y **recuperación en un servidor vacío**: restaurar, `migrate` (recrea `ciep_api`) y API sana contra la base restaurada.
+- **Revisión de seguridad (RNF-03, OWASP Top 10):** control de acceso en el servidor con alcance en cada reporte (los filtros se cruzan con el alcance); sin SQL armado con texto (solo constantes en `sql.lit`); sin HTML inyectado ni `eval`; CSRF y sesión como en etapas anteriores; exportaciones auditadas y sin caché; CSV sin fórmulas; cabeceras y CSP en Caddy; base sin puertos publicados; `npm audit` sin vulnerabilidades. Sin hallazgos abiertos.
+
+### Cómo probar la Etapa 9
+
+1. `npm run db:seed`; reiniciar API y web.
+2. `profesional@ciep.example` (Pablo): el **Inicio** muestra los turnos de hoy, alertas y admisiones de su alcance. **Reportes → Asistencia** "Últimos 30 días"; **Descargar CSV** y **PDF**.
+3. `admin@ciep.example`: **Reportes → Ocupación** por consultorio; **Altas, bajas y abandonos** del mes. **Auditoría**: las exportaciones, sin nombres en el detalle.
+4. `recepcion@ciep.example`: el panel muestra turnos y admisiones; no aparece **Reportes**.
+5. Producción en una máquina con Docker: seguir `docs/DESPLIEGUE.md` con un dominio de prueba (o `DOMINIO=localhost`).
+
+## Resumen de la Fase 1 (A.10, 2026-12-14)
+
+- **Qué quedó:** sistema CENTRO CIEP completo sobre un monolito modular: acceso por usuario, portal y rol con permisos editables y segundo factor; auditoría de solo agregado; profesionales, pacientes, vínculos y coberturas; admisiones y lista de espera; agenda y turnos con reglas de superposición en la base; historial clínico versionado y cifrado; asistencia, alertas y notificaciones con outbox; equipos, jerarquía, mensajes y avisos; panel y reportes; despliegue, respaldo y monitoreo. RF-01 a RF-74 de la Fase 1 cubiertos (RF-15 como reserva), con todas las RN con tests (309 de API y 14 de shared).
+- **Pendientes para usarlo con datos reales:** aprobación de esta etapa; dominio, VPS, SMTP, bucket y monitor; claves propias en custodia; revisión legal de los puntos ⚖ (`CUMPLIMIENTO.md`); valores reales de Configuración (P2 a P5, P8, P9) y carga inicial de datos (P7). Decisiones abiertas: `faltantes.md`.
+- **Lo que prepara para la Fase 2 (DAI):** `portal` con DAI reservado ("Próximamente") y roles por portal (RN-21); profesionales con tipo Centro, DAI o ambos; paciente con institución educativa como texto; `sede_id` reservado; permisos como datos para sumar los recursos de DAI; outbox de notificaciones lista para correo y WhatsApp (Fase 3); migraciones aditivas y la suite completa como red de seguridad. La Fase 2 empieza por su etapa de plan y necesita la validación D0 con CIEP.
 
 ## Cierre de la Etapa 8 (2026-12-14)
 

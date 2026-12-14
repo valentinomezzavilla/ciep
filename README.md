@@ -39,7 +39,24 @@ Si una pantalla o ruta nueva no aparece, reiniciá los contenedores de desarroll
 
 Usuarios de ejemplo (todos con la contraseña `SEED_PASSWORD` de tu `.env`): `admin@`, `direccion@`, `lider@` (Profesional Líder del equipo ficticio), `recepcion@`, `profesional@` y `profesional.dai@ciep.example`; además `baja@` (inactivo) y `pendiente@` (sin contraseña).
 
+## Producción
+
+Instalación en el VPS con Docker Compose y Caddy (HTTPS automático), primer Administrador, respaldos cifrados, restauración y actualización: **[docs/DESPLIEGUE.md](docs/DESPLIEGUE.md)**. Variables: `.env.produccion.example`. Aviso de caídas: [infra/monitoring/README.md](infra/monitoring/README.md).
+
+```bash
+docker compose -f docker-compose.prod.yml up -d --build
+```
+
 ## Comandos
+
+### Etapa 9: panel, reportes y despliegue
+
+Después de actualizar: `npm run db:seed` (suma dos turnos virtuales de hoy para que el panel tenga datos); reiniciá API/web si ya estaban levantadas. En CENTRO:
+
+- **Inicio**: panel según tu rol con los turnos de hoy (en total, por atender y finalizados, y los próximos), las alertas abiertas y las admisiones en curso de tu alcance, además de los últimos avisos.
+- **Reportes** (Administrador, Dirección, Líder y Profesional; cada uno ve su alcance): **Asistencia** por profesional o paciente, **Ocupación** de la agenda por profesional o consultorio y **Altas, bajas y abandonos**, por período (con atajos: este mes, mes pasado, últimos 30 días). Cada uno se descarga en **CSV** (abre en Excel) o **PDF**; las descargas quedan en la auditoría.
+
+Recorrido y resultados: [PROGRESO](docs/PROGRESO.md#cierre-de-la-etapa-9-2026-12-14).
 
 ### Etapa 8: equipos, jerarquía, mensajes y avisos
 
@@ -90,23 +107,24 @@ Después de actualizar: `npm run db:migrate`, `npm run db:rol-app`, `npm run db:
 
 Para ingresar se requieren fecha de nacimiento, responsable legal vigente si es menor, consentimientos vigentes requeridos, profesional activo y plan inicial. El plan lo carga el profesional asignado o Administrador, con permiso clínico; no se muestra a Recepción. Los pacientes asignados y su historial se consultan desde la ficha del profesional.
 
-Recorrido y resultados de validación: [PROGRESO](docs/PROGRESO.md#cierre-de-la-etapa-4-2026-12-08). El sistema sigue reservado a datos ficticios hasta la revisión de la Etapa 9.
+Recorrido y resultados de validación: [PROGRESO](docs/PROGRESO.md#cierre-de-la-etapa-4-2026-12-08).
 
 ### Referencia
 
-| Comando                                                       | Qué hace                                                                                                                                             |
-| ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm run up` / `npm run down`                                 | Levanta / baja todo el entorno                                                                                                                       |
-| `npm run dev:infra`                                           | Solo base, base de pruebas y Mailpit (para correr API y web en tu máquina)                                                                           |
-| `npm run dev:api` / `npm run dev:web`                         | API y web en tu máquina                                                                                                                              |
-| `npm run db:migrate`                                          | Aplica las migraciones pendientes de `db/migrations` (con el usuario dueño de la base)                                                               |
-| `npm run db:rol-app`                                          | Crea o actualiza el usuario de base de la API (`ciep_api`), sin permiso para modificar la auditoría. Se corre después de migrar (Compose ya lo hace) |
-| `npm run db:cifrar-legado`                                    | Cifra los adjuntos y planes iniciales que quedaron en claro de etapas anteriores (idempotente; Compose lo corre después de migrar)                   |
-| `npm run db:tipos`                                            | Regenera los tipos de Kysely desde la base                                                                                                           |
-| `npm run db:seed`                                             | Carga los datos ficticios de la Fase 1                                                                                                               |
-| `npm test`                                                    | Tests (necesita `db_test` levantada: `npm run dev:infra`)                                                                                            |
-| `npm run lint` · `npm run format:check` · `npm run typecheck` | Calidad                                                                                                                                              |
-| `npm run build`                                               | Compila API y web                                                                                                                                    |
+| Comando                                                        | Qué hace                                                                                                                                             |
+| -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run up` / `npm run down`                                  | Levanta / baja todo el entorno                                                                                                                       |
+| `npm run dev:infra`                                            | Solo base, base de pruebas y Mailpit (para correr API y web en tu máquina)                                                                           |
+| `npm run dev:api` / `npm run dev:web`                          | API y web en tu máquina                                                                                                                              |
+| `npm run db:migrate`                                           | Aplica las migraciones pendientes de `db/migrations` (con el usuario dueño de la base)                                                               |
+| `npm run db:rol-app`                                           | Crea o actualiza el usuario de base de la API (`ciep_api`), sin permiso para modificar la auditoría. Se corre después de migrar (Compose ya lo hace) |
+| `npm run db:cifrar-legado`                                     | Cifra los adjuntos y planes iniciales que quedaron en claro de etapas anteriores (idempotente; Compose lo corre después de migrar)                   |
+| `npm run db:tipos`                                             | Regenera los tipos de Kysely desde la base                                                                                                           |
+| `npm run db:seed`                                              | Carga los datos ficticios de la Fase 1                                                                                                               |
+| `npm test`                                                     | Tests (necesita `db_test` levantada: `npm run dev:infra`)                                                                                            |
+| `npm run lint` · `npm run format:check` · `npm run typecheck`  | Calidad                                                                                                                                              |
+| `npm run build`                                                | Compila API y web                                                                                                                                    |
+| `npm run db:crear-admin -- --correo … --nombre … --apellido …` | Crea el primer Administrador de una instalación nueva e imprime su enlace de invitación (en producción, ver `docs/DESPLIEGUE.md`)                    |
 
 ## Estructura
 

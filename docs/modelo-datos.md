@@ -1,6 +1,6 @@
 # Modelo de datos
 
-Modelo entidad–relación de la **Fase 1**, con los ajustes A2 a A9. Se actualiza fase por fase. Última actualización: 2026-12-08 (Etapa 4 implementada). El diagrama general incluye entidades previstas; el detalle de implementación al final distingue lo existente.
+Modelo entidad–relación de la **Fase 1**, con los ajustes A2 a A9. Se actualiza fase por fase. Última actualización: 2026-12-14 (Etapa 9: sin cambios al modelo). El diagrama general incluye entidades previstas; el detalle de implementación al final distingue lo existente.
 
 ## Convenciones
 
@@ -278,3 +278,9 @@ erDiagram
 - `conversacion` (RF-64): `tipo` ∈ EQUIPO (con `equipo_id` único) o DIRECTA (`usuario_a` < `usuario_b`, índice único parcial). `mensaje`: id generado por la API (contexto del cifrado), autor, `texto` **cifrado** (bytea), `creado_en`; sin UPDATE. `lectura_conversacion`: (conversación, usuario) y `leido_hasta`.
 - `aviso` (RF-65): `equipo_id` (null = todo el centro), `titulo`, `cuerpo`, autor, `archivado_en` y `archivado_por`.
 - Permiso nuevo `mensajes → archivar` (solo Administrador). Sin DELETE ni TRUNCATE para `ciep_app` en las tablas nuevas.
+
+### Etapa 9 · Panel, reportes, despliegue y respaldo (sin migraciones, D-051)
+
+- Sin tablas ni columnas nuevas. El panel (RF-70) y los reportes (RF-71 a RF-74) leen `turno`, `turno_participante`, `disponibilidad`, `licencia`, `consultorio`, `lugar`, `configuracion` (horario del centro), `cambio_estado_admision` y `alerta`. El permiso `reportes → ver` ya estaba en la matriz desde la Etapa 2.
+- Las exportaciones se registran en `evento_auditoria` con la acción `EXPORTACION` y recurso `reportes` (sin nombres en el `detalle`).
+- Los respaldos son volcados completos de la base (`pg_dump -Fc`) con roles de grupo, permisos y triggers; el rol `ciep_api` (con contraseña) se recrea con `db:rol-app` después de restaurar.

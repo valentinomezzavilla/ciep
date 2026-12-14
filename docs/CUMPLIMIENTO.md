@@ -2,7 +2,7 @@
 
 Este documento lista las **medidas técnicas** del sistema relacionadas con la normativa argentina de referencia. **No afirma que el sistema cumpla la ley.** Lo que necesita validación del asesor legal o del contador de CIEP está marcado con ⚖ (legal) o 🧮 (contable).
 
-Se completa al cerrar cada fase. Estado actual: Etapa 5 de la Fase 1 cerrada (2026-12-11). Las medidas marcadas como implementadas son técnicas y no equivalen a un cumplimiento legal.
+Se completa al cerrar cada fase. Estado actual: Fase 1 terminada (Etapa 9 cerrada el 2026-12-14, pendiente de aprobación). Las medidas marcadas como implementadas son técnicas y no equivalen a un cumplimiento legal.
 
 ## Normas de referencia
 
@@ -28,11 +28,11 @@ Se completa al cerrar cada fase. Estado actual: Etapa 5 de la Fase 1 cerrada (20
 | Conservación de la historia clínica | El sistema no borra; el plazo mínimo de conservación lo define CIEP | 6 | **Abierto (P6)** | ⚖ |
 | Acceso del paciente o su responsable a su historia | Exportación a PDF con auditoría; el procedimiento lo define CIEP | 6 | **Exportación implementada** (PDF auditado como EXPORTACION); el procedimiento sigue **abierto (P6)** | ⚖ |
 | Registro de la base de datos | Revisar la inscripción ante la autoridad de aplicación (Ley 25.326) | Cierre | **Abierto** | ⚖ |
-| Cifrado | HTTPS en tránsito; adjuntos cifrados en la aplicación; cifrado de disco y de copias | 1, 6, 9 | **Parcial**: lo clínico (entradas, plan y adjuntos) se cifra en la aplicación con AES-256-GCM y una clave propia fuera de la base (D-048). Falta HTTPS, cifrado de copias y custodia de la clave (Etapa 9) | Custodia y respaldo de `CLINICAL_ENCRYPTION_KEY` |
+| Cifrado | HTTPS en tránsito; adjuntos cifrados en la aplicación; cifrado de disco y de copias | 1, 6, 9 | **Implementado** en lo técnico: HTTPS obligatorio con HSTS (Caddy, Let's Encrypt); lo clínico (entradas, plan, adjuntos, gestiones y mensajes) cifrado en la aplicación con AES-256-GCM y una clave propia; respaldos cifrados con la clave pública de age antes de salir del servidor (D-051). El cifrado del disco del VPS depende del proveedor | ⚖ custodia de claves |
 | Minimización | Listados con identificación mínima; sin contenido clínico en logs ni mensajes | Todas | **Parcial**: listados de pacientes con solo nombre y documento; auditoría y logs sin datos personales (con tests). El historial clínico no deja contenido en logs ni en la auditoría (solo ids y nombres de campos, con tests); la búsqueda de emergencia no audita el texto buscado | |
 | Sesión | Expira a los 30 minutos de inactividad; cierre remoto | 1 | **Implementado** | |
-| Respaldo | Volcado diario, copia fuera del servidor, restauración probada | 9 | Pendiente | |
-| Monitoreo | `/health`, logs estructurados sin datos personales, alerta documentada | 1, 9 | Pendiente | |
+| Respaldo | Volcado diario, copia fuera del servidor, restauración probada | 9 | **Implementado** (D-051): dos veces por día, cifrado, copia inmutable a un bucket con bloqueo de objetos y credenciales sin permiso de borrar; prueba de restauración automatizada (filas, permisos y triggers) y procedimiento en `docs/DESPLIEGUE.md`. El proveedor del bucket está por elegir | ⚖ transferencia internacional |
+| Monitoreo | `/health`, logs estructurados sin datos personales, alerta documentada | 1, 9 | **Implementado**: `/health` sin datos, monitor externo con aviso y monitor del respaldo documentados (`infra/monitoring/README.md`); Caddy sin log de accesos; logs con tope de tamaño | |
 | Agenda y turnos | Turnos, cancelaciones y asistencia se conservan (sin DELETE para la aplicación); cada alta y cambio queda auditado sin datos personales en el detalle; observaciones del turno solo administrativas | 5 | **Implementado** | |
 | Sesiones virtuales (Google Meet) | El turno guarda solo el enlace (https); el sistema no crea reuniones ni envía datos a Google. Una integración futura con un calendario no debe llevar nombres de pacientes (D-046 #6) | 5 | **Implementado** (enlace manual) | ⚖ uso de un servicio de terceros para sesiones de salud mental |
 | Separación de privilegios en la base | La API usa un usuario sin permiso para modificar o borrar la auditoría ni cambiar el esquema | 2 | **Implementado** (D-021) | |
@@ -56,3 +56,13 @@ Las medidas de las Fases 2 a 4 (cesión de datos a instituciones, WhatsApp como 
 - La **jerarquía** nunca agrega permisos que el rol no tiene (RN-20); las lecturas de historial por jerarquía quedan auditadas como lecturas clínicas, marcadas como tales. Las altas, cambios y archivos de equipos y las reasignaciones de pacientes se auditan.
 - ⚖ Validar con el asesor legal si la mensajería interna con datos de pacientes requiere un aviso o política de uso para el personal.
 
+## Etapa 9 · Reportes, despliegue y respaldo (2026-12-14, D-051)
+
+- Los **reportes** muestran cifras por profesional, paciente o consultorio dentro del alcance del rol; los movimientos no llevan motivos. Cada **exportación** (CSV o PDF) queda auditada con usuario, fecha, IP, tipo, período y cantidad de filas, sin nombres; el PDF lleva la leyenda "uso interno, contiene datos personales" y las descargas no se guardan en caché. El CSV neutraliza fórmulas.
+- **HTTPS** obligatorio (redirección y HSTS de un año), CSP estricta sin `unsafe-eval` ni scripts en línea, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`; cookie de sesión `Secure`, `HttpOnly`, `SameSite=Lax`.
+- La base no publica puertos; la API usa un usuario sin permiso sobre la auditoría también en producción. Caddy **no guarda log de accesos** (tendría IPs y rutas con ids).
+- **Respaldos:** cifrados con una clave pública; la clave privada y la `CLINICAL_ENCRYPTION_KEY` se guardan fuera del servidor y de los respaldos. Un respaldo robado (del servidor o del bucket) no se puede leer. Copia inmutable con bloqueo de objetos contra borrado o ransomware. Restauración probada en un servidor vacío.
+- El primer Administrador se crea con un enlace de invitación de un solo uso: no hay contraseñas por defecto.
+- Revisión de seguridad (RNF-03, OWASP Top 10) al cierre: sin consultas armadas con texto, sin HTML inyectado, control de acceso en el servidor con alcance en cada reporte, `npm audit` sin vulnerabilidades conocidas (2026-12-14).
+- ⚖ Validar con el asesor legal: transferencia internacional de los respaldos cifrados si el bucket está fuera de Argentina (Ley 25.326, art. 12); inscripción de la base de datos; plazo de conservación (P6).
+- ⚖ Recomendación: cargar datos reales recién cuando la Fase 1 esté aprobada, el sistema instalado con claves propias (`docs/DESPLIEGUE.md`) y el asesor legal haya revisado los puntos marcados con ⚖.

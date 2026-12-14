@@ -2,7 +2,7 @@
 
 Cuando el usuario pregunta **"qué falta"** o **"qué quedó pendiente"**, la respuesta es el contenido de este archivo (decisiones abiertas que conviene revisar). El detalle técnico de pendientes y deuda está en `docs/PROGRESO.md`. Se actualiza al cerrar cada etapa.
 
-Última actualización: 2026-12-14 (cierre de la Etapa 8, D-050).
+Última actualización: 2026-12-14 (cierre de la Etapa 9 y de la Fase 1, D-051).
 
 ## Decisiones que conviene que mires
 
@@ -16,7 +16,7 @@ Cuando el usuario pregunta **"qué falta"** o **"qué quedó pendiente"**, la re
 8. **D-047 · Cerrar una admisión no cancela los turnos futuros.** Si un paciente pasa a alta, baja o derivación (también la **baja por abandono** desde una alerta), sus turnos siguen agendados hasta que alguien los cancele. Se dejó así (lo más simple). Opciones: avisar al cerrar, o cancelarlos solos con origen "centro". Decime si preferís otra.
 9. **D-049 · Turnos de días pasados sin cerrar (resuelto en la Etapa 7).** Un turno de un día pasado que quedó sin cerrar se finaliza después con **Registrar que asistió**; la ausencia se registra como antes.
 10. **Valores de la agenda (D-011, D-046):** horario de la sede (lunes a viernes 8 a 20, sábado 9 a 13), intervalo de 15 minutos, duraciones (individual 45, taller 90 con cupo 12, evaluación 60) y consultorios son ficticios: se cambian desde **Configuración** y **Consultorios**. El enlace de Meet se pega a mano; la integración con un calendario sigue sin hacerse (D-046 #6).
-11. **D-046 · Pendientes de CIEP o del usuario para etapas futuras:** nombre visible ("CIEP Camenas"), dominio y SMTP (cuando se compre el dominio), destino del respaldo externo (recomendación: S3 compatible con cifrado previo y bloqueo de objetos; transferencia internacional a revisar con asesor legal) y valores reales del módulo "Configuración" (horarios, consultorios, lugares de talleres, umbrales).
+11. **D-046 · Pendientes de CIEP o del usuario antes de instalar:** nombre visible ("CIEP Camenas"), **dominio, VPS y cuenta SMTP** (sin ellos no se puede instalar: `docs/DESPLIEGUE.md` §0) y valores reales del módulo "Configuración" (horarios, consultorios, lugares de talleres, umbrales).
 12. **D-048 · Quién escribe en el historial.** Escribe quien tiene una ficha profesional vinculada a su usuario y el paciente en su caseload. Un tallerista que atiende un taller sin tener asignado al paciente no puede cargar su evolutiva: hay que asignarlo (o al equipo) o cambiar el alcance desde **Roles**. El Líder y el Administrador leen todo lo de su alcance, pero solo editan lo que escribieron ellos.
 13. **D-050 · Integrantes de un mismo equipo (resuelto en la Etapa 8).** Un integrante no ve los pacientes de sus compañeros por compartir equipo; los ve su Líder y, si el equipo lo permite, su superior en la jerarquía (ver 19). Si querés que todos los integrantes se vean entre sí, decime.
 14. **D-048/D-049 · Acceso de emergencia.** Dura lo que diga **Configuración** (provisorio: 120 minutos), es de solo lectura y no exporta. Desde la Etapa 7 avisa en la app al Líder de los equipos del paciente; si el paciente no tiene equipo con Líder, a quienes ven la auditoría (Administrador y Dirección).
@@ -28,6 +28,12 @@ Cuando el usuario pregunta **"qué falta"** o **"qué quedó pendiente"**, la re
 20. **D-050 · Quién arma los equipos.** Solo el Administrador crea equipos, suma o quita integrantes y elige el Líder; el Líder ordena la jerarquía, los cargos y las acciones de su equipo. Así un Líder no puede sumarse pacientes ajenos agregando gente a su equipo.
 21. **D-050 · Avisos y mensajes.** Cualquier rol puede publicar un aviso a todo el centro (la matriz da "crear" a todos). Si preferís que solo algunos lo hagan, hay que separar el permiso de avisos del de mensajes (cambio chico, decime). Los mensajes se guardan cifrados y no se borran; el Administrador no lee conversaciones de equipos que no integra.
 
+22. **D-051 · Destino de los respaldos y transferencia internacional (⚖).** Los respaldos salen cifrados con una clave que el servidor no tiene, a un bucket S3 compatible con bloqueo de objetos. Falta elegir el proveedor (Backblaze B2, Wasabi, AWS…) y que el **asesor legal** confirme si guardar ahí datos de salud cifrados es una transferencia internacional en los términos de la Ley 25.326 y qué hace falta (por ejemplo, consentimiento o cláusulas). Si no se aprueba, la alternativa es un almacenamiento en Argentina con la misma configuración.
+23. **D-051 · Custodia de claves.** Antes de instalar, CIEP tiene que tener un gestor de contraseñas (o un lugar equivalente) para guardar la `CLINICAL_ENCRYPTION_KEY` y la clave privada de los respaldos, con dos personas que sepan dónde están. Sin ellas los datos no se recuperan. Ver `docs/DESPLIEGUE.md` §2.
+24. **D-051 · Quién ve reportes.** Administrador y Dirección ven los del centro; el Profesional Líder y el Profesional, solo los de su alcance (sus pacientes, su equipo, quienes le reportan); Recepción no ve reportes. La ocupación por consultorio es solo para quien ve todo el centro. Se cambia desde **Roles** (reportes → ver).
+25. **D-051 · Metas de disponibilidad y rendimiento (P9).** Las metas de RNF-07 (99 % en horario de atención) y RNF-09 (menos de 2 segundos) son propuestas: el monitor externo mide la disponibilidad desde la instalación; el rendimiento se mide con datos reales en las primeras semanas. Respaldo: dos veces por día y prueba de restauración cada tres meses (D-046 #7).
+26. **D-051 · Tamaño de los adjuntos.** Los adjuntos (hasta 20 MB, cifrados) viven en la base y entran en cada respaldo. Con el volumen esperado no es un problema; si crece mucho, se pasan a un almacenamiento de archivos aparte (cambio de una fase futura).
+
 ## Resueltas
 
 - **D-022 (cadena de hashes):** el usuario decidió no implementarla por ahora (D-046).
@@ -36,4 +42,4 @@ Cuando el usuario pregunta **"qué falta"** o **"qué quedó pendiente"**, la re
 
 - **D-025 (regla del rol propio):** el usuario decidió el 2026-12-01 que quien tenga rol Administrador puede editar esos roles. Eliminada en D-029.
 
-Detalle en `docs/DECISIONES.md` (D-021 a D-049).
+Detalle en `docs/DECISIONES.md` (D-021 a D-051).
