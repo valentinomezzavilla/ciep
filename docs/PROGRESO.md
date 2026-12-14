@@ -1,8 +1,8 @@
 # PROGRESO
 
-**Fase activa: 1 · Núcleo y portal CENTRO CIEP** · **Etapa actual: 5 · Agenda y turnos (terminada, pendiente de aprobación)**
+**Fase activa: 1 · Núcleo y portal CENTRO CIEP** · **Etapa actual: 5 · Agenda y turnos (aprobada el 2026-12-14; la Etapa 6 espera "seguí con la etapa 6")**
 
-Última actualización: 2026-12-11
+Última actualización: 2026-12-14
 
 ## Fases y etapas
 
@@ -17,7 +17,7 @@ Estados: pendiente · en curso · terminada · aprobada.
 | 2 | Roles, permisos, auditoría y segundo factor | aprobada (2026-12-02) |
 | 3 | Profesionales, pacientes, vínculos y coberturas | aprobada (2026-12-08, el usuario autorizó continuar con la 4) |
 | 4 | Admisiones y lista de espera | aprobada (2026-12-11; ajustes "Adjuntar otros" el 2026-12-09 y roles el 2026-12-11) |
-| 5 | Agenda y turnos (con el inicio del módulo Configuración y los lugares, D-046) | terminada (2026-12-11), pendiente de aprobación |
+| 5 | Agenda y turnos (con el inicio del módulo Configuración y los lugares, D-046) | aprobada (2026-12-14) |
 | 6 | Historial clínico | pendiente |
 | 7 | Asistencia, alertas y notificaciones en la app con outbox | pendiente |
 | 8 | Equipos, organigrama y comunicación | pendiente |
@@ -166,7 +166,7 @@ Cambios de entorno: `DATABASE_URL` pasa a ser el usuario `ciep_api` de la aplica
 
 ## Próxima tarea concreta
 
-Esperar la aprobación de la Etapa 5 ("aprobado, seguí con la etapa 6"). No iniciar la Etapa 6 sin autorización. Próxima: historial clínico (evolutivas siempre editables con versionado, D-046 #8; informes; plan terapéutico; adjuntos clínicos cifrados; acceso de emergencia completo, RF-07), sobre los turnos finalizados (RN-07).
+Etapa 5 aprobada por el usuario el 2026-12-14. No iniciar la Etapa 6 hasta que el usuario escriba "seguí con la etapa 6". Próxima: historial clínico (evolutivas siempre editables con versionado, D-046 #8; informes; plan terapéutico; adjuntos clínicos cifrados; acceso de emergencia completo, RF-07), sobre los turnos finalizados (RN-07).
 
 ## Cierre de la Etapa 5 (2026-12-11)
 
