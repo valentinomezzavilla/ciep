@@ -26,7 +26,10 @@ async function bloquearPacienteActivo(trx: Db, pacienteId: string) {
     .executeTakeFirst();
   if (!p) throw noEncontrado('No se encontró el paciente');
   if (p.archivado_en)
-    throw conflicto('PACIENTE_ARCHIVADO', 'El paciente está archivado: reactivalo para modificarlo');
+    throw conflicto(
+      'PACIENTE_ARCHIVADO',
+      'El paciente está archivado: reactivalo para modificarlo',
+    );
 }
 
 export async function existePaciente(db: Db, pacienteId: string) {
@@ -178,7 +181,11 @@ async function exigirEntradaPropia(trx: Db, pacienteId: string, entradaId: strin
     .executeTakeFirst();
   if (!e) throw noEncontrado('No se encontró la entrada del historial');
   if (e.creada_por !== actor.usuarioId)
-    throw new ErrorApp(403, 'SOLO_EL_AUTOR', 'Solo quien escribió la entrada puede sumarle archivos');
+    throw new ErrorApp(
+      403,
+      'SOLO_EL_AUTOR',
+      'Solo quien escribió la entrada puede sumarle archivos',
+    );
   if (e.archivada_en) throw conflicto('ENTRADA_ARCHIVADA', 'La entrada está archivada');
 }
 
@@ -312,7 +319,11 @@ export async function archivarAdjunto(
     if (a.archivado_en) throw conflicto('ADJUNTO_ARCHIVADO', 'El adjunto ya está archivado');
     await trx
       .updateTable('adjunto')
-      .set({ archivado_en: sql<Date>`now()`, archivado_por: actor.usuarioId!, motivo_archivo: motivo })
+      .set({
+        archivado_en: sql<Date>`now()`,
+        archivado_por: actor.usuarioId!,
+        motivo_archivo: motivo,
+      })
       .where('id', '=', adjuntoId)
       .execute();
     await auditar(trx, {

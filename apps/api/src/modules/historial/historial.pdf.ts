@@ -1,12 +1,14 @@
 import {
   ETIQUETA_ESTADO_OBJETIVO,
   ETIQUETA_TIPO_ENTRADA,
-  formatearFecha,
   formatearFechaHora,
   type HistorialPaciente,
   type PlanTerapeutico,
 } from '@ciep/shared';
 import PDFDocument from 'pdfkit';
+
+/** Las fechas del historial ya son días de Córdoba ("AAAA-MM-DD"): no se pasan por un instante UTC. */
+const dia = (fecha: string) => fecha.split('-').reverse().join('/');
 
 /**
  * RF-37: exporta el historial a PDF en el servidor. Lleva el contenido vigente de cada entrada (no
@@ -49,7 +51,7 @@ export function historialEnPdf(
     for (const o of plan.objetivos)
       doc.text(`• ${o.descripcion} (${ETIQUETA_ESTADO_OBJETIVO[o.estado]})`, { indent: 10 });
     if (plan.fechaRevision)
-      doc.fillColor(gris).text(`Próxima revisión: ${formatearFecha(plan.fechaRevision)}`);
+      doc.fillColor(gris).text(`Próxima revisión: ${dia(plan.fechaRevision)}`);
     doc.fillColor('black').moveDown();
   }
 
@@ -61,7 +63,7 @@ export function historialEnPdf(
       const e = i.entrada;
       const quien = `${e.profesional.apellido}, ${e.profesional.nombre}`;
       const cabecera = [
-        formatearFecha(e.fecha) + (e.turno?.hora ? ` ${e.turno.hora}` : ''),
+        dia(e.fecha) + (e.turno?.hora ? ` ${e.turno.hora}` : ''),
         ETIQUETA_TIPO_ENTRADA[e.tipo],
         e.especialidad?.nombre,
         quien,
@@ -83,7 +85,7 @@ export function historialEnPdf(
       doc
         .font('Helvetica-Bold')
         .fontSize(10)
-        .text(`${formatearFecha(i.fecha)} · Adjunto clínico · ${a.registradoPor}`);
+        .text(`${dia(i.fecha)} · Adjunto clínico · ${a.registradoPor}`);
       doc.font('Helvetica').text(a.titulo);
       if (a.texto) doc.text(a.texto);
       if (a.archivo) doc.fillColor(gris).fontSize(8).text(`Archivo: ${a.archivo.nombre}`);

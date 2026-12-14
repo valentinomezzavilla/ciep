@@ -7,7 +7,8 @@ const empieza = (b: Buffer, firma: number[] | string, desde = 0) =>
     .equals(typeof firma === 'string' ? Buffer.from(firma, 'latin1') : Buffer.from(firma));
 const OLE = [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1];
 const ZIP = [0x50, 0x4b, 0x03, 0x04];
-const marcaFtyp = (b: Buffer) => (empieza(b, 'ftyp', 4) ? b.subarray(8, 12).toString('latin1') : '');
+const marcaFtyp = (b: Buffer) =>
+  empieza(b, 'ftyp', 4) ? b.subarray(8, 12).toString('latin1') : '';
 const riff = (b: Buffer, tipo: string) => empieza(b, 'RIFF') && empieza(b, tipo, 8);
 function esTextoUtf8(b: Buffer) {
   if (b.includes(0)) return false;
@@ -27,7 +28,8 @@ const FIRMAS: Record<string, (b: Buffer) => boolean> = {
   jpeg: (b) => empieza(b, [0xff, 0xd8, 0xff]),
   gif: (b) => empieza(b, 'GIF87a') || empieza(b, 'GIF89a'),
   webp: (b) => riff(b, 'WEBP'),
-  heic: (b) => ['heic', 'heix', 'hevc', 'hevx', 'heim', 'heis', 'mif1', 'msf1'].includes(marcaFtyp(b)),
+  heic: (b) =>
+    ['heic', 'heix', 'hevc', 'hevx', 'heim', 'heis', 'mif1', 'msf1'].includes(marcaFtyp(b)),
   heif: (b) => ['mif1', 'msf1', 'heic', 'heix', 'hevc', 'hevx'].includes(marcaFtyp(b)),
   doc: (b) => empieza(b, OLE),
   xls: (b) => empieza(b, OLE),
