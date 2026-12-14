@@ -34,6 +34,7 @@ export const RECURSOS = {
   REGLAS_ALERTA: 'reglas_alerta',
   EQUIPOS: 'equipos',
   MENSAJES: 'mensajes',
+  REPORTES: 'reportes',
 } as const;
 
 export const LARGO_MIN_PASSWORD = 12;

@@ -6,6 +6,7 @@ import { Inicio } from '../portals/centro/Inicio';
 import { AgendaPage } from '../portals/centro/agenda/AgendaPage';
 import { AlertaPage, AlertasPage } from '../portals/centro/alertas/AlertasPage';
 import { AuditoriaPage } from '../portals/centro/auditoria/AuditoriaPage';
+import { ReportesPage } from '../portals/centro/reportes/ReportesPage';
 import { ConfiguracionPage } from '../portals/centro/configuracion/ConfiguracionPage';
 import { ConsultoriosPage } from '../portals/centro/consultorios/ConsultoriosPage';
 import { FinanciadoresPage } from '../portals/centro/financiadores/FinanciadoresPage';
@@ -271,6 +272,14 @@ export function App() {
               element={
                 <RequierePermiso recurso={RECURSOS.MENSAJES} accion="ver">
                   <AvisosPage />
+                </RequierePermiso>
+              }
+            />
+            <Route
+              path="reportes"
+              element={
+                <RequierePermiso recurso={RECURSOS.REPORTES} accion="ver">
+                  <ReportesPage />
                 </RequierePermiso>
               }
             />

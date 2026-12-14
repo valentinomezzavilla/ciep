@@ -12,3 +12,4 @@ export * from './permisos';
 export * from './personas';
 export * from './profesionales';
 export * from './equipos';
+export * from './reportes';

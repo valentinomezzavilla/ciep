@@ -27,6 +27,8 @@ export function CentroLayout() {
       const activo = el.querySelector<HTMLElement>('a.active');
       el.style.setProperty('--x', `${activo?.offsetLeft ?? 0}px`);
       el.style.setProperty('--ancho', `${activo?.offsetWidth ?? 0}px`);
+      el.style.setProperty('--y', `${activo?.offsetTop ?? 0}px`);
+      el.style.setProperty('--alto', `${activo?.offsetHeight ?? 0}px`);
       if (activo) el.dataset.listo = '1';
     };
     mover();
@@ -80,6 +82,9 @@ export function CentroLayout() {
           )}
           {puede(PORTALES.CENTRO, RECURSOS.EQUIPOS, 'ver') && (
             <NavLink to="/centro/equipos">Equipos</NavLink>
+          )}
+          {puede(PORTALES.CENTRO, RECURSOS.REPORTES, 'ver') && (
+            <NavLink to="/centro/reportes">Reportes</NavLink>
           )}
           {(puede(PORTALES.CENTRO, RECURSOS.PROFESIONALES, 'ver') ||
             puede(PORTALES.CENTRO, RECURSOS.PROFESIONALES_DATOS_BASICOS, 'ver')) && (

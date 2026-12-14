@@ -1142,10 +1142,11 @@ textarea[aria-invalid='true']:focus-visible {
 .barra nav::before {
   content: '';
   position: absolute;
-  inset-block: 0;
+  top: 0;
   left: 0;
   width: var(--ancho, 0);
-  transform: translateX(var(--x, 0));
+  height: var(--alto, 100%);
+  transform: translate(var(--x, 0), var(--y, 0));
   border-radius: 8px;
   background: var(--violeta-tinte);
   pointer-events: none;
@@ -1296,7 +1297,11 @@ textarea[aria-invalid='true']:focus-visible {
 }
 
 .barra nav {
-  flex-wrap: nowrap;
+  /* Ancho natural; si no entra junto a la marca y el usuario baja a su propia fila y, si tampoco
+     entra ahí (Administrador: 14 opciones), se parte en dos líneas. */
+  flex: 1 0 auto;
+  flex-wrap: wrap;
+  max-width: 100%;
 }
 .barra nav a {
   white-space: nowrap;
@@ -1305,6 +1310,7 @@ textarea[aria-invalid='true']:focus-visible {
   .barra nav {
     order: 3;
     flex-basis: 100%;
+    flex-wrap: nowrap;
     overflow-x: auto;
   }
   .barra-usuario {
@@ -2272,5 +2278,100 @@ textarea[aria-invalid='true']:focus-visible {
   }
   .mensajeria.con-abierta .lista-conversaciones {
     display: none;
+  }
+}
+
+/* Etapa 9 · Panel y reportes (RF-70 a RF-74) */
+.filtros-reporte {
+  align-items: flex-end;
+}
+.filtros-reporte select {
+  width: auto;
+  min-width: 11rem;
+}
+.periodos-rapidos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.boton.chico {
+  min-height: 2.25rem;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.9rem;
+}
+.boton.chico[aria-pressed='true'] {
+  background: var(--violeta-tinte);
+}
+.exportar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+th.numero,
+td.numero {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+tfoot th {
+  font-size: inherit;
+  letter-spacing: normal;
+  color: var(--texto);
+}
+tfoot th,
+tfoot td {
+  background: var(--superficie-2);
+  border-top: 2px solid var(--borde);
+}
+.barra-ocupacion {
+  display: block;
+  height: 0.3rem;
+  margin-top: 0.25rem;
+  background: var(--superficie-2);
+  border-radius: 999px;
+  overflow: hidden;
+}
+tfoot .barra-ocupacion {
+  display: none;
+}
+.barra-ocupacion > span {
+  display: block;
+  height: 100%;
+  background: var(--violeta);
+}
+.panel-rol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.panel-rol .tarjeta-seccion {
+  margin: 0;
+}
+.panel-rol ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.panel-rol li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid var(--borde);
+}
+.panel-rol li:last-child {
+  border-bottom: 0;
+}
+.panel-rol .cifra-panel {
+  font-size: 2rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+@media (max-width: 40rem) {
+  .exportar {
+    margin-left: 0;
   }
 }

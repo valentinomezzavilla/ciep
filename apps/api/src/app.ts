@@ -15,6 +15,7 @@ import {
 import { rutasNotificaciones } from './modules/notificaciones/notificaciones.routes';
 import { rutasEquipos } from './modules/equipos/equipos.routes';
 import { rutasAvisos, rutasMensajes } from './modules/comunicacion/comunicacion.routes';
+import { rutasReportes } from './modules/reportes/reportes.routes';
 import { rutasAdjuntos } from './modules/adjuntos/adjuntos.routes';
 import { rutasAdmisiones } from './modules/admisiones/admisiones.routes';
 import { rutasLugares } from './modules/agenda/lugares.routes';
@@ -84,6 +85,7 @@ export function crearApp(deps: Deps): Express {
   api.use('/equipos', rutasEquipos(deps));
   api.use('/mensajes', rutasMensajes(deps));
   api.use('/avisos', rutasAvisos(deps));
+  api.use('/reportes', rutasReportes(deps));
   api.use('/', rutasCatalogos(deps));
 
   app.get('/health', salud(deps));

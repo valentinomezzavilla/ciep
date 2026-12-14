@@ -10,6 +10,21 @@ export const ESTADOS_ADMISION = [
   'DERIVACION',
 ] as const;
 export type EstadoAdmision = (typeof ESTADOS_ADMISION)[number];
+export const ETIQUETA_ESTADO_ADMISION: Record<EstadoAdmision, string> = {
+  CONSULTA_INICIAL: 'Consulta inicial',
+  EVALUACION: 'Evaluación',
+  LISTA_ESPERA: 'Lista de espera',
+  INGRESO: 'Ingreso',
+  ALTA: 'Alta',
+  BAJA: 'Baja',
+  DERIVACION: 'Derivación',
+};
+/** RF-70: admisiones "en curso", antes del ingreso. */
+export const ESTADOS_ADMISION_EN_CURSO: readonly EstadoAdmision[] = [
+  'CONSULTA_INICIAL',
+  'EVALUACION',
+  'LISTA_ESPERA',
+];
 export const TRANSICIONES_ADMISION: Record<EstadoAdmision, readonly EstadoAdmision[]> = {
   CONSULTA_INICIAL: ['EVALUACION', 'LISTA_ESPERA', 'BAJA', 'DERIVACION'],
   EVALUACION: ['LISTA_ESPERA', 'INGRESO', 'BAJA', 'DERIVACION'],

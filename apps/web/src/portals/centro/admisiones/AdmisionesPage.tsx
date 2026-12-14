@@ -1,4 +1,5 @@
 import {
+  ETIQUETA_ESTADO_ADMISION,
   PORTALES,
   RECURSOS,
   TRANSICIONES_ADMISION,
@@ -18,16 +19,7 @@ import { Alerta, Campo, Cargando } from '../../../shared/ui/componentes';
 import { AdjuntarOtros } from '../pacientes/Adjuntos';
 import { DialogoNuevoTurno } from '../agenda/NuevoTurno';
 
-const etiqueta = (s: EstadoAdmision) =>
-  ({
-    CONSULTA_INICIAL: 'Consulta inicial',
-    EVALUACION: 'Evaluación',
-    LISTA_ESPERA: 'Lista de espera',
-    INGRESO: 'Ingreso',
-    ALTA: 'Alta',
-    BAJA: 'Baja',
-    DERIVACION: 'Derivación',
-  })[s] ?? s;
+const etiqueta = (s: EstadoAdmision) => ETIQUETA_ESTADO_ADMISION[s] ?? s;
 const mensaje = (e: unknown) =>
   e instanceof Error ? e.message : 'No se pudo completar la operación';
 export function AdmisionesPage() {
