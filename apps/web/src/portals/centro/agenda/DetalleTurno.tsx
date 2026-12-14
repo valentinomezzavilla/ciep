@@ -205,12 +205,31 @@ export function DialogoDetalleTurno({
                 alAccion={accion}
               />
 
-              {t.habilitaEvolutiva && (
-                <Alerta tipo="info">
-                  Turno realizado: la evolutiva de esta sesión se carga en el historial clínico
-                  (Etapa 6).
-                </Alerta>
-              )}
+              {t.habilitaEvolutiva &&
+                puede(PORTALES.CENTRO, RECURSOS.HISTORIAL_CLINICO, 'crear') && (
+                  <div className="evolutivas-turno">
+                    <h3 className="subtitulo">Evolutiva (RF-30)</h3>
+                    <p className="ayuda">
+                      Turno realizado: la evolutiva la carga quien atendió, para cada paciente
+                      presente.
+                    </p>
+                    <ul className="lista-simple">
+                      {t.participantes
+                        .filter((p) => p.activo && p.asistencia === 'PRESENTE')
+                        .map((p) => (
+                          <li key={p.pacienteId}>
+                            <span>{nombrePersona(p)}</span>
+                            <Link
+                              className="boton"
+                              to={`/centro/pacientes/${p.pacienteId}/historial?turno=${t.id}`}
+                            >
+                              Cargar evolutiva
+                            </Link>
+                          </li>
+                        ))}
+                    </ul>
+                  </div>
+                )}
 
               {modo === 'editar' && (
                 <FormEditar

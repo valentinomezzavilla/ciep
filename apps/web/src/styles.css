@@ -1682,3 +1682,149 @@ textarea[aria-invalid='true']:focus-visible {
 .avisos-formulario {
   scroll-margin-bottom: 6rem;
 }
+
+/* Etapa 6 · Historial clínico */
+.banner-emergencia {
+  border: 1px solid var(--error);
+  background: var(--error-fondo);
+  color: var(--error);
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+  margin: 0 0 1rem;
+}
+.filtros-historial {
+  align-items: flex-end;
+}
+.filtros-historial .campo {
+  margin: 0;
+  min-width: 10rem;
+}
+.filtros-historial .campo input {
+  min-width: 0;
+}
+.filtros-historial .casilla {
+  padding-bottom: 0.6rem;
+}
+.cronologia {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0 0 0 1.1rem;
+  border-left: 2px solid var(--borde);
+  display: grid;
+  gap: 0.25rem;
+}
+.item-cronologia {
+  position: relative;
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.6rem 0 0.9rem;
+  border-bottom: 1px solid var(--borde);
+}
+.item-cronologia::before {
+  content: '';
+  position: absolute;
+  left: calc(-1.1rem - 6px);
+  top: 1.05rem;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--violeta);
+  box-shadow: 0 0 0 3px var(--blanco);
+}
+.item-plan::before {
+  background: var(--celeste);
+}
+.cabecera-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.6rem;
+}
+.cabecera-item .etiqueta {
+  margin-top: 0;
+}
+.fecha-item {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.etiqueta-evolutiva {
+  background: var(--violeta-tinte);
+  color: var(--violeta-oscuro);
+}
+.etiqueta-informe {
+  background: var(--info-fondo);
+  color: var(--info);
+}
+.titulo-entrada {
+  font-size: 1rem;
+  margin: 0;
+}
+.texto-clinico {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+.adjuntos-entrada {
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.95rem;
+}
+.versiones {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+.versiones li {
+  border-bottom: 1px solid var(--borde);
+  padding-bottom: 0.75rem;
+}
+.objetivos {
+  margin: 0.5rem 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.3rem;
+}
+.objetivos li span {
+  margin-right: 0.5rem;
+}
+.objetivo-en_curso {
+  background: var(--info-fondo);
+  color: var(--info);
+}
+.objetivo-logrado {
+  background: var(--ok-fondo);
+  color: var(--ok);
+}
+.objetivo-suspendido {
+  background: var(--superficie-2);
+  color: var(--suave);
+}
+.fila-objetivo {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+.versiones-plan summary {
+  cursor: pointer;
+  color: var(--violeta);
+  font-weight: 600;
+}
+.evolutivas-turno {
+  margin-top: 0.5rem;
+}
+@media (max-width: 40rem) {
+  .fila-objetivo {
+    grid-template-columns: 1fr;
+  }
+}
+.acciones-inicio a.boton {
+  display: inline-flex;
+  align-items: center;
+}

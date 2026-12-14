@@ -8,6 +8,8 @@ import { AuditoriaPage } from '../portals/centro/auditoria/AuditoriaPage';
 import { ConfiguracionPage } from '../portals/centro/configuracion/ConfiguracionPage';
 import { ConsultoriosPage } from '../portals/centro/consultorios/ConsultoriosPage';
 import { FinanciadoresPage } from '../portals/centro/financiadores/FinanciadoresPage';
+import { EmergenciaPage } from '../portals/centro/historial/EmergenciaPage';
+import { HistorialPage } from '../portals/centro/historial/HistorialPage';
 import { PacienteFicha } from '../portals/centro/pacientes/PacienteFicha';
 import { PacientesPage } from '../portals/centro/pacientes/PacientesPage';
 import { ProfesionalFicha } from '../portals/centro/profesionales/ProfesionalFicha';
@@ -136,6 +138,22 @@ export function App() {
               element={
                 <RequierePermiso recurso={RECURSOS.PACIENTES} accion="ver">
                   <PacienteFicha />
+                </RequierePermiso>
+              }
+            />
+            <Route
+              path="pacientes/:id/historial"
+              element={
+                <RequierePermiso recurso={RECURSOS.HISTORIAL_CLINICO} accion="ver">
+                  <HistorialPage />
+                </RequierePermiso>
+              }
+            />
+            <Route
+              path="historial/emergencia"
+              element={
+                <RequierePermiso recurso={RECURSOS.HISTORIAL_CLINICO} accion="ver">
+                  <EmergenciaPage />
                 </RequierePermiso>
               }
             />

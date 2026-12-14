@@ -4,14 +4,14 @@ import { useAuth } from '../../shared/auth/AuthContext';
 
 /** Inicio provisorio del portal CENTRO. El panel por rol llega en la Etapa 9 (RF-70). */
 export function Inicio() {
-  const { sesion, puede } = useAuth();
+  const { sesion, puede, alcance } = useAuth();
   return (
     <>
       <h1>Bienvenido/a, {sesion?.usuario.nombre}</h1>
       <p className="sub">Sesión iniciada · {formatearFechaHora(new Date())} (hora de Córdoba)</p>
       <div className="aviso-etapa">
-        Ya podés gestionar profesionales, pacientes y admisiones. La agenda y el historial clínico
-        completo se suman en las próximas etapas.
+        Ya podés gestionar profesionales, pacientes, admisiones, la agenda y el historial clínico.
+        Las notificaciones y los equipos se suman en las próximas etapas.
       </div>
       <p className="accesos">
         {puede(PORTALES.CENTRO, 'admisiones', 'ver') && (
@@ -28,6 +28,11 @@ export function Inicio() {
               Roles y permisos
             </Link>
           </>
+        )}
+        {alcance(PORTALES.CENTRO, RECURSOS.HISTORIAL_CLINICO, 'ver') === 'propio' && (
+          <Link className="boton" to="/centro/historial/emergencia">
+            Acceso de emergencia al historial
+          </Link>
         )}
         {puede(PORTALES.CENTRO, RECURSOS.AUDITORIA, 'ver') && (
           <Link className="boton" to="/centro/auditoria">

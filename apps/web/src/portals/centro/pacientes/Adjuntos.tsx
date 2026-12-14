@@ -19,14 +19,14 @@ import { Alerta, Campo, Cargando } from '../../../shared/ui/componentes';
 import { Dialogo } from '../../../shared/ui/Dialogo';
 
 const fechaCorta = (iso: string) => formatearFecha(new Date(`${iso}T12:00:00-03:00`));
-const peso = (bytes: number) =>
+export const peso = (bytes: number) =>
   bytes < 1024 * 1024
     ? `${Math.max(1, Math.round(bytes / 1024))} KB`
     : `${(bytes / 1024 / 1024).toFixed(1).replace('.', ',')} MB`;
 const mensajeDe = (err: unknown, otro: string) => (err instanceof ErrorDeApi ? err.message : otro);
 
 /** Lee el archivo como base64 sin pasar por cadenas intermedias enormes. */
-function leerBase64(archivo: File): Promise<string> {
+export function leerBase64(archivo: File): Promise<string> {
   return new Promise((resolver, rechazar) => {
     const lector = new FileReader();
     lector.onload = () => resolver(String(lector.result).split(',')[1] ?? '');

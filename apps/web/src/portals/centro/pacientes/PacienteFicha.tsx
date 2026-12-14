@@ -93,6 +93,11 @@ export function PacienteFicha() {
           {p.archivado && <em className="etiqueta"> archivado</em>}
         </h1>
         <div className="acciones-inicio">
+          {puede(PORTALES.CENTRO, RECURSOS.HISTORIAL_CLINICO, 'ver') && (
+            <Link className="boton primario" to={`/centro/pacientes/${d.id}/historial`}>
+              Historial clínico
+            </Link>
+          )}
           {editar && !p.archivado && (
             <button className="boton" onClick={() => setEditando(true)}>
               Editar ficha
