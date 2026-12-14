@@ -4,6 +4,7 @@ import { Link, NavLink, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { api } from '../../shared/api/cliente';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { Cargando } from '../../shared/ui/componentes';
+import { Campanita } from './notificaciones/NotificacionesPage';
 
 /** Marco del portal CENTRO CIEP. Confirma con el servidor que el usuario puede ingresar (RN-21). */
 export function CentroLayout() {
@@ -62,6 +63,10 @@ export function CentroLayout() {
           {puede(PORTALES.CENTRO, RECURSOS.PACIENTES, 'ver') && (
             <NavLink to="/centro/pacientes">Pacientes</NavLink>
           )}
+          {(puede(PORTALES.CENTRO, RECURSOS.ALERTAS, 'ver') ||
+            puede(PORTALES.CENTRO, RECURSOS.REGLAS_ALERTA, 'ver')) && (
+            <NavLink to="/centro/alertas">Alertas</NavLink>
+          )}
           {(puede(PORTALES.CENTRO, RECURSOS.PROFESIONALES, 'ver') ||
             puede(PORTALES.CENTRO, RECURSOS.PROFESIONALES_DATOS_BASICOS, 'ver')) && (
             <NavLink to="/centro/profesionales">Profesionales</NavLink>
@@ -86,6 +91,7 @@ export function CentroLayout() {
           )}
         </nav>
         <div className="barra-usuario">
+          <Campanita />
           <span>
             {sesion?.usuario.nombre} {sesion?.usuario.apellido} · {rol}
           </span>

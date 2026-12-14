@@ -4,12 +4,14 @@ import { CentroLayout } from '../portals/centro/CentroLayout';
 import { AdmisionesPage, AdmisionFicha } from '../portals/centro/admisiones/AdmisionesPage';
 import { Inicio } from '../portals/centro/Inicio';
 import { AgendaPage } from '../portals/centro/agenda/AgendaPage';
+import { AlertaPage, AlertasPage } from '../portals/centro/alertas/AlertasPage';
 import { AuditoriaPage } from '../portals/centro/auditoria/AuditoriaPage';
 import { ConfiguracionPage } from '../portals/centro/configuracion/ConfiguracionPage';
 import { ConsultoriosPage } from '../portals/centro/consultorios/ConsultoriosPage';
 import { FinanciadoresPage } from '../portals/centro/financiadores/FinanciadoresPage';
 import { EmergenciaPage } from '../portals/centro/historial/EmergenciaPage';
 import { HistorialPage } from '../portals/centro/historial/HistorialPage';
+import { NotificacionesPage } from '../portals/centro/notificaciones/NotificacionesPage';
 import { PacienteFicha } from '../portals/centro/pacientes/PacienteFicha';
 import { PacientesPage } from '../portals/centro/pacientes/PacientesPage';
 import { ProfesionalFicha } from '../portals/centro/profesionales/ProfesionalFicha';
@@ -213,6 +215,27 @@ export function App() {
                 </RequierePermiso>
               }
             />
+            <Route
+              path="alertas"
+              element={
+                <RequierePermiso
+                  recurso={RECURSOS.ALERTAS}
+                  accion="ver"
+                  o={[RECURSOS.REGLAS_ALERTA, 'ver']}
+                >
+                  <AlertasPage />
+                </RequierePermiso>
+              }
+            />
+            <Route
+              path="alertas/:id"
+              element={
+                <RequierePermiso recurso={RECURSOS.ALERTAS} accion="ver">
+                  <AlertaPage />
+                </RequierePermiso>
+              }
+            />
+            <Route path="notificaciones" element={<NotificacionesPage />} />
             <Route
               path="auditoria"
               element={

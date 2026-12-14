@@ -24,6 +24,7 @@ import {
 } from '../../../shared/ui/CamposPersona';
 import { Dialogo } from '../../../shared/ui/Dialogo';
 import { TurnosDelPaciente } from '../agenda/TurnosDelPaciente';
+import { AsistenciaPaciente } from './AsistenciaPaciente';
 import { AdjuntarOtros } from './Adjuntos';
 import { DialogoPaciente } from './PacientesPage';
 
@@ -153,6 +154,9 @@ export function PacienteFicha() {
         </dl>
       </section>
 
+      {puede(PORTALES.CENTRO, RECURSOS.ASISTENCIA, 'ver') && (
+        <AsistenciaPaciente pacienteId={d.id} />
+      )}
       <TurnosDelPaciente paciente={d} editable={!p.archivado} />
       <Vinculos paciente={p} editable={editar && !p.archivado} alCambiar={cargar} />
       <Coberturas paciente={p} editable={editar && !p.archivado} alCambiar={cargar} />

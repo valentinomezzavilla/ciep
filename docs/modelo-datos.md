@@ -248,3 +248,13 @@ Implementado: `persona`, `especialidad`, `profesional`, `profesional_especialida
 - `ciep_app` sin DELETE ni TRUNCATE sobre `entrada_clinica`, `plan_terapeutico` y `adjunto` (RN-18).
 - Diferencias con el plan: los objetivos no son tabla propia (viajan cifrados dentro de cada versión del plan, así una versión es una foto completa); el contenido de la entrada vive solo en sus versiones.
 - La bajada de la migración pierde los datos de la Etapa 6; solo sirve en desarrollo.
+
+### Etapa 7 · Asistencia, alertas y notificaciones (migración `20261215100000`, D-049)
+
+- `notificacion` (A3/A4): destinatario `usuario_id` o `contacto_externo` (uno solo, CHECK), `canal` ∈ APP, CORREO, WHATSAPP (APP exige usuario), `tipo`, `titulo` y `cuerpo` armados por el servidor sin datos del paciente, `enlace` interno, `paciente_id`, `recurso` y `recurso_id`, `estado` ∈ PENDIENTE, ENVIADA, FALLIDA con `intentos`, `proximo_intento_en`, `ultimo_error` y `enviada_en` (CHECK con ENVIADA), `leida_en` y `clave_idempotencia` única. Índices para la bandeja del usuario y para los pendientes.
+- `regla_alerta` (RF-52): nombre único, `tipo` ∈ FALTAS_CONSECUTIVAS, DIAS_SIN_ASISTIR, `umbral` con rango por tipo (CHECK), `cuenta_ausencias_con_aviso`, `activa`, quién y cuándo. Dos reglas iniciales provisorias.
+- `alerta` (RF-53, RF-54, RF-56): paciente, regla, `valor` al abrirse, `estado` ∈ ABIERTA, CERRADA, `cierre` ∈ RETOMO_ASISTENCIA, BAJA_POR_ABANDONO, SIN_EFECTO (los dos últimos con motivo), quién y cuándo cerró. **RN-14**: índice único parcial por paciente y regla mientras está abierta. Trigger: solo se cierra, una vez.
+- `gestion_alerta` (RF-55): alerta, `medio`, `resultado` **cifrado**, `realizada_en`, quién la registró. Solo agregado (sin UPDATE ni DELETE para `ciep_app`).
+- `tarea_diaria`: PK (tarea, fecha) para que la evaluación diaria (RN-13) corra una vez por día aunque haya varias instancias.
+- `configuracion.alertas_notificar` (verdadero): avisar en la app cuando se abre una alerta (D-046 #2).
+- Sin DELETE ni TRUNCATE para `ciep_app` en las cinco tablas. El riesgo de abandono no se guarda: es "tiene alertas abiertas".

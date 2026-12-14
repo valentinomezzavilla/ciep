@@ -113,6 +113,8 @@ function EditorParametro({
           guardando={guardando}
           alGuardar={enviar}
         />
+      ) : typeof p.valor === 'boolean' ? (
+        <EditorSiNo valor={p.valor} editable={editable} guardando={guardando} alGuardar={enviar} />
       ) : (
         <EditorNumero
           valor={p.valor as number}
@@ -182,6 +184,20 @@ function EditorNumero({
         </button>
       )}
     </form>
+  );
+}
+
+function EditorSiNo({ valor, editable, guardando, alGuardar }: PropsEditor<boolean>) {
+  return (
+    <label className="casilla">
+      <input
+        type="checkbox"
+        checked={valor}
+        disabled={!editable || guardando}
+        onChange={(e) => void alGuardar(e.target.checked)}
+      />
+      {valor ? 'Activado' : 'Desactivado'}
+    </label>
   );
 }
 

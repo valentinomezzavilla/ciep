@@ -1,8 +1,8 @@
 # PROGRESO
 
-**Fase activa: 1 · Núcleo y portal CENTRO CIEP** · **Etapa actual: 6 · Historial clínico (terminada el 2026-12-14; espera "aprobado, seguí con la etapa 7")**
+**Fase activa: 1 · Núcleo y portal CENTRO CIEP** · **Etapa actual: 8 · Equipos, organigrama y comunicación (en curso; el usuario autorizó la 7 y la 8 seguidas)**
 
-Última actualización: 2026-12-14 (cierre de la Etapa 6)
+Última actualización: 2026-12-14 (cierre de la Etapa 7)
 
 ## Fases y etapas
 
@@ -18,9 +18,9 @@ Estados: pendiente · en curso · terminada · aprobada.
 | 3 | Profesionales, pacientes, vínculos y coberturas | aprobada (2026-12-08, el usuario autorizó continuar con la 4) |
 | 4 | Admisiones y lista de espera | aprobada (2026-12-11; ajustes "Adjuntar otros" el 2026-12-09 y roles el 2026-12-11) |
 | 5 | Agenda y turnos (con el inicio del módulo Configuración y los lugares, D-046) | aprobada (2026-12-14) |
-| 6 | Historial clínico | terminada (2026-12-14), pendiente de aprobación |
-| 7 | Asistencia, alertas y notificaciones en la app con outbox | pendiente |
-| 8 | Equipos, organigrama y comunicación | pendiente |
+| 6 | Historial clínico | aprobada (2026-12-14) |
+| 7 | Asistencia, alertas y notificaciones en la app con outbox | terminada (2026-12-14), pendiente de aprobación |
+| 8 | Equipos, organigrama y comunicación | en curso (autorizada junto con la 7: "seguí con la etapa 7 y 8") |
 | 9 | Panel, reportes, respaldo y cierre | pendiente |
 
 ### Fases siguientes (no se trabajan hasta que el usuario escriba "activá la Fase N")
@@ -42,7 +42,7 @@ Estados: pendiente · en curso · terminada · aprobada.
 | RF-04 | Cubierto | DAI figura como "Próximamente" (`portal.disponible = false`); el servidor responde `PORTAL_NO_DISPONIBLE` |
 | RF-05 | Cubierto | Crear, editar y desactivar usuarios con acceso y rol por portal; invitación por correo; reenviar invitación; reactivar; reiniciar el segundo factor |
 | RF-06 | Cubierto | Roles editables (crear, editar, archivar) con matriz recurso × acción × alcance; la matriz de la sección 11 está sembrada como datos |
-| RF-07 | Cubierto, salvo el aviso | Búsqueda con datos mínimos (auditada), pedido con motivo para un paciente fuera del alcance, lectura de historial, versiones, plan y adjuntos clínicos hasta que vence; sin escribir ni exportar (D-048). La notificación al Profesional Líder llega con la outbox de la Etapa 7 |
+| RF-07 | Cubierto | Búsqueda con datos mínimos (auditada), pedido con motivo para un paciente fuera del alcance, lectura de historial, versiones, plan y adjuntos clínicos hasta que vence; sin escribir ni exportar (D-048). Desde la Etapa 7 avisa en la app al Profesional Líder de los equipos del paciente (D-049) |
 | RF-08 | Cubierto | Consulta de auditoría por usuario, paciente, acción, categoría, resultado y fecha (días de Córdoba), paginada |
 | RF-10 | Cubierto | Ficha del profesional: datos personales, matrícula, especialidades, tipo (Centro, DAI o ambos), estado y contacto; vínculo opcional con un usuario |
 | RF-11 | Cubierto | Disponibilidad semanal por franjas; la base impide superposiciones del mismo día |
@@ -77,7 +77,18 @@ Estados: pendiente · en curso · terminada · aprobada.
 | RF-45 | Cubierto | Lugares (sede y externos) y consultorios o salas: alta, edición, capacidad, desactivar y reactivar; no se desactiva uno con turnos futuros |
 | RF-46 | Cubierto | Modalidad presencial (con consultorio) o virtual (con enlace https, Google Meet) |
 | RF-47 | Cubierto | Vistas de día, semana y mes; filtros por profesional, consultorio o lugar y paciente; turnos en la ficha del paciente |
-| RF-48 | Cubierto | Check-in del día: llegó (en espera), en atención, finalizado, ausente con o sin aviso |
+| RF-48 | Cubierto | Check-in del día: llegó (en espera), en atención, finalizado, ausente con o sin aviso. Desde la Etapa 7, un turno de un día pasado que quedó sin cerrar se finaliza después (D-049) |
+| RF-50 | Cubierto | Asistencia de cada turno por paciente: presente, ausente con o sin aviso, cancelado por el centro (Etapa 5); desde la Etapa 7 también tardía |
+| RF-51 | Cubierto | Por paciente: porcentaje (presentes / presentes + ausencias), racha de faltas, última asistencia y conteos, en la ficha |
+| RF-52 | Cubierto | Reglas de alerta (faltas consecutivas, días sin asistir) con umbral, activa y si suman las ausencias avisadas, desde **Alertas → Reglas** |
+| RF-53 | Cubierto | Panel de alertas (abiertas y cerradas) por alcance y aviso en la app al profesional y a su Líder; se puede apagar (D-046 #2, D-049) |
+| RF-54 | Cubierto | "Riesgo de abandono" = tiene alertas abiertas; se ve en la ficha |
+| RF-55 | Cubierto | Gestiones con medio, fecha y resultado (cifrado), de solo agregado; la consulta se audita |
+| RF-56 | Cubierto | Cierre automático al retomar la asistencia, sin efecto con motivo o baja por abandono (admisión a BAJA en la misma transacción) |
+| RF-66 | Cubierto (alertas y emergencias) | Campanita con no leídas, bandeja, marcar leída una o todas; los mensajes y avisos de la Etapa 8 se suman |
+| RN-13 | Cubierta | Se evalúa tras cada registro de asistencia (misma transacción) y una vez por día (`tarea_diaria`); cancelaciones del centro y licencias no suman faltas |
+| RN-14 | Cubierta | Índice único parcial: una alerta abierta por paciente y regla; una alerta solo se cierra, una vez |
+| A3/A4 | Cubierto (canal APP) | `notificacion` como bandeja de salida en la transacción del hecho, con clave de idempotencia; reintentos y contacto externo listos para la Fase 3 |
 | RF-49 | Cubierto | Finalizar el turno habilita la evolutiva: el detalle del turno lleva a cargarla por cada paciente presente y el historial lista las sesiones sin evolutiva |
 | RN-07 | Cubierta | Evolutiva solo sobre un turno finalizado, con el paciente presente, escrita por quien atendió; una vigente por turno y paciente (índice único) |
 | RN-08 | Cubierta (con D-046 #8) | Solo el autor edita, sin plazo; cada edición conserva la anterior |
@@ -146,21 +157,22 @@ Los resultados de la Etapa 4 y de sus ajustes están en sus secciones, más abaj
 | `20261202100000_personas_profesionales_pacientes.sql` | `persona`, `especialidad`, `profesional`, `profesional_especialidad`, `disponibilidad`, `licencia`, `paciente`, `financiador` (con "Particular"), `cobertura_paciente` y `vinculo_paciente`, con `EXCLUDE` contra superposiciones |
 | `20261202100100_permisos_financiadores.sql` | Recurso `financiadores` en la matriz |
 | `20261214100000_historial_clinico.sql` | Etapa 6: `entrada_clinica`, `version_entrada`, `plan_terapeutico`, `version_plan` (versiones de solo agregado), adjuntos con `entrada_id` y `cifrado`, plan inicial como legado; sin DELETE para la aplicación (D-048) |
+| `20261215100000_asistencia_alertas_notificaciones.sql` | Etapa 7: `notificacion` (outbox), `regla_alerta` (dos reglas iniciales), `alerta` (RN-14 por índice único, trigger de solo cierre), `gestion_alerta` (cifrada, solo agregado), `tarea_diaria` y la clave `alertas_notificar` (D-049) |
 | `20261212100000_agenda_y_turnos.sql` | Etapa 5: `lugar`, `consultorio`, `tipo_turno`, `serie_turnos`, `turno`, `turno_participante`, `EXCLUDE` de RN-01 a RN-03, triggers, sin DELETE para la aplicación, claves de agenda en `configuracion` y recurso `configuracion` |
 
 Cambios de entorno: `DATABASE_URL` pasa a ser el usuario `ciep_api` de la aplicación; `MIGRATION_DATABASE_URL` es el dueño (migraciones, seed, tipos). Variables nuevas: `APP_DB_USER`, `APP_DB_PASSWORD`, `TOTP_ENCRYPTION_KEY`, `TOTP_ISSUER`. Comando nuevo: `npm run db:rol-app`. Detalle del modelo: `docs/modelo-datos.md`.
 
 ## Decisiones tomadas
 
-`docs/DECISIONES.md`: D-001 a D-012 (Etapa 0), D-013 a D-020 (Etapa 1) y D-021 a D-029 (Etapa 2; D-021 reemplaza a D-019; D-029 es del 2026-12-01 y modifica D-025 y A1) y D-030 a D-038 (Etapa 3), D-039 a D-042 (Etapa 4) D-043 (ajuste "Adjuntar otros"), D-044 (mantenimiento), D-045 (Profesional Líder y Recepción), D-046 (respuestas para las Etapas 5 a 9), D-047 (criterios de la agenda, Etapa 5) y D-048 (historial clínico, Etapa 6).
+`docs/DECISIONES.md`: D-001 a D-012 (Etapa 0), D-013 a D-020 (Etapa 1) y D-021 a D-029 (Etapa 2; D-021 reemplaza a D-019; D-029 es del 2026-12-01 y modifica D-025 y A1) y D-030 a D-038 (Etapa 3), D-039 a D-042 (Etapa 4) D-043 (ajuste "Adjuntar otros"), D-044 (mantenimiento), D-045 (Profesional Líder y Recepción), D-046 (respuestas para las Etapas 5 a 9), D-047 (criterios de la agenda, Etapa 5), D-048 (historial clínico, Etapa 6) y D-049 (asistencia, alertas y notificaciones, Etapa 7).
 
 ## Pendientes y deuda técnica
 
 - **Antes de usar datos reales:** generar una `TOTP_ENCRYPTION_KEY`, una `CLINICAL_ENCRYPTION_KEY` (guardada aparte del servidor y de los respaldos: sin ella lo clínico no se lee) y un `APP_DB_PASSWORD` propios (los de `.env.example` son solo de desarrollo), `TRUST_PROXY=1` detrás de Caddy, y completar la Etapa 9 (HTTPS, respaldo). Con la Etapa 2 cerrada el sistema ya cumple los requisitos de auditoría y segundo factor que bloqueaban el uso de datos reales (D-018), pero **sigue siendo solo para datos ficticios hasta la revisión de seguridad de la Etapa 9**.
 - Adjuntos (D-043): cifrados en la aplicación desde la Etapa 6; tamaño de base y respaldos con archivos de hasta 20 MB (Etapa 9).
-- RF-07: notificación al Profesional Líder del equipo (Etapa 7, outbox).
+- Alertas (D-049): umbrales provisorios (P2) e iguales para todas las especialidades; los días sin asistir no descuentan licencias; la baja por abandono no cancela turnos futuros; sin aviso al cerrarse una alerta sola. Notificaciones solo en la app (correo y WhatsApp en la Fase 3).
 - Historial (D-048): sin rotación de la clave clínica (el formato la prevé); el tallerista sin asignación no escribe evolutivas; el PDF no incluye adjuntos (solo sus nombres) ni versiones anteriores; sin búsqueda por texto dentro del contenido (está cifrado).
-- Agenda (D-047): cerrar una admisión no cancela los turnos futuros; llegada, inicio y fin solo el día del turno (un turno de un día pasado que quedó en atención se cierra con la Etapa 7); el Profesional no cancela (matriz, ver faltantes). La integración con un calendario externo (D-046 #6) no se hizo. Listados de agenda hasta 62 días por consulta.
+- Agenda (D-047): cerrar una admisión no cancela los turnos futuros; llegada e inicio solo el día del turno (un turno de un día pasado se finaliza después, D-049); el Profesional no cancela (matriz, ver faltantes). La integración con un calendario externo (D-046 #6) no se hizo. Listados de agenda hasta 62 días por consulta.
 - Sin edición de un vínculo o cobertura más allá de marcas, contacto y finalizar desde la pantalla (la API acepta más cambios).
 - Especialidades y financiadores del seed son ficticios y provisorios hasta que CIEP responda.
 - Cadena de hashes de la auditoría: no implementada (D-022). Se revisa si CIEP o un auditor la piden.
@@ -177,7 +189,25 @@ Cambios de entorno: `DATABASE_URL` pasa a ser el usuario `ciep_api` de la aplica
 
 ## Próxima tarea concreta
 
-Etapa 6 terminada el 2026-12-14. No iniciar la Etapa 7 hasta que el usuario escriba "aprobado, seguí con la etapa 7". Próxima: asistencia, alertas y notificaciones en la app con outbox (incluye el aviso del acceso de emergencia al Profesional Líder y el cierre de turnos de días pasados).
+Etapa 7 terminada el 2026-12-14. El usuario autorizó seguir con la Etapa 8 ("seguí con la etapa 7 y 8"): equipos completos, jerarquía sin ciclos (RN-19), acciones del superior configurables (RF-62, RN-20), organigrama, mensajes por equipo y directos, y avisos generales (RF-60 a RF-66). Al cerrarla, detenerse y presentar las dos etapas.
+
+## Cierre de la Etapa 7 (2026-12-14)
+
+- **Qué se hizo:** asistencia y alertas configurables (RF-50 a RF-56, RN-13, RN-14), notificaciones en la app con la bandeja de salida (A3/A4, RF-66 para alertas y emergencias), el aviso del acceso de emergencia al Profesional Líder (RF-07 completo) y la asistencia tardía de turnos de días pasados (faltantes 9). Criterios en D-049.
+- **API:** `/alertas` (lista por estado y alcance), `GET /alertas/:id` (con gestiones descifradas, auditado), `POST /alertas/:id/gestiones`, `POST /alertas/:id/cerrar` (sin efecto o baja por abandono); `/reglas-alerta` (`GET`, `POST`, `PUT /:id`); `GET /pacientes/:id/asistencia`; `/notificaciones` (`GET`, `GET /no-leidas`, `POST /:id/leida`, `POST /leidas`). `POST /turnos/:id/finalizar` acepta un turno de un día pasado que quedó sin cerrar. La evaluación corre en la transacción de finalizar, ausencia y cancelación del paciente, y una vez por día (`src/jobs/tareas.ts`).
+- **Web:** campanita con la cantidad sin leer y página **Notificaciones**; menú **Alertas** (abiertas, cerradas y **Reglas**), detalle con gestiones, cerrar sin efecto y baja por abandono; sección **Asistencia** en la ficha del paciente (indicadores, riesgo de abandono, alertas, últimas sesiones); **Registrar que asistió** en el detalle de un turno pasado; interruptor `alertas_notificar` en **Configuración → Alertas**.
+- **Seed:** Tomás suma tres faltas seguidas después de su última sesión; la regla "Tres faltas seguidas" abre la alerta y avisa a Pablo y a Lucía (Líder), con una gestión de ejemplo. Todo ficticio.
+- **Migración:** `20261215100000_asistencia_alertas_notificaciones.sql`, probada subida, bajada y subida en PostgreSQL 16; tipos regenerados. Sin variables ni dependencias nuevas.
+- **Pruebas (PostgreSQL 16 local, 2026-12-14):** API **281/281** (12 nuevas en `alertas.test.ts`: cálculo de la racha con cancelaciones, avisadas y licencias; la regla abre la alerta y avisa al profesional y al Líder y a nadie más; RN-14 sin duplicar alerta ni aviso; cancelación del centro y licencia no suman; aviso apagado desde Configuración; crear y editar reglas con permisos y validación; gestión cifrada y consulta auditada; cierre al retomar con un turno pasado finalizado tarde; baja por abandono con la admisión; cierre sin efecto y alerta inmodificable; evaluación diaria una vez por día y cierre de quien ya no está en tratamiento; bandeja propia; aviso de emergencia al Líder). Las 269 anteriores siguen pasando (se ajustó el aviso de emergencia para que no falle con un paciente inexistente, caso que usaban las pruebas de la Etapa 2). Shared **14/14**. `npm run lint`, `npm run typecheck`, `npm run format:check` y `npm run build`: sin errores.
+- **Navegador (Chromium con Playwright, sin Docker):** `profesional@` ve la campanita con 1, abre la notificación y llega a la alerta de Tomás (puede registrar gestiones, no cerrar) y la sección Asistencia de la ficha (50 %, 3 faltas, riesgo de abandono). `lider@` ve el panel, registra una gestión, abre el diálogo de baja por abandono y la pestaña **Reglas** con el diálogo de una regla nueva. También en pantalla de celular. Sin errores en la consola. No se recorrieron a mano el cierre efectivo (lo cubren los tests) ni la asistencia tardía desde la agenda.
+
+### Cómo probar la Etapa 7
+
+1. `npm run db:migrate`, `npm run db:rol-app`, `npm run db:seed`; reiniciar API y web.
+2. `profesional@ciep.example`: la **campanita** muestra 1 → abrir la notificación → alerta de Tomás con la gestión de ejemplo; registrar otra. En **Pacientes → Tomás**, la sección **Asistencia**.
+3. `lider@ciep.example`: **Alertas** → la de Tomás → **Cerrar sin efecto** o **Baja por abandono** (la admisión pasa a BAJA). Pestaña **Reglas**: crear "Dos semanas sin venir" (días sin asistir, 14) y ver cuántas alertas abrió.
+4. En **Agenda**, un turno de un día pasado sin cerrar → **Registrar que asistió**: si el paciente tenía una alerta abierta, se cierra sola ("Retomó la asistencia").
+5. `admin@ciep.example` → **Configuración → Alertas**: apagar la notificación de alertas. **Auditoría**: alertas abiertas, gestiones, consultas y cierres, sin contenido en el detalle.
 
 ## Cierre de la Etapa 6 (2026-12-14)
 

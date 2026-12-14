@@ -41,6 +41,18 @@ Usuarios de ejemplo (todos con la contraseña `SEED_PASSWORD` de tu `.env`): `ad
 
 ## Comandos
 
+### Etapa 7: asistencia, alertas y notificaciones
+
+Después de actualizar: `npm run db:migrate`, `npm run db:rol-app` y `npm run db:seed`; reiniciá API/web si ya estaban levantadas. En CENTRO:
+
+- **Campanita** (arriba, junto a tu nombre): notificaciones en la app, con la cantidad sin leer. Avisan las alertas nuevas de tus pacientes y, a los Líderes, los accesos de emergencia a pacientes de su equipo.
+- **Alertas**: las abiertas y cerradas de tu alcance; en cada una, registrar gestiones (medio, fecha y resultado, que se guarda cifrado), cerrarla sin efecto o dar de baja por abandono. La pestaña **Reglas** (Administrador y Líder) configura cuántas faltas seguidas o días sin asistir abren una alerta.
+- En la ficha del paciente, **Asistencia**: porcentaje, faltas seguidas, última vez que vino, alertas y riesgo de abandono.
+- En el detalle de un turno de un día pasado que quedó sin cerrar, **Registrar que asistió**.
+- **Configuración → Alertas**: apagar o prender la notificación de alertas nuevas.
+
+Las reglas se evalúan tras cada registro de asistencia y una vez por día (la API lo hace sola). El seed suma a Tomás tres faltas seguidas: entrá con `profesional@` o `lider@` y mirá la campanita. Recorrido y resultados: [PROGRESO](docs/PROGRESO.md#cierre-de-la-etapa-7-2026-12-14).
+
 ### Etapa 6: historial clínico
 
 Después de actualizar: agregá a tu `.env` la variable nueva `CLINICAL_ENCRYPTION_KEY` (copiala de `.env.example`; en producción generá una propia con `openssl rand -base64 32` y guardala aparte del servidor y de los respaldos: sin ella lo clínico no se puede leer). Luego `npm run db:migrate`, `npm run db:rol-app`, `npm run db:cifrar-legado` (cifra lo que quedó en claro de etapas anteriores; Compose ya lo corre) y `npm run db:seed`; reiniciá API/web si ya estaban levantadas. En CENTRO:

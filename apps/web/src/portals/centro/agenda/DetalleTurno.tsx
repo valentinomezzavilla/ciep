@@ -299,6 +299,16 @@ export function DialogoDetalleTurno({
                       Finalizar
                     </button>
                   )}
+                  {asistencia('editar') && noEmpezo && t.fecha < hoyCordoba() && (
+                    <button
+                      className="boton primario"
+                      disabled={ocupado}
+                      onClick={() => setModo('finalizar')}
+                      title="El turno quedó sin cerrar: registrá que el paciente asistió"
+                    >
+                      {individual ? 'Registrar que asistió' : 'Registrar asistencia'}
+                    </button>
+                  )}
                   {asistencia('editar') && individual && noEmpezo && t.fecha <= hoyCordoba() && (
                     <>
                       <button
@@ -818,7 +828,9 @@ function FormFinalizar({
     Object.fromEntries(
       activos.map((p) => [
         p.pacienteId,
-        p.llegadaEn || t.modalidad === 'VIRTUAL' ? 'PRESENTE' : 'AUSENTE_SIN_AVISO',
+        p.llegadaEn || t.modalidad === 'VIRTUAL' || t.fecha < hoyCordoba()
+          ? 'PRESENTE'
+          : 'AUSENTE_SIN_AVISO',
       ]),
     ),
   );

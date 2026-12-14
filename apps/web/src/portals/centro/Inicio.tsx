@@ -10,8 +10,8 @@ export function Inicio() {
       <h1>Bienvenido/a, {sesion?.usuario.nombre}</h1>
       <p className="sub">Sesión iniciada · {formatearFechaHora(new Date())} (hora de Córdoba)</p>
       <div className="aviso-etapa">
-        Ya podés gestionar profesionales, pacientes, admisiones, la agenda y el historial clínico.
-        Las notificaciones y los equipos se suman en las próximas etapas.
+        Ya podés gestionar profesionales, pacientes, admisiones, la agenda, el historial clínico y
+        las alertas de asistencia. Las notificaciones aparecen en la campanita de arriba.
       </div>
       <p className="accesos">
         {puede(PORTALES.CENTRO, 'admisiones', 'ver') && (

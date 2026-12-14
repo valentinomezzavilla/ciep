@@ -20,7 +20,7 @@ Se completa al cerrar cada fase. Estado actual: Etapa 5 de la Fase 1 cerrada (20
 | Datos sensibles | Clasificación de datos en cuatro niveles; lo clínico solo en la ficha | 2 a 6 | Pendiente | ⚖ |
 | Acceso | Permisos por rol, portal y vínculo, validados en el servidor | 2 | **Implementado** (rol, portal y vínculo con el paciente: caseload y equipos que lidera, también en el historial clínico). Roles editables y matriz auditada. El Administrador tiene acceso clínico por decisión del usuario (D-029); cada lectura queda auditada | ⚖ acceso del Administrador a datos de salud (P1) |
 | Segundo factor | TOTP obligatorio para Administrador y Dirección, con códigos de respaldo y secreto cifrado | 2 | **Implementado** | |
-| Auditoría | Registro de solo agregado de accesos, cambios, exportaciones y accesos de emergencia | 2 | **Implementado** para accesos, cambios de usuarios y roles, segundo factor, denegaciones y emergencias (mecanismo). Desde la Etapa 6 también cada lectura de contenido clínico (antes de responder) y la exportación a PDF. Sin cadena de hashes (D-022): un superusuario de la base podría quitar el trigger | ⚖ plazo de conservación de los registros |
+| Auditoría | Registro de solo agregado de accesos, cambios, exportaciones y accesos de emergencia | 2 | **Implementado** para accesos, cambios de usuarios y roles, segundo factor, denegaciones y emergencias (mecanismo). Desde la Etapa 6 también cada lectura de contenido clínico (antes de responder) y la exportación a PDF. Desde la Etapa 7, la apertura, gestión, consulta y cierre de alertas de asistencia y el cambio de reglas. Sin cadena de hashes (D-022): un superusuario de la base podría quitar el trigger | ⚖ plazo de conservación de los registros |
 | Acceso de emergencia | Lectura temporal con motivo obligatorio, auditada y solo agregada | 2, 6, 7 | **Implementado** salvo el aviso al Profesional Líder (Etapa 7): búsqueda con datos mínimos, motivo, vencimiento, solo lectura y sin exportación (D-048) | ⚖ condiciones del acceso excepcional |
 | Integridad | Borrado lógico y versionado de lo clínico; sin eliminación física | 3 a 6 | **Implementado**: pacientes, profesionales, vínculos, coberturas y licencias se archivan o finalizan; evolutivas, informes y plan se versionan (versiones de solo agregado, también para el dueño de la base) y se archivan con motivo; la aplicación no tiene DELETE sobre lo clínico | |
 | Acceso a datos personales | Abrir la ficha de un paciente queda auditado con usuario, paciente e IP; el alcance "propio" limita al profesional a su caseload | 3 | **Implementado** (el caseload llega en la Etapa 4; mientras tanto el Profesional no ve pacientes) | ⚖ definir si cada apertura de ficha debe auditarse |
@@ -41,3 +41,10 @@ Se completa al cerrar cada fase. Estado actual: Etapa 5 de la Fase 1 cerrada (20
 ## Fases siguientes
 
 Las medidas de las Fases 2 a 4 (cesión de datos a instituciones, WhatsApp como canal de terceros, portal de familias, facturación electrónica y credenciales de ARCA) se agregan al activar cada fase. Los puntos de ARCA y de comprobantes requieren validación 🧮.
+
+## Etapa 7 · Alertas y notificaciones (2026-12-14, D-049)
+
+- Las gestiones de una alerta (con quién se habló y qué se acordó) pueden contener datos sensibles: se guardan **cifradas en la aplicación** con la clave clínica, son de solo agregado y su consulta queda auditada.
+- Las notificaciones en la app no llevan el nombre del paciente ni contenido clínico en el texto guardado: el nombre se agrega al mostrarlas, solo a su destinatario. Así, cuando la Fase 3 sume canales externos (WhatsApp por n8n), lo que salga del sistema no tendrá datos del paciente salvo que se decida lo contrario. ⚖ Validar con el asesor legal qué puede ir en un aviso externo.
+- Los logs de la evaluación diaria solo llevan cantidades (pacientes evaluados, alertas abiertas y cerradas).
+
