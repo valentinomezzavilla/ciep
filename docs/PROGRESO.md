@@ -1,8 +1,8 @@
 # PROGRESO
 
-**Fase activa: 1 · Núcleo y portal CENTRO CIEP** · **Etapa actual: 8 · Equipos, organigrama y comunicación (en curso; el usuario autorizó la 7 y la 8 seguidas)**
+**Fase activa: 1 · Núcleo y portal CENTRO CIEP** · **Etapa actual: 8 · Equipos, organigrama y comunicación (terminada; la 7 y la 8 esperan aprobación)**
 
-Última actualización: 2026-12-14 (cierre de la Etapa 7)
+Última actualización: 2026-12-14 (cierre de la Etapa 8)
 
 ## Fases y etapas
 
@@ -20,7 +20,7 @@ Estados: pendiente · en curso · terminada · aprobada.
 | 5 | Agenda y turnos (con el inicio del módulo Configuración y los lugares, D-046) | aprobada (2026-12-14) |
 | 6 | Historial clínico | aprobada (2026-12-14) |
 | 7 | Asistencia, alertas y notificaciones en la app con outbox | terminada (2026-12-14), pendiente de aprobación |
-| 8 | Equipos, organigrama y comunicación | en curso (autorizada junto con la 7: "seguí con la etapa 7 y 8") |
+| 8 | Equipos, organigrama y comunicación | terminada (2026-12-14), pendiente de aprobación |
 | 9 | Panel, reportes, respaldo y cierre | pendiente |
 
 ### Fases siguientes (no se trabajan hasta que el usuario escriba "activá la Fase N")
@@ -85,7 +85,15 @@ Estados: pendiente · en curso · terminada · aprobada.
 | RF-54 | Cubierto | "Riesgo de abandono" = tiene alertas abiertas; se ve en la ficha |
 | RF-55 | Cubierto | Gestiones con medio, fecha y resultado (cifrado), de solo agregado; la consulta se audita |
 | RF-56 | Cubierto | Cierre automático al retomar la asistencia, sin efecto con motivo o baja por abandono (admisión a BAJA en la misma transacción) |
-| RF-66 | Cubierto (alertas y emergencias) | Campanita con no leídas, bandeja, marcar leída una o todas; los mensajes y avisos de la Etapa 8 se suman |
+| RF-66 | Cubierto | Campanita con no leídas, bandeja, marcar leída una o todas: alertas, emergencias (Etapa 7), equipos, reasignaciones, mensajes (una por conversación sin leer) y avisos (Etapa 8, D-050) |
+| RF-60 | Cubierto | Equipos con tipo, descripción, integrantes con cargo y Líder; nombre único entre los activos; quitar integrantes y archivar sin borrar (D-050) |
+| RF-61 | Cubierto | "Reporta a" por integrante dentro del equipo; quien no tiene superior le reporta al Líder |
+| RF-62 | Cubierto | Acciones del superior por equipo (ver agenda, reasignar pacientes, licencias, ver y escribir evolutivas) con valores iniciales; rigen para superiores que no son el Líder sobre toda su línea (D-050) |
+| RF-63 | Cubierto | Organigrama del centro (Administrador, Dirección, equipos con su jerarquía, otros roles aparte y profesionales sin equipo) y de cada equipo; se edita desde el equipo |
+| RF-64 | Cubierto | Conversación por equipo y directas entre usuarios de CENTRO, cifradas y de solo agregado, con no leídos; se actualiza cada 15 s |
+| RF-65 | Cubierto | Avisos a todo el centro o a un equipo; se archivan; los últimos en el inicio |
+| RN-19 | Cubierta | Un superior por integrante, del mismo equipo y sin ciclos: esquema compartido, API y trigger de la base (con tests en los tres) |
+| RN-20 | Cubierta | Cada acción de jerarquía exige también el permiso del rol del superior; Recepción como superior no ve historial ni reasigna (con tests) |
 | RN-13 | Cubierta | Se evalúa tras cada registro de asistencia (misma transacción) y una vez por día (`tarea_diaria`); cancelaciones del centro y licencias no suman faltas |
 | RN-14 | Cubierta | Índice único parcial: una alerta abierta por paciente y regla; una alerta solo se cierra, una vez |
 | A3/A4 | Cubierto (canal APP) | `notificacion` como bandeja de salida en la transacción del hecho, con clave de idempotencia; reintentos y contacto externo listos para la Fase 3 |
@@ -102,7 +110,7 @@ Estados: pendiente · en curso · terminada · aprobada.
 | D-046 #1 y #3 | Cubierto (inicio) | Módulo **Configuración** (parámetros de agenda, admisiones y emergencia, tipos de turno) y lugares externos para talleres |
 | A5 | Cubierto | Catálogo de financiadores (con "Particular") y `cobertura_paciente` con vigencia |
 | RN-11 | Cubierta | El ingreso exige fecha de nacimiento y responsable legal vigente para menores; no se acepta firma propia de un menor |
-| RN-15 | Cubierta | Asignaciones (propias y, para el Líder, de su equipo) activan el acceso a pacientes, admisiones, agenda e historial; fuera de eso solo con acceso de emergencia justificado y auditado. Integrantes de un mismo equipo sin Líder: Etapa 8 |
+| RN-15 | Cubierta | Asignaciones (propias y, para el Líder, de su equipo) activan el acceso a pacientes, admisiones, agenda e historial; fuera de eso solo con acceso de emergencia justificado y auditado. Entre integrantes de un mismo equipo no hay acceso por compartirlo; sí por jerarquía si el equipo lo permite (D-050) |
 | RN-16 | Cubierta | Administrativo/Recepción sin permisos clínicos por defecto (test de la matriz) |
 | RN-17 | Cubierta | Dirección lee todo lo clínico y no escribe; cada lectura de historial, versiones y plan se audita antes de responder (con tests) |
 | RN-21 | Cubierta | Sin rol en un portal no se ingresa a él (`PORTAL_NO_HABILITADO`), validado en el servidor |
@@ -158,19 +166,21 @@ Los resultados de la Etapa 4 y de sus ajustes están en sus secciones, más abaj
 | `20261202100100_permisos_financiadores.sql` | Recurso `financiadores` en la matriz |
 | `20261214100000_historial_clinico.sql` | Etapa 6: `entrada_clinica`, `version_entrada`, `plan_terapeutico`, `version_plan` (versiones de solo agregado), adjuntos con `entrada_id` y `cifrado`, plan inicial como legado; sin DELETE para la aplicación (D-048) |
 | `20261215100000_asistencia_alertas_notificaciones.sql` | Etapa 7: `notificacion` (outbox), `regla_alerta` (dos reglas iniciales), `alerta` (RN-14 por índice único, trigger de solo cierre), `gestion_alerta` (cifrada, solo agregado), `tarea_diaria` y la clave `alertas_notificar` (D-049) |
+| `20261216100000_equipos_jerarquia_comunicacion.sql` | Etapa 8: `equipo` con tipo, descripción y estado; `integrante_equipo` con cargo, superior (clave compuesta), `desde` y `hasta`, trigger de RN-19; `accion_equipo`, `conversacion`, `mensaje` (cifrado, sin UPDATE), `lectura_conversacion`, `aviso`; permiso `mensajes → archivar` (D-050) |
 | `20261212100000_agenda_y_turnos.sql` | Etapa 5: `lugar`, `consultorio`, `tipo_turno`, `serie_turnos`, `turno`, `turno_participante`, `EXCLUDE` de RN-01 a RN-03, triggers, sin DELETE para la aplicación, claves de agenda en `configuracion` y recurso `configuracion` |
 
 Cambios de entorno: `DATABASE_URL` pasa a ser el usuario `ciep_api` de la aplicación; `MIGRATION_DATABASE_URL` es el dueño (migraciones, seed, tipos). Variables nuevas: `APP_DB_USER`, `APP_DB_PASSWORD`, `TOTP_ENCRYPTION_KEY`, `TOTP_ISSUER`. Comando nuevo: `npm run db:rol-app`. Detalle del modelo: `docs/modelo-datos.md`.
 
 ## Decisiones tomadas
 
-`docs/DECISIONES.md`: D-001 a D-012 (Etapa 0), D-013 a D-020 (Etapa 1) y D-021 a D-029 (Etapa 2; D-021 reemplaza a D-019; D-029 es del 2026-12-01 y modifica D-025 y A1) y D-030 a D-038 (Etapa 3), D-039 a D-042 (Etapa 4) D-043 (ajuste "Adjuntar otros"), D-044 (mantenimiento), D-045 (Profesional Líder y Recepción), D-046 (respuestas para las Etapas 5 a 9), D-047 (criterios de la agenda, Etapa 5), D-048 (historial clínico, Etapa 6) y D-049 (asistencia, alertas y notificaciones, Etapa 7).
+`docs/DECISIONES.md`: D-001 a D-012 (Etapa 0), D-013 a D-020 (Etapa 1) y D-021 a D-029 (Etapa 2; D-021 reemplaza a D-019; D-029 es del 2026-12-01 y modifica D-025 y A1) y D-030 a D-038 (Etapa 3), D-039 a D-042 (Etapa 4) D-043 (ajuste "Adjuntar otros"), D-044 (mantenimiento), D-045 (Profesional Líder y Recepción), D-046 (respuestas para las Etapas 5 a 9), D-047 (criterios de la agenda, Etapa 5), D-048 (historial clínico, Etapa 6), D-049 (asistencia, alertas y notificaciones, Etapa 7) y D-050 (equipos, jerarquía y comunicación, Etapa 8).
 
 ## Pendientes y deuda técnica
 
 - **Antes de usar datos reales:** generar una `TOTP_ENCRYPTION_KEY`, una `CLINICAL_ENCRYPTION_KEY` (guardada aparte del servidor y de los respaldos: sin ella lo clínico no se lee) y un `APP_DB_PASSWORD` propios (los de `.env.example` son solo de desarrollo), `TRUST_PROXY=1` detrás de Caddy, y completar la Etapa 9 (HTTPS, respaldo). Con la Etapa 2 cerrada el sistema ya cumple los requisitos de auditoría y segundo factor que bloqueaban el uso de datos reales (D-018), pero **sigue siendo solo para datos ficticios hasta la revisión de seguridad de la Etapa 9**.
 - Adjuntos (D-043): cifrados en la aplicación desde la Etapa 6; tamaño de base y respaldos con archivos de hasta 20 MB (Etapa 9).
 - Alertas (D-049): umbrales provisorios (P2) e iguales para todas las especialidades; los días sin asistir no descuentan licencias; la baja por abandono no cancela turnos futuros; sin aviso al cerrarse una alerta sola. Notificaciones solo en la app (correo y WhatsApp en la Fase 3).
+- Equipos y comunicación (D-050): organigrama real y acciones por nivel a confirmar con CIEP (P5); el Líder no suma integrantes; sin conexión en vivo para los mensajes (se actualizan cada 15 s); sin adjuntos ni búsqueda en mensajes (están cifrados); los avisos no se editan (se archivan y se publica otro); reasignar no mueve los turnos futuros del paciente.
 - Historial (D-048): sin rotación de la clave clínica (el formato la prevé); el tallerista sin asignación no escribe evolutivas; el PDF no incluye adjuntos (solo sus nombres) ni versiones anteriores; sin búsqueda por texto dentro del contenido (está cifrado).
 - Agenda (D-047): cerrar una admisión no cancela los turnos futuros; llegada e inicio solo el día del turno (un turno de un día pasado se finaliza después, D-049); el Profesional no cancela (matriz, ver faltantes). La integración con un calendario externo (D-046 #6) no se hizo. Listados de agenda hasta 62 días por consulta.
 - Sin edición de un vínculo o cobertura más allá de marcas, contacto y finalizar desde la pantalla (la API acepta más cambios).
@@ -189,7 +199,24 @@ Cambios de entorno: `DATABASE_URL` pasa a ser el usuario `ciep_api` de la aplica
 
 ## Próxima tarea concreta
 
-Etapa 7 terminada el 2026-12-14. El usuario autorizó seguir con la Etapa 8 ("seguí con la etapa 7 y 8"): equipos completos, jerarquía sin ciclos (RN-19), acciones del superior configurables (RF-62, RN-20), organigrama, mensajes por equipo y directos, y avisos generales (RF-60 a RF-66). Al cerrarla, detenerse y presentar las dos etapas.
+Etapas 7 y 8 terminadas el 2026-12-14. **Esperar** que el usuario las apruebe y escriba "aprobado, seguí con la etapa 9" (panel, reportes, respaldo y cierre de la Fase 1). No empezar la 9 sin eso.
+
+## Cierre de la Etapa 8 (2026-12-14)
+
+- **Qué se hizo:** equipos completos (RF-60), jerarquía dentro de cada equipo sin ciclos (RF-61, RN-19), acciones del superior configurables por equipo y acotadas por el rol (RF-62, RN-20), organigrama del centro y de cada equipo (RF-63), mensajes por equipo y directos (RF-64), avisos al centro o a un equipo (RF-65) y sus notificaciones (RF-66). Criterios en D-050; faltantes 13 resuelto.
+- **API:** `/equipos` (`GET` con `?archivados=1`, `GET /organigrama`, `GET /supervision`, `GET /:id`, `GET /:id/pacientes`, `POST`, `PUT /:id`, `POST /:id/archivar`, `POST /:id/reasignar`); `/mensajes` (`GET /conversaciones`, `GET /no-leidos`, `GET /contactos`, `POST /conversaciones`, `GET /conversaciones/:id`, `POST /conversaciones/:id/mensajes`); `/avisos` (`GET`, `POST`, `POST /:id/archivar`). La jerarquía se suma al filtro de la agenda (ver agenda), al acceso al historial (modo `jerarquia`, auditado), a las licencias del profesional y a la reasignación. Integrantes quitados y equipos archivados dejan de dar alcance en pacientes, admisiones, agenda e historial. Crear equipos desde Admisiones usa el mismo servicio.
+- **Web:** menú **Equipos** (lista, **Organigrama del centro**, **A mi cargo**, **Archivados**), detalle del equipo con organigrama, integrantes, acciones, editar (completo o solo jerarquía para el Líder), reasignar un paciente y archivar; menú **Mensajes** con la cantidad sin leer, conversación del equipo y directas, y la pestaña **Avisos** (publicar y archivar); últimos avisos en el inicio; la ficha del profesional deja registrar licencias a su superior.
+- **Seed:** en el equipo infanto-juvenil Lucía (Líder) coordina, Pablo es referente y Facundo le reporta a Pablo (con Lucas asignado a Facundo); un segundo equipo de adultos; mensajes del equipo y directos, y dos avisos. Todo ficticio.
+- **Migración:** `20261216100000_equipos_jerarquia_comunicacion.sql`, probada subida, bajada y subida en PostgreSQL 16; tipos regenerados. Sin variables ni dependencias nuevas.
+- **Pruebas (PostgreSQL 16 local, 2026-12-14):** API **301/301** (20 nuevas: 13 en `equipos.test.ts` —alta, lista, aviso y auditoría; RN-19 en el esquema, la API, el trigger y la clave compuesta; límites del Líder al editar; ver agenda; ver evolutivas en modo jerarquía sin escribir; RN-20 con Recepción de superior; licencias; reasignar y la lista de pacientes del equipo; quitar integrantes y archivar; organigrama— y 7 en `comunicacion.test.ts` —mensajes cifrados sin texto en la auditoría ni en la notificación y una sola notificación por conversación; no integrantes y Administrador ajeno sin acceso; directas; avisos al centro y al equipo, quién publica y quién archiva—). Las 281 anteriores siguen pasando (se ajustó la matriz por el permiso nuevo `mensajes → archivar`). Shared **14/14**. `npm run lint`, `npm run typecheck`, `npm run format:check` y `npm run build`: sin errores.
+- **Navegador (Chromium con Playwright, sin Docker):** recorrido completo con `lider@`, `profesional@` y `admin@`: avisos en el inicio, lista de mensajes, chat directo y del equipo, Equipos, **A mi cargo**, organigrama del centro, detalle del equipo, editar la jerarquía, reasignar, equipo nuevo, publicar aviso y chat en pantalla de celular. Sin errores en la consola más allá de los 401 esperables antes de iniciar sesión. Se corrigió en el camino el título duplicado ("Equipo Equipo…") y las especialidades de los integrantes.
+
+### Cómo probar la Etapa 8
+
+1. `npm run db:migrate`, `npm run db:rol-app`, `npm run db:seed`; reiniciar API y web.
+2. `lider@ciep.example` → **Equipos** → "Equipo infanto-juvenil (ficticio)": organigrama (Lucía → Pablo → Facundo); **Editar** solo deja cambiar cargos, "reporta a" y acciones; probar que no se puede armar un ciclo. **Reasignar un paciente**: Lucas de Facundo a otro integrante.
+3. `profesional@ciep.example` (Pablo): **Equipos → A mi cargo** muestra a Lucas; en **Agenda** ve los turnos de Facundo; abre el historial de Lucas (solo lectura). En **Mensajes**, el chat del equipo y el directo con Lucía; la cantidad sin leer baja al abrirlos.
+4. `admin@ciep.example`: **Equipos → Organigrama del centro**; **Nuevo equipo**; **Archivar** uno. **Mensajes → Avisos**: publicar uno a todo el centro y archivar uno ajeno. **Auditoría**: altas y cambios de equipos, reasignaciones, mensajes enviados (sin texto) y avisos.
 
 ## Cierre de la Etapa 7 (2026-12-14)
 

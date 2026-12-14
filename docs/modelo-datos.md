@@ -258,3 +258,23 @@ Implementado: `persona`, `especialidad`, `profesional`, `profesional_especialida
 - `tarea_diaria`: PK (tarea, fecha) para que la evaluación diaria (RN-13) corra una vez por día aunque haya varias instancias.
 - `configuracion.alertas_notificar` (verdadero): avisar en la app cuando se abre una alerta (D-046 #2).
 - Sin DELETE ni TRUNCATE para `ciep_app` en las cinco tablas. El riesgo de abandono no se guarda: es "tiene alertas abiertas".
+
+### Etapa 8 · Equipos, jerarquía y comunicación (migración `20261216100000`, D-050)
+
+```mermaid
+erDiagram
+  equipo ||--o{ integrante_equipo : "tiene"
+  integrante_equipo |o--o{ integrante_equipo : "reporta a (superior_id)"
+  equipo ||--o{ accion_equipo : "configura"
+  equipo |o--o| conversacion : "del equipo"
+  conversacion ||--o{ mensaje : "contiene"
+  conversacion ||--o{ lectura_conversacion : "leída por"
+  equipo |o--o{ aviso : "dirigido a (null = centro)"
+```
+
+- `equipo` (RF-60): suma `tipo` ∈ ESPECIALIDAD, CASO, AREA, `descripcion`, `estado` ∈ ACTIVO, ARCHIVADO con `archivado_en` (CHECK) y `actualizado_en`.
+- `integrante_equipo` (RF-61): suma `cargo`, `superior_id` (clave foránea compuesta `(equipo_id, superior_id)` al mismo equipo), `desde` y `hasta` (quitar es lógico). CHECK: nadie es su propio superior; el Líder no tiene superior; quien se fue no es Líder ni tiene superior. **RN-19**: trigger que exige un superior vigente y rechaza ciclos (CTE recursiva).
+- `accion_equipo` (RF-62): equipo, `accion` ∈ VER_AGENDA, REASIGNAR_PACIENTES, APROBAR_LICENCIA, VER_EVOLUTIVAS, EDITAR_EVOLUTIVAS, `permitida`, quién y cuándo. Solo guarda lo que cambia respecto del valor inicial.
+- `conversacion` (RF-64): `tipo` ∈ EQUIPO (con `equipo_id` único) o DIRECTA (`usuario_a` < `usuario_b`, índice único parcial). `mensaje`: id generado por la API (contexto del cifrado), autor, `texto` **cifrado** (bytea), `creado_en`; sin UPDATE. `lectura_conversacion`: (conversación, usuario) y `leido_hasta`.
+- `aviso` (RF-65): `equipo_id` (null = todo el centro), `titulo`, `cuerpo`, autor, `archivado_en` y `archivado_por`.
+- Permiso nuevo `mensajes → archivar` (solo Administrador). Sin DELETE ni TRUNCATE para `ciep_app` en las tablas nuevas.

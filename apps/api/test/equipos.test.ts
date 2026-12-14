@@ -162,7 +162,7 @@ describe('RF-60, RF-61 · equipos con integrantes y jerarquía', () => {
     );
     expect(porId[refId]).toMatchObject({ cargo: 'Referente', superiorId: liderId, esLider: false });
     expect(porId[intId]).toMatchObject({ superiorId: refId });
-    expect(porId[liderId]).toMatchObject({ esLider: true, superiorId: null });
+    expect(porId[liderId]).toMatchObject({ esLider: true, superiorId: null, especialidades: [] });
     expect(d.body.puede).toEqual({
       editarTodo: false,
       editarJerarquia: false,
@@ -376,6 +376,10 @@ describe('RF-62, RN-20 · acciones del superior sobre quienes le reportan', () =
       aProfesionalId: ajenoId,
     });
     expect(fuera.body.error.code).toBe('FUERA_DEL_EQUIPO');
+    expect((await referente.get(`${API}/equipos/${equipoId}/pacientes`)).status).toBe(403);
+    expect((await lider.get(`${API}/equipos/${equipoId}/pacientes`)).body).toEqual([
+      expect.objectContaining({ pacienteId: paciente, profesionalId: intId }),
+    ]);
     const r = await lider.post(`${API}/equipos/${equipoId}/reasignar`, datos);
     expect(r.status).toBe(201);
     const vigentes = await ctx.db

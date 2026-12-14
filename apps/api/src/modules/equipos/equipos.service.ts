@@ -164,6 +164,46 @@ export async function pacientesSupervisados(
   }));
 }
 
+/**
+ * Pacientes que el usuario puede reasignar dentro del equipo (RF-62): todos los de sus integrantes si
+ * tiene admisiones con alcance "todos" o lidera el equipo; si no, los de quienes le reportan con la
+ * acción permitida. La ruta exige editar admisiones (RN-20).
+ */
+export async function pacientesReasignables(
+  db: Db,
+  equipoId: string,
+  usuarioId: string,
+  alcanceAdmisiones: 'todos' | 'propio',
+): Promise<PacienteSupervisado[]> {
+  let desde: string[];
+  if (alcanceAdmisiones === 'todos' || (await lideraEquipo(db, usuarioId, equipoId))) {
+    desde = (
+      await db
+        .selectFrom('integrante_equipo as i')
+        .innerJoin('equipo as e', 'e.id', 'i.equipo_id')
+        .select('i.profesional_id')
+        .where('i.equipo_id', '=', equipoId)
+        .where('i.hasta', 'is', null)
+        .where('e.estado', '=', 'ACTIVO')
+        .execute()
+    ).map((f) => f.profesional_id);
+  } else {
+    desde = (await subordinadosCon(db, usuarioId, 'REASIGNAR_PACIENTES'))
+      .filter((s) => s.equipoId === equipoId)
+      .map((s) => s.profesionalId);
+  }
+  return (await asignadosA(db, desde)).map((f) => ({
+    pacienteId: f.paciente_id,
+    nombre: f.nombre,
+    apellido: f.apellido,
+    profesionalId: f.profesional_id,
+    profesional: `${f.profNombre} ${f.profApellido}`,
+    equipoId,
+    verHistorial: false,
+    reasignar: true,
+  }));
+}
+
 export async function lideraEquipo(db: Db, usuarioId: string, equipoId: string): Promise<boolean> {
   const fila = await db
     .selectFrom('integrante_equipo as i')
@@ -285,7 +325,11 @@ async function integrantesDe(db: Db, equipoId: string): Promise<IntegranteEquipo
       eb
         .selectFrom('profesional_especialidad as pe')
         .innerJoin('especialidad as es', 'es.id', 'pe.especialidad_id')
-        .select(sql<string[]>`coalesce(array_agg(es.nombre ORDER BY es.nombre), '{}')`.as('l'))
+        .select(
+          sql<string[]>`coalesce(array_agg(es.nombre::text ORDER BY es.nombre), '{}'::text[])`.as(
+            'l',
+          ),
+        )
         .whereRef('pe.profesional_id', '=', 'i.profesional_id')
         .as('especialidades'),
     ])

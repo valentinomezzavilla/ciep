@@ -27,6 +27,7 @@ import {
   lideraEquipo,
   listarEquipos,
   organigramaCentro,
+  pacientesReasignables,
   pacientesSupervisados,
   reasignarPaciente,
 } from './equipos.service';
@@ -83,6 +84,24 @@ export function rutasEquipos(deps: Deps) {
     };
     res.json({ ...detalle, puede } satisfies EquipoDetalle);
   });
+
+  /** Pacientes de los integrantes para reasignar (datos mínimos). RN-20: exige editar admisiones. */
+  r.get(
+    '/:id/pacientes',
+    exigirPermiso(deps, PORTALES.CENTRO, RECURSOS.ADMISIONES, 'editar'),
+    async (req, res) => {
+      res.set('Cache-Control', 'no-store');
+      const a = await alcance(req, RECURSOS.ADMISIONES, 'editar');
+      res.json(
+        await pacientesReasignables(
+          deps.db,
+          validar(idSchema, req.params.id),
+          req.auth!.usuario.id,
+          a === 'todos' ? 'todos' : 'propio',
+        ),
+      );
+    },
+  );
 
   r.post('/', puede('crear'), async (req, res) => {
     res

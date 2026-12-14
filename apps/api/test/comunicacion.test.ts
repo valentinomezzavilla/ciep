@@ -95,6 +95,7 @@ describe('RF-64 · mensajes del equipo', () => {
       .selectFrom('evento_auditoria')
       .select('detalle')
       .where('accion', '=', 'MENSAJE_ENVIADO')
+      .where('recurso_id', '=', m.body.id)
       .executeTakeFirstOrThrow();
     expect(ev.detalle).toEqual({ conversacionId: id, tipo: 'EQUIPO' });
 
@@ -111,7 +112,7 @@ describe('RF-64 · mensajes del equipo', () => {
     expect(await notificaciones(prof.usuarioId, 'MENSAJE')).toEqual([]);
     const lista = await lider.get(`${API}/mensajes/conversaciones`);
     expect(lista.body).toEqual([
-      expect.objectContaining({ id, tipo: 'EQUIPO', titulo: 'Equipo Equipo Este', noLeidos: 2 }),
+      expect.objectContaining({ id, tipo: 'EQUIPO', titulo: 'Equipo Este', noLeidos: 2 }),
     ]);
     expect((await lider.get(`${API}/mensajes/no-leidos`)).body).toEqual({ total: 2 });
 

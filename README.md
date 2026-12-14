@@ -41,6 +41,16 @@ Usuarios de ejemplo (todos con la contraseña `SEED_PASSWORD` de tu `.env`): `ad
 
 ## Comandos
 
+### Etapa 8: equipos, jerarquía, mensajes y avisos
+
+Después de actualizar: `npm run db:migrate`, `npm run db:rol-app` y `npm run db:seed`; reiniciá API/web si ya estaban levantadas. En CENTRO:
+
+- **Equipos**: lista, organigrama del centro y, si tenés gente a cargo, **A mi cargo** (sus pacientes). En cada equipo: organigrama, integrantes con cargo y "reporta a", y las acciones que puede hacer quien tiene gente a cargo (ver agenda, reasignar pacientes, registrar licencias, ver o escribir evolutivas). El Administrador crea, edita y archiva equipos; el Líder ordena la jerarquía, los cargos y las acciones de su equipo y reasigna sus pacientes.
+- **Mensajes**: la conversación de cada equipo que integrás y mensajes directos con cualquier usuario de CENTRO, con la cantidad sin leer en el menú. Los mensajes se guardan cifrados.
+- **Avisos** (pestaña al lado de Mensajes): a todo el centro o a un equipo; los últimos se ven en el inicio.
+
+El seed arma la jerarquía del equipo infanto-juvenil (Lucía coordina, Pablo es referente de Facundo), un segundo equipo, mensajes y dos avisos. Entrá con `lider@` y mirá Equipos y Mensajes. Recorrido y resultados: [PROGRESO](docs/PROGRESO.md#cierre-de-la-etapa-8-2026-12-14).
+
 ### Etapa 7: asistencia, alertas y notificaciones
 
 Después de actualizar: `npm run db:migrate`, `npm run db:rol-app` y `npm run db:seed`; reiniciá API/web si ya estaban levantadas. En CENTRO:

@@ -12,6 +12,9 @@ import { FinanciadoresPage } from '../portals/centro/financiadores/Financiadores
 import { EmergenciaPage } from '../portals/centro/historial/EmergenciaPage';
 import { HistorialPage } from '../portals/centro/historial/HistorialPage';
 import { NotificacionesPage } from '../portals/centro/notificaciones/NotificacionesPage';
+import { AvisosPage } from '../portals/centro/comunicacion/AvisosPage';
+import { MensajesPage } from '../portals/centro/comunicacion/MensajesPage';
+import { EquipoPage, EquiposPage } from '../portals/centro/equipos/EquiposPage';
 import { PacienteFicha } from '../portals/centro/pacientes/PacienteFicha';
 import { PacientesPage } from '../portals/centro/pacientes/PacientesPage';
 import { ProfesionalFicha } from '../portals/centro/profesionales/ProfesionalFicha';
@@ -236,6 +239,41 @@ export function App() {
               }
             />
             <Route path="notificaciones" element={<NotificacionesPage />} />
+            <Route
+              path="equipos"
+              element={
+                <RequierePermiso recurso={RECURSOS.EQUIPOS} accion="ver">
+                  <EquiposPage />
+                </RequierePermiso>
+              }
+            />
+            <Route
+              path="equipos/:id"
+              element={
+                <RequierePermiso recurso={RECURSOS.EQUIPOS} accion="ver">
+                  <EquipoPage />
+                </RequierePermiso>
+              }
+            />
+            {['mensajes', 'mensajes/:id'].map((ruta) => (
+              <Route
+                key={ruta}
+                path={ruta}
+                element={
+                  <RequierePermiso recurso={RECURSOS.MENSAJES} accion="ver">
+                    <MensajesPage />
+                  </RequierePermiso>
+                }
+              />
+            ))}
+            <Route
+              path="avisos"
+              element={
+                <RequierePermiso recurso={RECURSOS.MENSAJES} accion="ver">
+                  <AvisosPage />
+                </RequierePermiso>
+              }
+            />
             <Route
               path="auditoria"
               element={

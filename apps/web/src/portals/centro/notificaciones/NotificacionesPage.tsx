@@ -52,6 +52,35 @@ export function Campanita() {
   );
 }
 
+/** RF-64 y RF-66: cantidad de mensajes sin leer junto a "Mensajes" en la barra. */
+export function MensajesSinLeer() {
+  const { pathname } = useLocation();
+  const [total, setTotal] = useState(0);
+  const consultar = useCallback(async () => {
+    try {
+      setTotal((await api<{ total: number }>('GET', '/mensajes/no-leidos')).total);
+    } catch {
+      // Igual que la campanita: si falla, no molesta.
+    }
+  }, []);
+  useEffect(() => {
+    const t = setTimeout(() => void consultar(), 0);
+    const i = setInterval(() => void consultar(), CADA_MS);
+    window.addEventListener(EVENTO, consultar);
+    return () => {
+      clearTimeout(t);
+      clearInterval(i);
+      window.removeEventListener(EVENTO, consultar);
+    };
+  }, [consultar, pathname]);
+  if (!total) return null;
+  return (
+    <span className="contador-nav" aria-label={`${total} sin leer`}>
+      {total > 99 ? '99+' : total}
+    </span>
+  );
+}
+
 /** RF-66 / A3: bandeja de notificaciones del usuario. Abrir una la marca como leída. */
 export function NotificacionesPage() {
   const navegar = useNavigate();

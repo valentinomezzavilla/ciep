@@ -106,7 +106,7 @@ export async function conversacionesDe(db: Db, usuarioId: string): Promise<Conve
     ...deEquipo.map((f) => ({
       id: f.id,
       tipo: 'EQUIPO' as const,
-      titulo: `Equipo ${f.nombre}`,
+      titulo: f.nombre,
       equipoId: f.equipoId,
       usuarioId: null,
       ultimoMensajeEn: f.ultimo_mensaje_en?.toISOString() ?? null,
@@ -189,7 +189,7 @@ async function participacion(db: Db, conversacionId: string, usuarioId: string) 
     if (!integrantes.includes(usuarioId)) throw noEncontrado('No se encontró la conversación');
     return {
       tipo: 'EQUIPO' as const,
-      titulo: `Equipo ${c.nombre}`,
+      titulo: c.nombre!,
       equipo: c.nombre!,
       destinatarios: integrantes.filter((u) => u !== usuarioId),
     };

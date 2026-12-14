@@ -48,3 +48,11 @@ Las medidas de las Fases 2 a 4 (cesión de datos a instituciones, WhatsApp como 
 - Las notificaciones en la app no llevan el nombre del paciente ni contenido clínico en el texto guardado: el nombre se agrega al mostrarlas, solo a su destinatario. Así, cuando la Fase 3 sume canales externos (WhatsApp por n8n), lo que salga del sistema no tendrá datos del paciente salvo que se decida lo contrario. ⚖ Validar con el asesor legal qué puede ir en un aviso externo.
 - Los logs de la evaluación diaria solo llevan cantidades (pacientes evaluados, alertas abiertas y cerradas).
 
+## Etapa 8 · Equipos, mensajes y avisos (2026-12-14, D-050)
+
+- Los **mensajes** internos pueden mencionar pacientes: se guardan **cifrados en la aplicación** con la clave clínica, son de solo agregado (no se editan ni se borran) y solo los leen quienes participan de la conversación (los integrantes vigentes del equipo o las dos personas de una directa), sin excepción para el Administrador. El envío queda en la auditoría sin el texto.
+- Los **avisos** van a muchas personas y se guardan sin cifrar: la pantalla advierte que no se incluyan datos de pacientes. Su publicación y archivo quedan auditados.
+- Las notificaciones de mensajes y avisos no llevan el texto ni datos del paciente; las de reasignación tampoco.
+- La **jerarquía** nunca agrega permisos que el rol no tiene (RN-20); las lecturas de historial por jerarquía quedan auditadas como lecturas clínicas, marcadas como tales. Las altas, cambios y archivos de equipos y las reasignaciones de pacientes se auditan.
+- ⚖ Validar con el asesor legal si la mensajería interna con datos de pacientes requiere un aviso o política de uso para el personal.
+

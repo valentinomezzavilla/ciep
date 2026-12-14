@@ -4,7 +4,7 @@ import { Link, NavLink, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { api } from '../../shared/api/cliente';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { Cargando } from '../../shared/ui/componentes';
-import { Campanita } from './notificaciones/NotificacionesPage';
+import { Campanita, MensajesSinLeer } from './notificaciones/NotificacionesPage';
 
 /** Marco del portal CENTRO CIEP. Confirma con el servidor que el usuario puede ingresar (RN-21). */
 export function CentroLayout() {
@@ -66,6 +66,20 @@ export function CentroLayout() {
           {(puede(PORTALES.CENTRO, RECURSOS.ALERTAS, 'ver') ||
             puede(PORTALES.CENTRO, RECURSOS.REGLAS_ALERTA, 'ver')) && (
             <NavLink to="/centro/alertas">Alertas</NavLink>
+          )}
+          {puede(PORTALES.CENTRO, RECURSOS.MENSAJES, 'ver') && (
+            <NavLink
+              to="/centro/mensajes"
+              className={({ isActive }) =>
+                isActive || pathname.startsWith('/centro/avisos') ? 'active' : undefined
+              }
+            >
+              Mensajes
+              <MensajesSinLeer />
+            </NavLink>
+          )}
+          {puede(PORTALES.CENTRO, RECURSOS.EQUIPOS, 'ver') && (
+            <NavLink to="/centro/equipos">Equipos</NavLink>
           )}
           {(puede(PORTALES.CENTRO, RECURSOS.PROFESIONALES, 'ver') ||
             puede(PORTALES.CENTRO, RECURSOS.PROFESIONALES_DATOS_BASICOS, 'ver')) && (
