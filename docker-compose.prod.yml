@@ -1,0 +1,132 @@
+# Producción en el VPS (Etapa 9, D-051). Instalación paso a paso: docs/DESPLIEGUE.md.
+#   docker compose -f docker-compose.prod.yml up -d --build
+# Lee las variables de .env (copiá .env.produccion.example). La base no expone puertos: solo la ven
+# la API, las migraciones y el respaldo, por la red interna de Compose.
+
+name: ciep
+
+x-db-dueno: &db-dueno
+  MIGRATION_DATABASE_URL: postgres://${POSTGRES_USER:?Falta POSTGRES_USER}:${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-ciep}
+
+# Logs de los contenedores con tope de tamaño, para que no llenen el disco (A11).
+x-logs: &logs
+  driver: json-file
+  options: { max-size: '10m', max-file: '5' }
+
+services:
+  db:
+    logging: *logs
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-ciep}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB:-ciep}']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  # Migraciones, usuario de la API y cifrado de legado: corre y termina en cada `up`.
+  # También el primer Administrador: docker compose -f docker-compose.prod.yml run --rm migrate npm run db:crear-admin -- --correo … --nombre … --apellido …
+  migrate:
+    logging: *logs
+    build: { context: ., target: herramientas }
+    image: ciep-herramientas
+    restart: 'no'
+    environment:
+      <<: *db-dueno
+      APP_DB_USER: ${APP_DB_USER:-ciep_api}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Falta APP_DB_PASSWORD}
+      CLINICAL_ENCRYPTION_KEY: ${CLINICAL_ENCRYPTION_KEY:?Falta CLINICAL_ENCRYPTION_KEY}
+      APP_URL: https://${DOMINIO:?Falta DOMINIO}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    logging: *logs
+    build: { context: ., target: api }
+    image: ciep-api
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      API_PORT: 3000
+      DATABASE_URL: postgres://${APP_DB_USER:-ciep_api}:${APP_DB_PASSWORD}@db:5432/${POSTGRES_DB:-ciep}
+      APP_URL: https://${DOMINIO}
+      # Detrás de Caddy: un salto de proxy (IP real del usuario en la auditoría y el límite de intentos).
+      TRUST_PROXY: 1
+      SESSION_IDLE_MINUTES: ${SESSION_IDLE_MINUTES:-30}
+      SESSION_ABSOLUTE_HOURS: ${SESSION_ABSOLUTE_HOURS:-12}
+      LOGIN_MAX_ATTEMPTS: ${LOGIN_MAX_ATTEMPTS:-5}
+      LOGIN_LOCK_MINUTES: ${LOGIN_LOCK_MINUTES:-15}
+      TOTP_ENCRYPTION_KEY: ${TOTP_ENCRYPTION_KEY:?Falta TOTP_ENCRYPTION_KEY}
+      TOTP_ISSUER: ${TOTP_ISSUER:-CIEP}
+      CLINICAL_ENCRYPTION_KEY: ${CLINICAL_ENCRYPTION_KEY}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-CIEP <no-responder@ciep.invalid>}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  # HTTPS y frontend. Único servicio con puertos abiertos.
+  web:
+    logging: *logs
+    build: { context: ., target: web }
+    image: ciep-web
+    restart: unless-stopped
+    environment:
+      DOMINIO: ${DOMINIO}
+      CORREO_ACME: ${CORREO_ACME:?Falta CORREO_ACME}
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp'
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      api:
+        condition: service_healthy
+
+  # Respaldo cifrado (RNF-08): no queda corriendo; lo dispara cron en el servidor (docs/DESPLIEGUE.md).
+  #   docker compose -f docker-compose.prod.yml --profile respaldo run --rm respaldo
+  respaldo:
+    logging: *logs
+    build: infra/backup
+    image: ciep-respaldo
+    profiles: ['respaldo']
+    restart: 'no'
+    environment:
+      PGHOST: db
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB:-ciep}
+      RESPALDO_AGE_DESTINATARIO: ${RESPALDO_AGE_DESTINATARIO:?Falta RESPALDO_AGE_DESTINATARIO}
+      RESPALDO_REMOTO: ${RESPALDO_REMOTO:-}
+      RESPALDO_DIAS_LOCAL: ${RESPALDO_DIAS_LOCAL:-7}
+      RESPALDO_PING_URL: ${RESPALDO_PING_URL:-}
+      RCLONE_CONFIG_REMOTO_TYPE: s3
+      RCLONE_CONFIG_REMOTO_PROVIDER: ${RESPALDO_S3_PROVEEDOR:-Other}
+      RCLONE_CONFIG_REMOTO_ENDPOINT: ${RESPALDO_S3_ENDPOINT:-}
+      RCLONE_CONFIG_REMOTO_REGION: ${RESPALDO_S3_REGION:-}
+      RCLONE_CONFIG_REMOTO_ACCESS_KEY_ID: ${RESPALDO_S3_ACCESS_KEY:-}
+      RCLONE_CONFIG_REMOTO_SECRET_ACCESS_KEY: ${RESPALDO_S3_SECRET_KEY:-}
+      RCLONE_CONFIG_REMOTO_NO_CHECK_BUCKET: 'true'
+    volumes:
+      - respaldos:/respaldos
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:
+  respaldos:

@@ -1,0 +1,42 @@
+# Proxy inverso y HTTPS (Etapa 9, D-051). Caddy pide y renueva el certificado solo (Let's Encrypt)
+# para {$DOMINIO}; con DOMINIO=localhost usa un certificado interno (pruebas locales).
+# Sin registro de accesos: las direcciones pueden llevar búsquedas con nombres (nada personal en logs).
+{
+	email {$CORREO_ACME}
+	servers {
+		trusted_proxies static private_ranges
+	}
+}
+
+{$DOMINIO} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "no-referrer"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+		Cross-Origin-Opener-Policy "same-origin"
+		-Server
+	}
+
+	@api path /api/* /health
+	handle @api {
+		reverse_proxy api:3000 {
+			header_up X-Forwarded-Proto {scheme}
+		}
+	}
+
+	handle {
+		root * /srv
+		header Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+		# Los archivos de /assets llevan un hash en el nombre; el resto (index.html y las rutas de la app) se revalida.
+		@assets path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		@resto not path /assets/*
+		header @resto Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
+	}
+}

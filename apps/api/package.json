@@ -12,6 +12,7 @@
     "db:migrate": "node --env-file-if-exists=../../.env ../../node_modules/node-pg-migrate/bin/node-pg-migrate.js up -m ../../db/migrations -j sql --migrations-table pgmigrations --database-url-var MIGRATION_DATABASE_URL",
     "db:rollback": "node --env-file-if-exists=../../.env ../../node_modules/node-pg-migrate/bin/node-pg-migrate.js down -m ../../db/migrations -j sql --migrations-table pgmigrations --database-url-var MIGRATION_DATABASE_URL",
     "db:rol-app": "node --env-file-if-exists=../../.env --import tsx ../../db/scripts/crear-rol-app.ts",
+    "db:crear-admin": "node --env-file-if-exists=../../.env --import tsx ../../db/scripts/crear-administrador.ts",
     "db:cifrar-legado": "node --env-file-if-exists=../../.env --import tsx ../../db/scripts/cifrar-legado.ts",
     "db:seed": "node --env-file-if-exists=../../.env --import tsx ../../db/seeds/fase1/index.ts",
     "db:tipos": "node --env-file-if-exists=../../.env ../../node_modules/kysely-codegen/dist/cli/bin.js --dialect postgres --url \"env(MIGRATION_DATABASE_URL)\" --out-file src/core/db/tipos.ts"

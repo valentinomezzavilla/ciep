@@ -19,6 +19,7 @@
     "db:rol-app": "npm run db:rol-app -w @ciep/api",
     "db:cifrar-legado": "npm run db:cifrar-legado -w @ciep/api",
     "db:seed": "npm run db:seed -w @ciep/api",
+    "db:crear-admin": "npm run db:crear-admin -w @ciep/api --",
     "db:tipos": "npm run db:tipos -w @ciep/api",
     "dev:api": "npm run dev -w @ciep/api",
     "dev:web": "npm run dev -w @ciep/web",
