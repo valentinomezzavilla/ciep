@@ -60,8 +60,9 @@ services:
 
   migrate:
     <<: *node-dev
-    command: sh -c "npm run db:migrate && npm run db:rol-app"
+    command: sh -c "npm run db:migrate && npm run db:rol-app && npm run db:cifrar-legado"
     environment:
+      CLINICAL_ENCRYPTION_KEY: ${CLINICAL_ENCRYPTION_KEY:-ZGV2LW9ubHktY2xhdmUtY2xpbmljYS1jaWVwLTMyYnk=}
       MIGRATION_DATABASE_URL: postgres://${POSTGRES_USER:-ciep}:${POSTGRES_PASSWORD:-ciep_dev}@db:5432/${POSTGRES_DB:-ciep}
       APP_DB_USER: ${APP_DB_USER:-ciep_api}
       APP_DB_PASSWORD: ${APP_DB_PASSWORD:-ciep_app_dev}
@@ -78,6 +79,7 @@ services:
       DATABASE_URL: postgres://${APP_DB_USER:-ciep_api}:${APP_DB_PASSWORD:-ciep_app_dev}@db:5432/${POSTGRES_DB:-ciep}
       TOTP_ENCRYPTION_KEY: ${TOTP_ENCRYPTION_KEY:-ZGV2LW9ubHktY2xhdmUtdG90cC1jaWVwLTMyYnl0ZXM=}
       TOTP_ISSUER: ${TOTP_ISSUER:-CIEP}
+      CLINICAL_ENCRYPTION_KEY: ${CLINICAL_ENCRYPTION_KEY:-ZGV2LW9ubHktY2xhdmUtY2xpbmljYS1jaWVwLTMyYnk=}
       APP_URL: ${APP_URL:-http://localhost:5173}
       SMTP_HOST: mailpit
       SMTP_PORT: 1025

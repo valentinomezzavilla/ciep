@@ -46,7 +46,9 @@ export interface Adjunto {
   archivado_en: Timestamp | null;
   archivado_por: string | null;
   categoria: string;
+  cifrado: Generated<boolean>;
   contenido: Buffer | null;
+  entrada_id: string | null;
   id: Generated<string>;
   mime: string | null;
   motivo_archivo: string | null;
@@ -161,6 +163,23 @@ export interface Disponibilidad {
   minuto_desde: number;
   minuto_hasta: number;
   profesional_id: string;
+}
+
+export interface EntradaClinica {
+  actualizada_en: Generated<Timestamp>;
+  archivada_en: Timestamp | null;
+  archivada_por: string | null;
+  creada_en: Generated<Timestamp>;
+  creada_por: string;
+  especialidad_id: string | null;
+  fecha: Timestamp;
+  id: Generated<string>;
+  motivo_archivo: string | null;
+  paciente_id: string;
+  profesional_id: string;
+  tipo: string;
+  turno_id: string | null;
+  version_actual: Generated<number>;
 }
 
 export interface Equipo {
@@ -283,9 +302,20 @@ export interface Pgmigrations {
 
 export interface PlanInicialAdmision {
   admision_id: string;
-  contenido: string;
+  contenido: string | null;
+  migrado_en: Timestamp | null;
   registrado_en: Generated<Timestamp>;
   registrado_por: string;
+}
+
+export interface PlanTerapeutico {
+  actualizado_en: Generated<Timestamp>;
+  creado_en: Generated<Timestamp>;
+  creado_por: string;
+  fecha_revision: Timestamp | null;
+  id: Generated<string>;
+  paciente_id: string;
+  version_actual: Generated<number>;
 }
 
 export interface Portal {
@@ -455,6 +485,26 @@ export interface UsuarioTotp {
   usuario_id: string;
 }
 
+export interface VersionEntrada {
+  autor_id: string;
+  contenido: Buffer;
+  creada_en: Generated<Timestamp>;
+  entrada_id: string;
+  motivo: string | null;
+  numero: number;
+}
+
+export interface VersionPlan {
+  admision_id: string | null;
+  autor_id: string;
+  contenido: Buffer;
+  creada_en: Generated<Timestamp>;
+  fecha_revision: Timestamp | null;
+  motivo: string | null;
+  numero: number;
+  plan_id: string;
+}
+
 export interface VinculoPaciente {
   accede_portal: Generated<boolean>;
   actualizado_en: Generated<Timestamp>;
@@ -484,6 +534,7 @@ export interface DB {
   consentimiento: Consentimiento;
   consultorio: Consultorio;
   disponibilidad: Disponibilidad;
+  entrada_clinica: EntradaClinica;
   equipo: Equipo;
   especialidad: Especialidad;
   evento_auditoria: EventoAuditoria;
@@ -496,6 +547,7 @@ export interface DB {
   persona: Persona;
   pgmigrations: Pgmigrations;
   plan_inicial_admision: PlanInicialAdmision;
+  plan_terapeutico: PlanTerapeutico;
   portal: Portal;
   profesional: Profesional;
   profesional_especialidad: ProfesionalEspecialidad;
@@ -508,5 +560,7 @@ export interface DB {
   turno_participante: TurnoParticipante;
   usuario: Usuario;
   usuario_totp: UsuarioTotp;
+  version_entrada: VersionEntrada;
+  version_plan: VersionPlan;
   vinculo_paciente: VinculoPaciente;
 }

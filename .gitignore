@@ -16,7 +16,7 @@ coverage/
 
 # Datos locales: nunca se versionan
 storage/
-adjuntos/
+/adjuntos/
 backups/
 *.dump
 *.sql.gz

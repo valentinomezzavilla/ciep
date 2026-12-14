@@ -18,6 +18,10 @@ export const CLAVE_TOTP_DE_PRUEBA = Buffer.from('clave-totp-solo-para-pruebas-32
   'base64',
 );
 export const SECRETO_TOTP_DE_PRUEBA = generateSecret();
+/** Clave ficticia del contenido clínico (Etapa 6). */
+export const CLAVE_CLINICA_DE_PRUEBA = Buffer.from('test-clave-clinica-ciep-32bytes!').toString(
+  'base64',
+);
 
 /**
  * Reloj de los tests para el segundo factor: cada código se usa una sola vez, así que antes de
@@ -73,6 +77,7 @@ export function crearContexto(entorno: Record<string, string> = {}): Contexto {
     DATABASE_URL: URL_APP_DE_PRUEBA,
     APP_URL: 'http://localhost:5173',
     TOTP_ENCRYPTION_KEY: CLAVE_TOTP_DE_PRUEBA,
+    CLINICAL_ENCRYPTION_KEY: CLAVE_CLINICA_DE_PRUEBA,
     ...entorno,
   });
   const dbApp = crearDb(config.databaseUrl);

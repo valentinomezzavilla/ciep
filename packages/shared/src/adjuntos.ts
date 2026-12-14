@@ -101,7 +101,12 @@ export const datosConsentimientoSchema = z
 export const crearAdjuntoSchema = z
   .discriminatedUnion('categoria', [
     z.object({ categoria: z.literal('ADMINISTRATIVO'), ...comunes }),
-    z.object({ categoria: z.literal('CLINICO'), ...comunes }),
+    z.object({
+      categoria: z.literal('CLINICO'),
+      ...comunes,
+      /** RF-32: el adjunto clínico puede pertenecer a una entrada del historial (de su autor). */
+      entradaId: z.uuid().optional(),
+    }),
     z.object({
       categoria: z.literal('CONSENTIMIENTO'),
       ...comunes,
@@ -136,6 +141,8 @@ export interface AdjuntoListado {
   archivado: boolean;
   motivoArchivo: string | null;
   consentimiento: ConsentimientoDeAdjunto | null;
+  /** Entrada del historial a la que pertenece (solo clínicos). */
+  entradaId: string | null;
 }
 
 export interface FirmanteConsentimiento {
