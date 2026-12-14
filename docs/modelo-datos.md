@@ -60,8 +60,9 @@ erDiagram
   PACIENTE ||--o{ ENTRADA_CLINICA : tiene
   TURNO ||--o{ ENTRADA_CLINICA : "origina RN-07"
   ENTRADA_CLINICA ||--o{ VERSION_ENTRADA : "RN-08"
-  PACIENTE ||--o{ PLAN_TERAPEUTICO : tiene
-  PLAN_TERAPEUTICO ||--o{ OBJETIVO : contiene
+  PACIENTE ||--o| PLAN_TERAPEUTICO : tiene
+  PLAN_TERAPEUTICO ||--o{ VERSION_PLAN : "RF-33 (objetivos en la versión)"
+  ADMISION ||--o| VERSION_PLAN : "plan inicial"
   ADJUNTO }o--o| ENTRADA_CLINICA : adjunta
   PACIENTE ||--o{ ADJUNTO : "D-043 Adjuntar otros"
   ADJUNTO ||--o| CONSENTIMIENTO : respalda
@@ -211,7 +212,7 @@ Implementado: `persona`, `especialidad`, `profesional`, `profesional_especialida
 - `asignacion_paciente`: paciente, profesional, desde/hasta, usuario responsable y equipo de origen opcional. Unicidad parcial de asignación vigente por paciente/profesional e índice por profesional.
 - `equipo` e `integrante_equipo`: nombre y composición inicial para RF-27; jerarquías y cambios de composición pendientes de Etapa 8. Una asignación de equipo se materializa por integrante conservando su origen; el diagrama general expresa la relación conceptual.
 - `consentimiento`: paciente, persona firmante, tipo, vigencia, usuario/fecha de registro, revocación y motivo. Desde `20261209100000` su archivo vive en `adjunto` (`adjunto_id`, único y obligatorio). `consentimiento_tipo` no se crea: tipos requeridos configurables en JSON.
-- `plan_inicial_admision`: una entrada inicial por admisión con contenido y autor/fecha, accesible solo con permiso clínico. Solo alta/lectura; no reemplaza el futuro plan terapéutico versionado.
+- `plan_inicial_admision`: una entrada inicial por admisión con contenido y autor/fecha, accesible solo con permiso clínico. Desde la Etapa 6 (D-048) el plan inicial es una versión de `plan_terapeutico` con `admision_id`; esta tabla queda como legado (`contenido` nulo y `migrado_en` tras `db:cifrar-legado`) y la aplicación ya no la escribe.
 - `configuracion.admision_consentimientos_requeridos`: lista JSON no vacía de tipos exigidos, inicialmente `["TRATAMIENTO"]`. Sin modificaciones a las matrices de permisos de etapas previas.
 
 ### Ajuste de roles (migración `20261211100000`, D-045)
@@ -236,3 +237,14 @@ Implementado: `persona`, `especialidad`, `profesional`, `profesional_especialida
 - `turno_participante` (A8): PK (turno, paciente), `estado` ACTIVO/QUITADO con motivo, `rango` y `vigente` sincronizados por trigger desde el turno, `EXCLUDE` por paciente (RN-03), llegada, `asistencia` ∈ PRESENTE, AUSENTE_CON_AVISO, AUSENTE_SIN_AVISO, CANCELADO_CENTRO (RN-09) con quién y cuándo, cobertura elegida y **copia** de la cobertura usada (financiador, nombre, plan, afiliado, fecha; A6, D-046 #10).
 - Diferencias con el plan: no hay `turno_historial` (el original reprogramado se conserva y apunta al nuevo, más la auditoría) ni tabla `asistencia` separada (el resultado vive en `turno_participante`; la Etapa 7 suma lo que haga falta para alertas). El horario de la sede es una clave de `configuracion`.
 - Sin DELETE ni TRUNCATE para `ciep_app` en las seis tablas. Claves nuevas de `configuracion`: `agenda_horario_centro` (lunes a viernes 8 a 20, sábado 9 a 13) y `agenda_intervalo_minutos` (15). Recurso de permisos nuevo `configuracion` (ver, editar).
+
+### Etapa 6 · Historial clínico (migración `20261214100000`, D-048)
+
+- `entrada_clinica`: paciente, `tipo` ∈ EVOLUTIVA, INFORME, `turno_id` (obligatorio solo en la evolutiva, CHECK; clave foránea compuesta a `turno_participante`, así el paciente tuvo que estar en ese turno), profesional (ficha del autor), especialidad, `fecha` (día de Córdoba), `version_actual`, `creada_por/en`, `actualizada_en`, archivo con motivo (`archivada_en/por`, `motivo_archivo`, juntos por CHECK). Índice único parcial: una evolutiva vigente por turno y paciente (RN-07).
+- `version_entrada`: PK (entrada, número), `contenido` **cifrado** (título y texto; 30 a 200.000 bytes), autor, fecha y motivo opcional. Solo agregado (RF-34): trigger contra UPDATE y DELETE, sin esos permisos para `ciep_app`.
+- `plan_terapeutico`: uno por paciente (único), `version_actual`, `fecha_revision` vigente, quién y cuándo. `version_plan`: PK (plan, número), `contenido` **cifrado** (resumen y objetivos con estado), fecha de revisión, autor, motivo, `admision_id` (único cuando hay: el plan inicial de esa admisión). Solo agregado, igual que las versiones de entradas.
+- `adjunto`: suma `entrada_id` (solo con categoría CLINICO) y `cifrado`. Con `cifrado` el texto va en base64 del contenido cifrado y `tamano` es el del archivo original (el cifrado agrega 29 bytes); los CHECK cubren los dos formatos mientras quede legado.
+- `plan_inicial_admision`: `contenido` admite nulo, se suma `migrado_en` (CHECK: uno u otro) y `ciep_app` pierde INSERT y UPDATE.
+- `ciep_app` sin DELETE ni TRUNCATE sobre `entrada_clinica`, `plan_terapeutico` y `adjunto` (RN-18).
+- Diferencias con el plan: los objetivos no son tabla propia (viajan cifrados dentro de cada versión del plan, así una versión es una foto completa); el contenido de la entrada vive solo en sus versiones.
+- La bajada de la migración pierde los datos de la Etapa 6; solo sirve en desarrollo.

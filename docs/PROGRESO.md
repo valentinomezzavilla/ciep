@@ -1,8 +1,8 @@
 # PROGRESO
 
-**Fase activa: 1 · Núcleo y portal CENTRO CIEP** · **Etapa actual: 5 · Agenda y turnos (aprobada el 2026-12-14; la Etapa 6 espera "seguí con la etapa 6")**
+**Fase activa: 1 · Núcleo y portal CENTRO CIEP** · **Etapa actual: 6 · Historial clínico (terminada el 2026-12-14; espera "aprobado, seguí con la etapa 7")**
 
-Última actualización: 2026-12-14
+Última actualización: 2026-12-14 (cierre de la Etapa 6)
 
 ## Fases y etapas
 
@@ -18,7 +18,7 @@ Estados: pendiente · en curso · terminada · aprobada.
 | 3 | Profesionales, pacientes, vínculos y coberturas | aprobada (2026-12-08, el usuario autorizó continuar con la 4) |
 | 4 | Admisiones y lista de espera | aprobada (2026-12-11; ajustes "Adjuntar otros" el 2026-12-09 y roles el 2026-12-11) |
 | 5 | Agenda y turnos (con el inicio del módulo Configuración y los lugares, D-046) | aprobada (2026-12-14) |
-| 6 | Historial clínico | pendiente |
+| 6 | Historial clínico | terminada (2026-12-14), pendiente de aprobación |
 | 7 | Asistencia, alertas y notificaciones en la app con outbox | pendiente |
 | 8 | Equipos, organigrama y comunicación | pendiente |
 | 9 | Panel, reportes, respaldo y cierre | pendiente |
@@ -42,7 +42,7 @@ Estados: pendiente · en curso · terminada · aprobada.
 | RF-04 | Cubierto | DAI figura como "Próximamente" (`portal.disponible = false`); el servidor responde `PORTAL_NO_DISPONIBLE` |
 | RF-05 | Cubierto | Crear, editar y desactivar usuarios con acceso y rol por portal; invitación por correo; reenviar invitación; reactivar; reiniciar el segundo factor |
 | RF-06 | Cubierto | Roles editables (crear, editar, archivar) con matriz recurso × acción × alcance; la matriz de la sección 11 está sembrada como datos |
-| RF-07 | Parcial | La base y el servicio están (tabla `acceso_emergencia`, motivo obligatorio, vencimiento configurable, auditado, solo lectura). El endpoint, el control "fuera del caseload" y la notificación al Profesional Líder llegan en las Etapas 6 y 7 (D-027, D-045) |
+| RF-07 | Cubierto, salvo el aviso | Búsqueda con datos mínimos (auditada), pedido con motivo para un paciente fuera del alcance, lectura de historial, versiones, plan y adjuntos clínicos hasta que vence; sin escribir ni exportar (D-048). La notificación al Profesional Líder llega con la outbox de la Etapa 7 |
 | RF-08 | Cubierto | Consulta de auditoría por usuario, paciente, acción, categoría, resultado y fecha (días de Córdoba), paginada |
 | RF-10 | Cubierto | Ficha del profesional: datos personales, matrícula, especialidades, tipo (Centro, DAI o ambos), estado y contacto; vínculo opcional con un usuario |
 | RF-11 | Cubierto | Disponibilidad semanal por franjas; la base impide superposiciones del mismo día |
@@ -56,7 +56,14 @@ Estados: pendiente · en curso · terminada · aprobada.
 | RF-23, RF-24 | Cubiertos | Siete estados, transiciones validadas, historial de solo agregado, fecha, responsable y motivo obligatorio |
 | RF-25 | Cubierto | Lista de espera por prioridad (1 a 5) y antigüedad; repriorización sin perder fecha |
 | RF-26 | Cubierto | Registro de aceptación, firmante y responsable de carga, vigencia, archivo privado y revocación con motivo. Desde D-043 se carga como categoría "Consentimiento" de **Adjuntar otros** |
-| RF-32 | Parcial (D-043) | Adjuntos del paciente: notas, PDF, imágenes, documentos de oficina, texto y audio hasta 20 MB; los clínicos con permiso `historial_clinico` y lectura auditada. El vínculo con evolutivas e informes llega en la Etapa 6 |
+| RF-30 | Cubierto | Cronología del paciente: evolutivas, informes, adjuntos clínicos y cambios del plan, de lo más nuevo a lo más viejo |
+| RF-31 | Cubierto | Evolutiva por sesión y por paciente, ligada al turno finalizado, escrita por quien atendió; informes con título, fecha y especialidad |
+| RF-32 | Cubierto | Adjuntos del paciente (D-043) y, desde la Etapa 6, archivos de una evolutiva o informe (solo el autor); todo lo clínico cifrado en la aplicación (D-048) |
+| RF-33 | Cubierto | Plan terapéutico versionado: resumen, objetivos con estado y fecha de revisión (aviso si venció); el plan inicial de la admisión es su versión con la admisión |
+| RF-34 | Cubierto | Cada edición es una versión nueva con autor, fecha y motivo; versiones de solo agregado en la base |
+| RF-35 | Cubierto | Filtros por fechas, tipo (evolutiva, informe, adjunto, plan), profesional y especialidad; ver archivadas |
+| RF-36 | Cubierto | Ver, crear y editar según permiso del rol y alcance (caseload y equipos que lidera); fuera del alcance 404, sin permiso 403 auditado |
+| RF-37 | Cubierto | PDF armado en el servidor con lo vigente (respeta los filtros) y el plan, auditado como `EXPORTACION` |
 | RF-27 | Cubierto | Asignación individual o equipo mínimo; finalización e historial; activa el caseload |
 | RN-10, RN-12, RN-22 | Cubiertas | Historial inmutable; ingreso requiere todos los tipos vigentes configurados; espera ordenada |
 | RF-28 | Cubierto | Aviso de posible duplicado por documento, con confirmación |
@@ -71,7 +78,10 @@ Estados: pendiente · en curso · terminada · aprobada.
 | RF-46 | Cubierto | Modalidad presencial (con consultorio) o virtual (con enlace https, Google Meet) |
 | RF-47 | Cubierto | Vistas de día, semana y mes; filtros por profesional, consultorio o lugar y paciente; turnos en la ficha del paciente |
 | RF-48 | Cubierto | Check-in del día: llegó (en espera), en atención, finalizado, ausente con o sin aviso |
-| RF-49 | Parcial | Finalizar el turno marca `habilitaEvolutiva` en su detalle; la carga de la evolutiva es de la Etapa 6 (RN-07) |
+| RF-49 | Cubierto | Finalizar el turno habilita la evolutiva: el detalle del turno lleva a cargarla por cada paciente presente y el historial lista las sesiones sin evolutiva |
+| RN-07 | Cubierta | Evolutiva solo sobre un turno finalizado, con el paciente presente, escrita por quien atendió; una vigente por turno y paciente (índice único) |
+| RN-08 | Cubierta (con D-046 #8) | Solo el autor edita, sin plazo; cada edición conserva la anterior |
+| RN-18 | Cubierta | Nada clínico se borra: entradas archivadas con motivo, versiones inmutables, sin DELETE para la aplicación |
 | RN-01 a RN-04 | Cubiertas | `EXCLUDE` por profesional, consultorio (un taller ocupa la sala una vez) y paciente; RN-04 con horario, disponibilidad y licencias |
 | RN-05, RN-06 | Cubiertas | Motivo obligatorio; el original queda `REPROGRAMADO` o `CANCELADO`; ediciones por ocurrencia o serie |
 | RN-09 | Cubierta | Asistencia por paciente: presente, ausente con aviso, ausente sin aviso, cancelado por el centro (no cuenta como falta) |
@@ -81,15 +91,15 @@ Estados: pendiente · en curso · terminada · aprobada.
 | D-046 #1 y #3 | Cubierto (inicio) | Módulo **Configuración** (parámetros de agenda, admisiones y emergencia, tipos de turno) y lugares externos para talleres |
 | A5 | Cubierto | Catálogo de financiadores (con "Particular") y `cobertura_paciente` con vigencia |
 | RN-11 | Cubierta | El ingreso exige fecha de nacimiento y responsable legal vigente para menores; no se acepta firma propia de un menor |
-| RN-15 | Parcial | Asignaciones activan el acceso propio a pacientes, admisiones y consentimientos; finalizar o cerrar la admisión lo revoca. Falta el historial completo (Etapa 6) |
+| RN-15 | Cubierta | Asignaciones (propias y, para el Líder, de su equipo) activan el acceso a pacientes, admisiones, agenda e historial; fuera de eso solo con acceso de emergencia justificado y auditado. Integrantes de un mismo equipo sin Líder: Etapa 8 |
 | RN-16 | Cubierta | Administrativo/Recepción sin permisos clínicos por defecto (test de la matriz) |
-| RN-17 | Cubierta (mecanismo) | Dirección con lectura clínica; `auditarLecturaClinica` registra antes de responder y falla si no puede registrar. Se monta en los endpoints clínicos de la Etapa 6 |
+| RN-17 | Cubierta | Dirección lee todo lo clínico y no escribe; cada lectura de historial, versiones y plan se audita antes de responder (con tests) |
 | RN-21 | Cubierta | Sin rol en un portal no se ingresa a él (`PORTAL_NO_HABILITADO`), validado en el servidor |
 | RNF-01 | Parcial | argon2id para contraseñas; HTTPS se configura en la Etapa 9 |
 | RNF-02 | Cubierto | Sesión en servidor, vence a los 30 min sin actividad (y 12 h absolutas); cierre remoto propio y por Administrador |
 | RNF-03 | Parcial | CSRF, Origin, cabeceras (helmet), consultas parametrizadas, validación zod, límite de intentos, accesos denegados auditados. Revisión OWASP completa antes de cada entrega |
-| RNF-04 | Parcial | El `detalle` de la auditoría y los logs no llevan datos personales ni clínicos (con test). Falta aplicarlo a lo clínico en las Etapas 3 a 6 |
-| RNF-05 | Cubierto (lo existente) | Auditoría de solo agregado: trigger y permisos de base. Registra accesos, cambios de usuarios y roles, segundo factor, denegaciones y consultas a la auditoría. Exportaciones y lecturas clínicas se suman con sus módulos |
+| RNF-04 | Cubierto (Fase 1 hasta acá) | El `detalle` de la auditoría y los logs no llevan datos personales ni clínicos (con tests, también en el historial y la búsqueda de emergencia) |
+| RNF-05 | Cubierto (lo existente) | Auditoría de solo agregado: trigger y permisos de base. Registra accesos, cambios de usuarios y roles, segundo factor, denegaciones y consultas a la auditoría. Desde la Etapa 6, lecturas clínicas, exportaciones, búsquedas y accesos de emergencia |
 | RNF-11 | Parcial | UTC en la base, `America/Argentina/Cordoba` en pantalla (`@ciep/shared/fechas`) |
 | A1 | Cubierto, con cambio | Dirección con lectura clínica; configurable desde la interfaz. Por decisión del usuario (2026-12-01, D-029) el **Administrador tiene todos los permisos, también los clínicos**, en lugar del valor por defecto original |
 | A10 | Cubierto | TOTP obligatorio para Administrador y Dirección, con códigos de respaldo y reinicio por un administrador |
@@ -135,20 +145,21 @@ Los resultados de la Etapa 4 y de sus ajustes están en sus secciones, más abaj
 | `20261201120000_administrador_todos_los_permisos.sql` | El Administrador recibe todos los permisos con alcance "todos" (D-029) |
 | `20261202100000_personas_profesionales_pacientes.sql` | `persona`, `especialidad`, `profesional`, `profesional_especialidad`, `disponibilidad`, `licencia`, `paciente`, `financiador` (con "Particular"), `cobertura_paciente` y `vinculo_paciente`, con `EXCLUDE` contra superposiciones |
 | `20261202100100_permisos_financiadores.sql` | Recurso `financiadores` en la matriz |
+| `20261214100000_historial_clinico.sql` | Etapa 6: `entrada_clinica`, `version_entrada`, `plan_terapeutico`, `version_plan` (versiones de solo agregado), adjuntos con `entrada_id` y `cifrado`, plan inicial como legado; sin DELETE para la aplicación (D-048) |
 | `20261212100000_agenda_y_turnos.sql` | Etapa 5: `lugar`, `consultorio`, `tipo_turno`, `serie_turnos`, `turno`, `turno_participante`, `EXCLUDE` de RN-01 a RN-03, triggers, sin DELETE para la aplicación, claves de agenda en `configuracion` y recurso `configuracion` |
 
 Cambios de entorno: `DATABASE_URL` pasa a ser el usuario `ciep_api` de la aplicación; `MIGRATION_DATABASE_URL` es el dueño (migraciones, seed, tipos). Variables nuevas: `APP_DB_USER`, `APP_DB_PASSWORD`, `TOTP_ENCRYPTION_KEY`, `TOTP_ISSUER`. Comando nuevo: `npm run db:rol-app`. Detalle del modelo: `docs/modelo-datos.md`.
 
 ## Decisiones tomadas
 
-`docs/DECISIONES.md`: D-001 a D-012 (Etapa 0), D-013 a D-020 (Etapa 1) y D-021 a D-029 (Etapa 2; D-021 reemplaza a D-019; D-029 es del 2026-12-01 y modifica D-025 y A1) y D-030 a D-038 (Etapa 3), D-039 a D-042 (Etapa 4) D-043 (ajuste "Adjuntar otros"), D-044 (mantenimiento), D-045 (Profesional Líder y Recepción), D-046 (respuestas para las Etapas 5 a 9) y D-047 (criterios de la agenda, Etapa 5).
+`docs/DECISIONES.md`: D-001 a D-012 (Etapa 0), D-013 a D-020 (Etapa 1) y D-021 a D-029 (Etapa 2; D-021 reemplaza a D-019; D-029 es del 2026-12-01 y modifica D-025 y A1) y D-030 a D-038 (Etapa 3), D-039 a D-042 (Etapa 4) D-043 (ajuste "Adjuntar otros"), D-044 (mantenimiento), D-045 (Profesional Líder y Recepción), D-046 (respuestas para las Etapas 5 a 9), D-047 (criterios de la agenda, Etapa 5) y D-048 (historial clínico, Etapa 6).
 
 ## Pendientes y deuda técnica
 
-- **Antes de usar datos reales:** generar una `TOTP_ENCRYPTION_KEY` y un `APP_DB_PASSWORD` propios (los de `.env.example` son solo de desarrollo), `TRUST_PROXY=1` detrás de Caddy, y completar la Etapa 9 (HTTPS, respaldo). Con la Etapa 2 cerrada el sistema ya cumple los requisitos de auditoría y segundo factor que bloqueaban el uso de datos reales (D-018), pero **sigue siendo solo para datos ficticios hasta la revisión de seguridad de la Etapa 9**.
-- Adjuntos (D-043): cifrado en la aplicación (Etapa 6) y tamaño de base y respaldos con archivos de hasta 20 MB (Etapa 9).
-- RF-07 completo: endpoint y control de caseload (Etapa 6) y notificación al Profesional Líder del equipo (Etapa 7).
-- Caseload (RF-14, RF-27) y asignaciones: implementados en Etapa 4; alcance `propio` en la agenda en la Etapa 5. Historial completo: Etapa 6.
+- **Antes de usar datos reales:** generar una `TOTP_ENCRYPTION_KEY`, una `CLINICAL_ENCRYPTION_KEY` (guardada aparte del servidor y de los respaldos: sin ella lo clínico no se lee) y un `APP_DB_PASSWORD` propios (los de `.env.example` son solo de desarrollo), `TRUST_PROXY=1` detrás de Caddy, y completar la Etapa 9 (HTTPS, respaldo). Con la Etapa 2 cerrada el sistema ya cumple los requisitos de auditoría y segundo factor que bloqueaban el uso de datos reales (D-018), pero **sigue siendo solo para datos ficticios hasta la revisión de seguridad de la Etapa 9**.
+- Adjuntos (D-043): cifrados en la aplicación desde la Etapa 6; tamaño de base y respaldos con archivos de hasta 20 MB (Etapa 9).
+- RF-07: notificación al Profesional Líder del equipo (Etapa 7, outbox).
+- Historial (D-048): sin rotación de la clave clínica (el formato la prevé); el tallerista sin asignación no escribe evolutivas; el PDF no incluye adjuntos (solo sus nombres) ni versiones anteriores; sin búsqueda por texto dentro del contenido (está cifrado).
 - Agenda (D-047): cerrar una admisión no cancela los turnos futuros; llegada, inicio y fin solo el día del turno (un turno de un día pasado que quedó en atención se cierra con la Etapa 7); el Profesional no cancela (matriz, ver faltantes). La integración con un calendario externo (D-046 #6) no se hizo. Listados de agenda hasta 62 días por consulta.
 - Sin edición de un vínculo o cobertura más allá de marcas, contacto y finalizar desde la pantalla (la API acepta más cambios).
 - Especialidades y financiadores del seed son ficticios y provisorios hasta que CIEP responda.
@@ -166,7 +177,26 @@ Cambios de entorno: `DATABASE_URL` pasa a ser el usuario `ciep_api` de la aplica
 
 ## Próxima tarea concreta
 
-Etapa 5 aprobada por el usuario el 2026-12-14. No iniciar la Etapa 6 hasta que el usuario escriba "seguí con la etapa 6". Próxima: historial clínico (evolutivas siempre editables con versionado, D-046 #8; informes; plan terapéutico; adjuntos clínicos cifrados; acceso de emergencia completo, RF-07), sobre los turnos finalizados (RN-07).
+Etapa 6 terminada el 2026-12-14. No iniciar la Etapa 7 hasta que el usuario escriba "aprobado, seguí con la etapa 7". Próxima: asistencia, alertas y notificaciones en la app con outbox (incluye el aviso del acceso de emergencia al Profesional Líder y el cierre de turnos de días pasados).
+
+## Cierre de la Etapa 6 (2026-12-14)
+
+- **Qué se hizo:** historial clínico del Centro (RF-30 a RF-37), acceso de emergencia completo salvo el aviso (RF-07), RF-49, RN-07, RN-08 con D-046 #8, RN-15 a RN-18, y cifrado de lo clínico en la aplicación. Criterios en D-048.
+- **API:** `/pacientes/:id/historial` (cronología con filtros), `POST /entradas`, `PUT /entradas/:id`, `POST /entradas/:id/archivar`, `GET /entradas/:id/versiones`, `GET /pdf`, `GET|PUT /plan`, `GET /plan/versiones/:n`, `POST /emergencia`; `/historial/emergencia/pacientes?q=` y `/historial/emergencia/vigentes`. Los adjuntos clínicos aceptan `entradaId` y todos los adjuntos se guardan cifrados. El plan inicial de la admisión se guarda como versión del plan (misma API).
+- **Web:** pantalla **Historial clínico** del paciente (botón en la ficha): sesiones sin evolutiva, plan terapéutico con versiones, cronología con filtros, nueva evolutiva o informe, editar (versión nueva), ver versiones, adjuntar archivo, archivar, exportar PDF y aviso de emergencia. Pantalla **Acceso de emergencia** (desde el inicio, para alcance propio). El detalle de un turno finalizado lleva a cargar la evolutiva de cada paciente presente.
+- **Seed:** Tomás De Prueba con tres sesiones pasadas (dos con evolutiva y una pendiente), un informe y un plan con dos objetivos; todo ficticio y cifrado.
+- **Migración:** `20261214100000_historial_clinico.sql`, probada subida, bajada y subida en PostgreSQL 16; tipos regenerados. **Variable nueva:** `CLINICAL_ENCRYPTION_KEY` (32 bytes en base64, distinta de la de TOTP). **Comando nuevo:** `npm run db:cifrar-legado` (Docker Compose lo corre después de migrar). **Dependencia nueva:** `pdfkit`.
+- **Corrección de repositorio:** la regla `adjuntos/` del `.gitignore` (pensada para archivos locales) ignoraba `apps/api/src/modules/adjuntos`, que no estaba subido desde la Etapa 4. Se ancló a la raíz (`/adjuntos/`) y el módulo quedó versionado.
+- **Pruebas (PostgreSQL 16 local, 2026-12-14):** API **269/269** (18 nuevas en `historial.test.ts`: RN-07 con quien atendió y paciente presente, sin ficha, informes, RN-08 sin plazo y solo el autor, versiones inmutables también para el dueño de la base, RN-18 sin DELETE, RN-15 fuera del caseload, RN-16 Recepción, RN-17 Dirección, emergencia completa y vencida, filtros, PDF auditado, plan versionado, plan inicial y su legado, adjuntos cifrados y descarga, comando de legado idempotente). Las 251 anteriores siguen pasando. Shared **14/14**. `npm run lint`, `npm run typecheck`, `npm run format:check` y `npm run build`: sin errores.
+- **Navegador (Chromium con Playwright, sin Docker):** `profesional@ciep.example` abre el historial de Tomás, carga la evolutiva pendiente, edita el informe (versión 2 con motivo) y ve sus versiones, actualiza el plan con un objetivo nuevo, filtra por tipo y exporta el PDF (se revisó su texto: fechas correctas). Después pide acceso de emergencia a Carla (fuera de su caseload) y ve el aviso de solo lectura. También en pantalla de celular. El recorrido encontró y se corrigió un error: el PDF mostraba las fechas un día antes. No se recorrieron a mano archivar, adjuntar un archivo a una entrada ni la vista de Dirección (los cubren los tests de la API).
+
+### Cómo probar la Etapa 6
+
+1. Agregar `CLINICAL_ENCRYPTION_KEY` al `.env` (copiarla de `.env.example`), `npm run db:migrate`, `npm run db:rol-app`, `npm run db:cifrar-legado`, `npm run db:seed`; reiniciar API y web.
+2. `profesional@ciep.example` → **Pacientes** → Tomás → **Historial clínico**: **Cargar evolutiva** en la sesión pendiente; **Editar** una entrada y abrir "ver las N versiones"; **Actualizar plan** (agregar un objetivo) y "Versiones anteriores"; filtrar por tipo o fechas; **Exportar PDF**.
+3. **Inicio** → **Acceso de emergencia al historial** → buscar "Carla" → **Pedir acceso** con un motivo: lectura sin botones de escribir ni exportar.
+4. `direccion@ciep.example` (segundo factor): abre el historial de Tomás en lectura. `recepcion@ciep.example`: la ficha no muestra "Historial clínico".
+5. `admin@ciep.example` → **Auditoría**: lecturas clínicas, exportación, entradas creadas y editadas, búsqueda y acceso de emergencia, sin contenido en el detalle.
 
 ## Cierre de la Etapa 5 (2026-12-11)
 

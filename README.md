@@ -41,6 +41,16 @@ Usuarios de ejemplo (todos con la contraseña `SEED_PASSWORD` de tu `.env`): `ad
 
 ## Comandos
 
+### Etapa 6: historial clínico
+
+Después de actualizar: agregá a tu `.env` la variable nueva `CLINICAL_ENCRYPTION_KEY` (copiala de `.env.example`; en producción generá una propia con `openssl rand -base64 32` y guardala aparte del servidor y de los respaldos: sin ella lo clínico no se puede leer). Luego `npm run db:migrate`, `npm run db:rol-app`, `npm run db:cifrar-legado` (cifra lo que quedó en claro de etapas anteriores; Compose ya lo corre) y `npm run db:seed`; reiniciá API/web si ya estaban levantadas. En CENTRO:
+
+- En la ficha del paciente, **Historial clínico**: sesiones sin evolutiva, plan terapéutico con versiones, cronología con filtros (fechas, tipo, profesional, especialidad), nueva evolutiva o informe, editar (cada cambio es una versión nueva), ver versiones, adjuntar archivos a una entrada, archivar con motivo y exportar PDF. Cada lectura y cada exportación quedan en la auditoría.
+- **Acceso de emergencia al historial** (en el inicio, para quien ve solo su caseload): buscar un paciente de fuera, indicar el motivo y leer su historial hasta que vence, sin escribir ni exportar.
+- En el detalle de un turno finalizado, **Cargar evolutiva** para cada paciente presente.
+
+El seed suma a Tomás tres sesiones pasadas (una sin evolutiva), un informe y un plan. Recorrido y resultados: [PROGRESO](docs/PROGRESO.md#cierre-de-la-etapa-6-2026-12-14).
+
 ### Etapa 5: agenda y turnos
 
 Después de actualizar: `npm run db:migrate`, `npm run db:rol-app`, `npm run db:seed`; reiniciá API/web si ya estaban levantadas. En CENTRO:
@@ -69,6 +79,7 @@ Recorrido y resultados de validación: [PROGRESO](docs/PROGRESO.md#cierre-de-la-
 | `npm run dev:api` / `npm run dev:web`                         | API y web en tu máquina                                                                                                                              |
 | `npm run db:migrate`                                          | Aplica las migraciones pendientes de `db/migrations` (con el usuario dueño de la base)                                                               |
 | `npm run db:rol-app`                                          | Crea o actualiza el usuario de base de la API (`ciep_api`), sin permiso para modificar la auditoría. Se corre después de migrar (Compose ya lo hace) |
+| `npm run db:cifrar-legado`                                    | Cifra los adjuntos y planes iniciales que quedaron en claro de etapas anteriores (idempotente; Compose lo corre después de migrar)                   |
 | `npm run db:tipos`                                            | Regenera los tipos de Kysely desde la base                                                                                                           |
 | `npm run db:seed`                                             | Carga los datos ficticios de la Fase 1                                                                                                               |
 | `npm test`                                                    | Tests (necesita `db_test` levantada: `npm run dev:infra`)                                                                                            |
