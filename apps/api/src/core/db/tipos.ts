@@ -70,6 +70,19 @@ export interface Admision {
   prioridad: Generated<number>;
 }
 
+export interface Alerta {
+  abierta_en: Generated<Timestamp>;
+  cerrada_en: Timestamp | null;
+  cerrada_por: string | null;
+  cierre: string | null;
+  estado: Generated<string>;
+  id: Generated<string>;
+  motivo_cierre: string | null;
+  paciente_id: string;
+  regla_id: string;
+  valor: number;
+}
+
 export interface AsignacionPaciente {
   desde: Generated<Timestamp>;
   equipo_id: string | null;
@@ -224,6 +237,16 @@ export interface Financiador {
   tipo: string;
 }
 
+export interface GestionAlerta {
+  alerta_id: string;
+  id: string;
+  medio: string;
+  realizada_en: Timestamp;
+  registrada_en: Generated<Timestamp>;
+  registrada_por: string;
+  resultado: Buffer;
+}
+
 export interface IntegranteEquipo {
   equipo_id: string;
   es_lider: Generated<boolean>;
@@ -254,6 +277,28 @@ export interface Lugar {
    */
   sede_id: string | null;
   tipo: string;
+}
+
+export interface Notificacion {
+  canal: Generated<string>;
+  clave_idempotencia: string;
+  contacto_externo: string | null;
+  creada_en: Generated<Timestamp>;
+  cuerpo: string | null;
+  enlace: string | null;
+  enviada_en: Timestamp | null;
+  estado: Generated<string>;
+  id: Generated<string>;
+  intentos: Generated<number>;
+  leida_en: Timestamp | null;
+  paciente_id: string | null;
+  proximo_intento_en: Generated<Timestamp>;
+  recurso: string | null;
+  recurso_id: string | null;
+  tipo: string;
+  titulo: string;
+  ultimo_error: string | null;
+  usuario_id: string | null;
 }
 
 export interface Paciente {
@@ -349,6 +394,19 @@ export interface ProfesionalEspecialidad {
   profesional_id: string;
 }
 
+export interface ReglaAlerta {
+  activa: Generated<boolean>;
+  actualizada_en: Generated<Timestamp>;
+  actualizada_por: string | null;
+  creada_en: Generated<Timestamp>;
+  creada_por: string | null;
+  cuenta_ausencias_con_aviso: Generated<boolean>;
+  id: Generated<string>;
+  nombre: string;
+  tipo: string;
+  umbral: number;
+}
+
 export interface Rol {
   activo: Generated<boolean>;
   codigo: string;
@@ -390,6 +448,13 @@ export interface Sesion {
   ultima_actividad_en: Generated<Timestamp>;
   user_agent: string | null;
   usuario_id: string;
+}
+
+export interface TareaDiaria {
+  fecha: Timestamp;
+  iniciada_en: Generated<Timestamp>;
+  tarea: string;
+  terminada_en: Timestamp | null;
 }
 
 export interface TipoTurno {
@@ -525,6 +590,7 @@ export interface DB {
   acceso_usuario: AccesoUsuario;
   adjunto: Adjunto;
   admision: Admision;
+  alerta: Alerta;
   asignacion_paciente: AsignacionPaciente;
   cambio_estado_admision: CambioEstadoAdmision;
   cobertura_paciente: CoberturaPaciente;
@@ -539,9 +605,11 @@ export interface DB {
   especialidad: Especialidad;
   evento_auditoria: EventoAuditoria;
   financiador: Financiador;
+  gestion_alerta: GestionAlerta;
   integrante_equipo: IntegranteEquipo;
   licencia: Licencia;
   lugar: Lugar;
+  notificacion: Notificacion;
   paciente: Paciente;
   permiso: Permiso;
   persona: Persona;
@@ -551,10 +619,12 @@ export interface DB {
   portal: Portal;
   profesional: Profesional;
   profesional_especialidad: ProfesionalEspecialidad;
+  regla_alerta: ReglaAlerta;
   rol: Rol;
   rol_permiso: RolPermiso;
   serie_turnos: SerieTurnos;
   sesion: Sesion;
+  tarea_diaria: TareaDiaria;
   tipo_turno: TipoTurno;
   turno: Turno;
   turno_participante: TurnoParticipante;

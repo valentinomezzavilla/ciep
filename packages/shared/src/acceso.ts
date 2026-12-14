@@ -30,6 +30,10 @@ export const RECURSOS = {
   ASISTENCIA: 'asistencia',
   CONSULTORIOS: 'consultorios',
   CONFIGURACION: 'configuracion',
+  ALERTAS: 'alertas',
+  REGLAS_ALERTA: 'reglas_alerta',
+  EQUIPOS: 'equipos',
+  MENSAJES: 'mensajes',
 } as const;
 
 export const LARGO_MIN_PASSWORD = 12;

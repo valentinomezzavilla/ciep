@@ -22,6 +22,7 @@ import type { Db } from '../../core/db';
 import type { DB } from '../../core/db/tipos';
 import { ErrorApp, noEncontrado } from '../../core/http/errores';
 import { diasEntre, enCordoba, instanteCordoba, sumarDias } from '../../core/time';
+import { evaluarPaciente } from '../alertas/evaluacion';
 import {
   conflictoDe,
   contextoDeAgenda,
@@ -978,8 +979,11 @@ export async function cancelarTurno(
         .where('estado', '=', 'ACTIVO')
         .execute();
       if (datos.origen === 'PACIENTE')
-        for (const p of pacientes)
+        for (const p of pacientes) {
           await copiarCobertura(trx, o.id, p.id, enCordoba(o.inicio).fecha);
+          // RN-13: una ausencia con aviso ya ocurrida se evalúa enseguida (las futuras, cuando llegue el día).
+          await evaluarPaciente(trx, p.id, 'asistencia');
+        }
       await auditar(trx, {
         accion: 'TURNO_CANCELADO',
         actor,
@@ -1189,7 +1193,14 @@ export async function finalizarTurno(
   alcance: FiltroProfesionales,
 ): Promise<void> {
   const t = await cargarTurno(db, id, alcance);
-  if (t.estado !== 'EN_ATENCION') throw estadoInvalido('Solo se finaliza un turno en atención');
+  // D-049: un turno de un día pasado que quedó sin cerrar se puede finalizar después (asistencia tardía).
+  const tardio = enCordoba(t.inicio).fecha < enCordoba(new Date()).fecha;
+  if (!(t.estado === 'EN_ATENCION' || (tardio && ['PROGRAMADO', 'EN_ESPERA'].includes(t.estado))))
+    throw estadoInvalido(
+      tardio
+        ? 'Ese turno ya tiene la asistencia registrada'
+        : 'Solo se finaliza un turno en atención',
+    );
   const atendio = datos.profesionalAtendioId ?? t.profesional_id;
   if (atendio !== t.profesional_id) await exigirProfesionalActivo(db, atendio);
   const participantes = await db
@@ -1204,7 +1215,7 @@ export async function finalizarTurno(
   const resultados = participantes.map((p) => ({
     pacienteId: p.paciente_id,
     resultado: (datos.asistencias?.find((a) => a.pacienteId === p.paciente_id)?.resultado ??
-      (p.llegada_en || t.modalidad === 'VIRTUAL'
+      (p.llegada_en || t.modalidad === 'VIRTUAL' || tardio
         ? 'PRESENTE'
         : 'AUSENTE_SIN_AVISO')) as ResultadoAsistencia,
   }));
@@ -1244,8 +1255,14 @@ export async function finalizarTurno(
       recurso: 'asistencia',
       recursoId: id,
       pacienteId: resultados.length === 1 ? resultados[0]!.pacienteId : undefined,
-      detalle: { profesionalAtendioId: atendio, participantes: resultados.length },
+      detalle: {
+        profesionalAtendioId: atendio,
+        participantes: resultados.length,
+        ...(t.estado !== 'EN_ATENCION' && { tardio: true }),
+      },
     });
+    // RN-13: las reglas de alerta se evalúan tras cada registro de asistencia, en la misma transacción.
+    for (const r of resultados) await evaluarPaciente(trx, r.pacienteId, 'asistencia');
   });
 }
 
@@ -1299,5 +1316,6 @@ export async function registrarAusencia(
       pacienteId: paciente?.id,
       detalle: { conAviso },
     });
+    if (paciente) await evaluarPaciente(trx, paciente.id, 'asistencia');
   });
 }

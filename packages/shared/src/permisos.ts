@@ -312,6 +312,12 @@ export const ACCIONES_AUDITORIA = {
     categoria: 'EMERGENCIA',
     etiqueta: 'Búsqueda de pacientes para acceso de emergencia',
   },
+  ALERTA_ABIERTA: { categoria: 'CAMBIO', etiqueta: 'Alerta de asistencia abierta' },
+  ALERTA_CERRADA: { categoria: 'CAMBIO', etiqueta: 'Alerta de asistencia cerrada' },
+  ALERTA_GESTION: { categoria: 'CAMBIO', etiqueta: 'Gestión de una alerta registrada' },
+  ALERTA_CONSULTADA: { categoria: 'ACCESO', etiqueta: 'Alerta y sus gestiones consultadas' },
+  REGLA_ALERTA_CREADA: { categoria: 'CAMBIO', etiqueta: 'Regla de alerta creada' },
+  REGLA_ALERTA_EDITADA: { categoria: 'CAMBIO', etiqueta: 'Regla de alerta editada' },
 } as const satisfies Record<string, { categoria: CategoriaAuditoria; etiqueta: string }>;
 export type AccionAuditoria = keyof typeof ACCIONES_AUDITORIA;
 

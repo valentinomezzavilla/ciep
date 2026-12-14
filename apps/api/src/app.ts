@@ -7,6 +7,12 @@ import { manejarErrores, rutaNoEncontrada } from './core/http/errores';
 import { logDePeticiones } from './core/http/logger';
 import { guardaOrigen } from './core/http/middleware';
 import { rutasAuth } from './modules/acceso/auth.routes';
+import {
+  rutasAlertas,
+  rutasAsistenciaPaciente,
+  rutasReglasAlerta,
+} from './modules/alertas/alertas.routes';
+import { rutasNotificaciones } from './modules/notificaciones/notificaciones.routes';
 import { rutasAdjuntos } from './modules/adjuntos/adjuntos.routes';
 import { rutasAdmisiones } from './modules/admisiones/admisiones.routes';
 import { rutasLugares } from './modules/agenda/lugares.routes';
@@ -62,6 +68,7 @@ export function crearApp(deps: Deps): Express {
   api.use('/profesionales', rutasProfesionales(deps));
   api.use('/pacientes/:pacienteId/historial', rutasHistorial(deps));
   api.use('/historial/emergencia', rutasEmergencia(deps));
+  api.use('/pacientes/:pacienteId/asistencia', rutasAsistenciaPaciente(deps));
   api.use('/pacientes/:pacienteId', rutasAdjuntos(deps));
   api.use('/pacientes', rutasPacientes(deps));
   api.use('/admisiones', rutasAdmisiones(deps));
@@ -69,6 +76,9 @@ export function crearApp(deps: Deps): Express {
   api.use('/agenda', rutasAgenda(deps));
   api.use('/turnos', rutasTurnos(deps));
   api.use('/configuracion', rutasConfiguracion(deps));
+  api.use('/alertas', rutasAlertas(deps));
+  api.use('/reglas-alerta', rutasReglasAlerta(deps));
+  api.use('/notificaciones', rutasNotificaciones(deps));
   api.use('/', rutasCatalogos(deps));
 
   app.get('/health', salud(deps));

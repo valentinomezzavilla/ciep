@@ -164,133 +164,144 @@ export async function cambiarEstado(
   datos: z.infer<typeof cambiarAdmisionSchema>,
   actor: Actor,
 ) {
-  await db.transaction().execute(async (trx) => {
-    const previa = await trx
-      .selectFrom('admision')
-      .select('paciente_id')
-      .where('id', '=', id)
-      .executeTakeFirst();
-    if (!previa) throw noEncontrado('No se encontró la admisión');
-    await bloquearPaciente(trx, previa.paciente_id);
-    const a = await trx
-      .selectFrom('admision')
-      .selectAll()
-      .where('id', '=', id)
-      .forUpdate()
+  await db.transaction().execute((trx) => aplicarCambioDeEstado(trx, id, datos, actor));
+}
+
+/**
+ * Cambio de estado dentro de una transacción ajena (por ejemplo, la baja por abandono desde una
+ * alerta, RF-56): el cambio, su historial y la auditoría quedan en la misma transacción.
+ */
+export async function aplicarCambioDeEstado(
+  trx: Db,
+  id: string,
+  datos: z.infer<typeof cambiarAdmisionSchema>,
+  actor: Actor,
+) {
+  const previa = await trx
+    .selectFrom('admision')
+    .select('paciente_id')
+    .where('id', '=', id)
+    .executeTakeFirst();
+  if (!previa) throw noEncontrado('No se encontró la admisión');
+  await bloquearPaciente(trx, previa.paciente_id);
+  const a = await trx
+    .selectFrom('admision')
+    .selectAll()
+    .where('id', '=', id)
+    .forUpdate()
+    .executeTakeFirstOrThrow();
+  if (!TRANSICIONES_ADMISION[a.estado as EstadoAdmision].includes(datos.estado))
+    throw conflicto('Ese cambio de estado no está permitido');
+  if (datos.estado === 'INGRESO') {
+    const persona = await trx
+      .selectFrom('persona')
+      .select(
+        sql<boolean>`fecha_nacimiento IS NOT NULL AND fecha_nacimiento <= (now() at time zone 'America/Argentina/Cordoba')::date`.as(
+          'conFecha',
+        ),
+      )
+      .where('id', '=', a.paciente_id)
       .executeTakeFirstOrThrow();
-    if (!TRANSICIONES_ADMISION[a.estado as EstadoAdmision].includes(datos.estado))
-      throw conflicto('Ese cambio de estado no está permitido');
-    if (datos.estado === 'INGRESO') {
-      const persona = await trx
-        .selectFrom('persona')
-        .select(
-          sql<boolean>`fecha_nacimiento IS NOT NULL AND fecha_nacimiento <= (now() at time zone 'America/Argentina/Cordoba')::date`.as(
-            'conFecha',
-          ),
-        )
-        .where('id', '=', a.paciente_id)
-        .executeTakeFirstOrThrow();
-      if (!persona.conFecha) throw conflicto('Completá la fecha de nacimiento antes del ingreso');
-      const menor = await trx
-        .selectFrom('persona')
-        .select(
-          sql<boolean>`fecha_nacimiento + interval '18 years' > (now() at time zone 'America/Argentina/Cordoba')::date`.as(
-            'menor',
-          ),
-        )
-        .where('id', '=', a.paciente_id)
-        .executeTakeFirstOrThrow();
-      if (menor.menor) {
-        const legal = await trx
-          .selectFrom('vinculo_paciente')
-          .select('id')
-          .where('paciente_id', '=', a.paciente_id)
-          .where('es_responsable_legal', '=', true)
-          .where(
-            sql<boolean>`desde <= (now() at time zone 'America/Argentina/Cordoba')::date AND (hasta IS NULL OR hasta >= (now() at time zone 'America/Argentina/Cordoba')::date)`,
-          )
-          .executeTakeFirst();
-        if (!legal) throw conflicto('El menor necesita un responsable legal vigente');
-      }
-      const consentimientos = await trx
-        .selectFrom('consentimiento')
-        .select('tipo')
+    if (!persona.conFecha) throw conflicto('Completá la fecha de nacimiento antes del ingreso');
+    const menor = await trx
+      .selectFrom('persona')
+      .select(
+        sql<boolean>`fecha_nacimiento + interval '18 years' > (now() at time zone 'America/Argentina/Cordoba')::date`.as(
+          'menor',
+        ),
+      )
+      .where('id', '=', a.paciente_id)
+      .executeTakeFirstOrThrow();
+    if (menor.menor) {
+      const legal = await trx
+        .selectFrom('vinculo_paciente')
+        .select('id')
         .where('paciente_id', '=', a.paciente_id)
-        .where('revocado_en', 'is', null)
+        .where('es_responsable_legal', '=', true)
         .where(
           sql<boolean>`desde <= (now() at time zone 'America/Argentina/Cordoba')::date AND (hasta IS NULL OR hasta >= (now() at time zone 'America/Argentina/Cordoba')::date)`,
         )
-        .execute();
-      const configuracion = await trx
-        .selectFrom('configuracion')
-        .select('valor')
-        .where('clave', '=', 'admision_consentimientos_requeridos')
         .executeTakeFirst();
-      const tipos = configuracion?.valor;
-      if (
-        !Array.isArray(tipos) ||
-        !tipos.length ||
-        tipos.some((t) => typeof t !== 'string' || !t.trim())
-      )
-        throw conflicto('La configuración de consentimientos requeridos es inválida');
-      const vigentes = new Set(consentimientos.map((c) => c.tipo.trim().toUpperCase()));
-      if (tipos.some((t) => !vigentes.has((t as string).trim().toUpperCase())))
-        throw conflicto('Registrá cada consentimiento vigente requerido antes del ingreso');
-      const asignado = await trx
-        .selectFrom('asignacion_paciente as ap')
-        .innerJoin('profesional as p', 'p.persona_id', 'ap.profesional_id')
-        .select('ap.id')
-        .where('ap.paciente_id', '=', a.paciente_id)
-        .where('ap.hasta', 'is', null)
-        .where('p.estado', '=', 'ACTIVO')
-        .executeTakeFirst();
-      if (!asignado) throw conflicto('Asigná un profesional activo antes del ingreso');
-      // D-048: el plan inicial vive como versión del plan (o en la tabla de la Etapa 4 hasta migrarlo).
-      const plan =
-        (await trx
-          .selectFrom('version_plan')
-          .select('admision_id')
-          .where('admision_id', '=', id)
-          .executeTakeFirst()) ??
-        (await trx
-          .selectFrom('plan_inicial_admision')
-          .select('admision_id')
-          .where('admision_id', '=', id)
-          .executeTakeFirst());
-      if (!plan) throw conflicto('Registrá el plan inicial antes del ingreso');
+      if (!legal) throw conflicto('El menor necesita un responsable legal vigente');
     }
-    await trx
-      .updateTable('admision')
-      .set({
-        estado: datos.estado,
-        prioridad: datos.prioridad,
-        espera_desde: datos.estado === 'LISTA_ESPERA' ? sql<Date>`now()` : a.espera_desde,
-      })
-      .where('id', '=', id)
+    const consentimientos = await trx
+      .selectFrom('consentimiento')
+      .select('tipo')
+      .where('paciente_id', '=', a.paciente_id)
+      .where('revocado_en', 'is', null)
+      .where(
+        sql<boolean>`desde <= (now() at time zone 'America/Argentina/Cordoba')::date AND (hasta IS NULL OR hasta >= (now() at time zone 'America/Argentina/Cordoba')::date)`,
+      )
       .execute();
+    const configuracion = await trx
+      .selectFrom('configuracion')
+      .select('valor')
+      .where('clave', '=', 'admision_consentimientos_requeridos')
+      .executeTakeFirst();
+    const tipos = configuracion?.valor;
+    if (
+      !Array.isArray(tipos) ||
+      !tipos.length ||
+      tipos.some((t) => typeof t !== 'string' || !t.trim())
+    )
+      throw conflicto('La configuración de consentimientos requeridos es inválida');
+    const vigentes = new Set(consentimientos.map((c) => c.tipo.trim().toUpperCase()));
+    if (tipos.some((t) => !vigentes.has((t as string).trim().toUpperCase())))
+      throw conflicto('Registrá cada consentimiento vigente requerido antes del ingreso');
+    const asignado = await trx
+      .selectFrom('asignacion_paciente as ap')
+      .innerJoin('profesional as p', 'p.persona_id', 'ap.profesional_id')
+      .select('ap.id')
+      .where('ap.paciente_id', '=', a.paciente_id)
+      .where('ap.hasta', 'is', null)
+      .where('p.estado', '=', 'ACTIVO')
+      .executeTakeFirst();
+    if (!asignado) throw conflicto('Asigná un profesional activo antes del ingreso');
+    // D-048: el plan inicial vive como versión del plan (o en la tabla de la Etapa 4 hasta migrarlo).
+    const plan =
+      (await trx
+        .selectFrom('version_plan')
+        .select('admision_id')
+        .where('admision_id', '=', id)
+        .executeTakeFirst()) ??
+      (await trx
+        .selectFrom('plan_inicial_admision')
+        .select('admision_id')
+        .where('admision_id', '=', id)
+        .executeTakeFirst());
+    if (!plan) throw conflicto('Registrá el plan inicial antes del ingreso');
+  }
+  await trx
+    .updateTable('admision')
+    .set({
+      estado: datos.estado,
+      prioridad: datos.prioridad,
+      espera_desde: datos.estado === 'LISTA_ESPERA' ? sql<Date>`now()` : a.espera_desde,
+    })
+    .where('id', '=', id)
+    .execute();
+  await trx
+    .insertInto('cambio_estado_admision')
+    .values({
+      admision_id: id,
+      estado: datos.estado,
+      motivo: datos.motivo,
+      responsable_id: actor.usuarioId!,
+    })
+    .execute();
+  if (['ALTA', 'BAJA', 'DERIVACION'].includes(datos.estado))
     await trx
-      .insertInto('cambio_estado_admision')
-      .values({
-        admision_id: id,
-        estado: datos.estado,
-        motivo: datos.motivo,
-        responsable_id: actor.usuarioId!,
-      })
+      .updateTable('asignacion_paciente')
+      .set({ hasta: sql<Date>`now()` })
+      .where('paciente_id', '=', a.paciente_id)
+      .where('hasta', 'is', null)
       .execute();
-    if (['ALTA', 'BAJA', 'DERIVACION'].includes(datos.estado))
-      await trx
-        .updateTable('asignacion_paciente')
-        .set({ hasta: sql<Date>`now()` })
-        .where('paciente_id', '=', a.paciente_id)
-        .where('hasta', 'is', null)
-        .execute();
-    await auditar(trx, {
-      accion: 'ADMISION_ESTADO',
-      actor,
-      recurso: 'admisiones',
-      recursoId: id,
-      pacienteId: a.paciente_id,
-      detalle: { estadoAnterior: a.estado, estado: datos.estado },
-    });
+  await auditar(trx, {
+    accion: 'ADMISION_ESTADO',
+    actor,
+    recurso: 'admisiones',
+    recursoId: id,
+    pacienteId: a.paciente_id,
+    detalle: { estadoAnterior: a.estado, estado: datos.estado },
   });
 }

@@ -2,6 +2,8 @@ import { sql } from 'kysely';
 import { auditar, type Actor } from '../../core/audit/auditoria';
 import type { Db } from '../../core/db';
 import { ErrorApp } from '../../core/http/errores';
+import { notificar, usuariosConPermiso } from '../notificaciones/notificaciones.service';
+import { responsablesDelPaciente } from '../pacientes/alcance';
 
 const MINUTOS_POR_DEFECTO = 120;
 export const LARGO_MIN_MOTIVO = 10;
@@ -24,8 +26,8 @@ async function minutosDeAcceso(db: Db): Promise<number> {
  * El motivo es obligatorio; el acceso vence solo y NUNCA habilita edición. Queda auditado con
  * usuario, paciente, fecha, hora e IP en la misma transacción.
  *
- * Etapas posteriores: la Etapa 6 lo expone en la API y verifica que el paciente esté fuera del caseload;
- * la Etapa 7 notifica al Profesional Líder por la bandeja de salida (A3/A4).
+ * Avisa en la app, en la misma transacción (A3/A4), a los Profesionales Líderes de los equipos del
+ * paciente (D-045); si no tiene equipo con Líder, a quienes pueden consultar la auditoría (Etapa 7).
  */
 export async function concederAccesoEmergencia(
   db: Db,
@@ -65,6 +67,35 @@ export async function concederAccesoEmergencia(
       recursoId: fila.id,
       pacienteId: datos.pacienteId,
       detalle: { minutos },
+    });
+    // La ruta ya verificó que el paciente exista; sin ficha no hay a quién avisar.
+    const paciente = await trx
+      .selectFrom('paciente')
+      .select('persona_id')
+      .where('persona_id', '=', datos.pacienteId)
+      .executeTakeFirst();
+    if (!paciente) return { id: fila.id, venceEn: fila.expira_en };
+    const { lideres } = await responsablesDelPaciente(trx, datos.pacienteId);
+    let destinatarios = lideres.filter((id) => id !== usuarioId);
+    if (!destinatarios.length)
+      destinatarios = (await usuariosConPermiso(trx, 'auditoria', 'ver')).filter(
+        (id) => id !== usuarioId,
+      );
+    const quien = await trx
+      .selectFrom('usuario')
+      .select(['nombre', 'apellido'])
+      .where('id', '=', usuarioId)
+      .executeTakeFirst();
+    await notificar(trx, {
+      usuarioIds: destinatarios,
+      tipo: 'ACCESO_EMERGENCIA',
+      titulo: 'Acceso de emergencia al historial',
+      cuerpo: `${quien ? `${quien.nombre} ${quien.apellido}` : 'Un usuario'} pidió leer el historial por ${minutos} minutos. El motivo quedó registrado en la auditoría.`,
+      enlace: `/centro/pacientes/${datos.pacienteId}`,
+      pacienteId: datos.pacienteId,
+      recurso: 'acceso_emergencia',
+      recursoId: fila.id,
+      clave: `emergencia:${fila.id}`,
     });
     return { id: fila.id, venceEn: fila.expira_en };
   });

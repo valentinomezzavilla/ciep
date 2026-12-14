@@ -45,3 +45,41 @@ export async function filtroDePacientes(
   if (alcance === 'propio') return idsDePacientesPropios(deps.db, req.auth!.usuario.id);
   throw prohibido();
 }
+
+/**
+ * A quién avisar por un paciente (RF-53, RF-07): los usuarios de los profesionales con asignación
+ * vigente y los de los Líderes de los equipos que integran (D-045). Solo fichas activas con usuario.
+ */
+export async function responsablesDelPaciente(
+  db: Db,
+  pacienteId: string,
+): Promise<{ profesionales: string[]; lideres: string[] }> {
+  const profesionales = await db
+    .selectFrom('asignacion_paciente as a')
+    .innerJoin('profesional as p', 'p.persona_id', 'a.profesional_id')
+    .select('p.usuario_id')
+    .distinct()
+    .where('a.paciente_id', '=', pacienteId)
+    .where('a.hasta', 'is', null)
+    .where('p.estado', '=', 'ACTIVO')
+    .where('p.usuario_id', 'is not', null)
+    .execute();
+  const lideres = await db
+    .selectFrom('asignacion_paciente as a')
+    .innerJoin('integrante_equipo as ie', 'ie.profesional_id', 'a.profesional_id')
+    .innerJoin('integrante_equipo as il', (j) =>
+      j.onRef('il.equipo_id', '=', 'ie.equipo_id').on('il.es_lider', '=', true),
+    )
+    .innerJoin('profesional as pl', 'pl.persona_id', 'il.profesional_id')
+    .select('pl.usuario_id')
+    .distinct()
+    .where('a.paciente_id', '=', pacienteId)
+    .where('a.hasta', 'is', null)
+    .where('pl.estado', '=', 'ACTIVO')
+    .where('pl.usuario_id', 'is not', null)
+    .execute();
+  return {
+    profesionales: profesionales.map((f) => f.usuario_id!),
+    lideres: lideres.map((f) => f.usuario_id!),
+  };
+}

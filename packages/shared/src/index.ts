@@ -1,6 +1,7 @@
 export * from './acceso';
 export * from './agenda';
 export * from './adjuntos';
+export * from './alertas';
 export * from './admisiones';
 export * from './configuracion';
 export * from './fechas';

@@ -72,6 +72,13 @@ export const PARAMETROS_CONFIGURACION = {
     ayuda: 'Cuánto dura la lectura de emergencia de un paciente fuera del caseload (RF-07).',
     esquema: z.number().int().min(15, 'Mínimo 15 minutos').max(1440, 'Máximo 24 horas'),
   },
+  alertas_notificar: {
+    grupo: 'Alertas',
+    etiqueta: 'Notificar las alertas nuevas en la app',
+    ayuda:
+      'Si está activo, cuando se abre una alerta de asistencia se avisa en la app a los profesionales del paciente y a sus Líderes. La alerta se ve siempre en la ficha del paciente y en Alertas (D-046 #2).',
+    esquema: z.boolean(),
+  },
 } as const;
 
 export type ClaveConfiguracion = keyof typeof PARAMETROS_CONFIGURACION;
