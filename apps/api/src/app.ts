@@ -16,6 +16,7 @@ import { rutasCatalogos } from './modules/acceso/catalogos.routes';
 import { rutasRoles } from './modules/acceso/roles.routes';
 import { rutasUsuarios } from './modules/acceso/usuarios.routes';
 import { rutasAuditoria } from './modules/auditoria/auditoria.routes';
+import { rutasEmergencia, rutasHistorial } from './modules/historial/historial.routes';
 import { rutasFinanciadores } from './modules/financiadores/financiadores.routes';
 import { rutasPacientes } from './modules/pacientes/pacientes.routes';
 import { rutasProfesionales } from './modules/profesionales/profesionales.routes';
@@ -59,6 +60,8 @@ export function crearApp(deps: Deps): Express {
   api.use('/auditoria', rutasAuditoria(deps));
   api.use('/financiadores', rutasFinanciadores(deps));
   api.use('/profesionales', rutasProfesionales(deps));
+  api.use('/pacientes/:pacienteId/historial', rutasHistorial(deps));
+  api.use('/historial/emergencia', rutasEmergencia(deps));
   api.use('/pacientes/:pacienteId', rutasAdjuntos(deps));
   api.use('/pacientes', rutasPacientes(deps));
   api.use('/admisiones', rutasAdmisiones(deps));

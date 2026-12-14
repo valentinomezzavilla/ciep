@@ -17,6 +17,8 @@ import {
   portalesDelRequest,
 } from '../../core/http/middleware';
 import { alcanceDe } from '../../core/permissions/permisos';
+import { crearCifradorClinico } from '../../core/crypto/clinico';
+import { agregarVersionPlan, planInicialDeAdmision } from '../historial/historial.service';
 import { idsDePacientesPropios } from '../pacientes/alcance';
 import {
   bloquearPaciente,
@@ -28,6 +30,7 @@ import {
 
 export function rutasAdmisiones(deps: Deps) {
   const r = Router();
+  const cifrador = crearCifradorClinico(deps.config.clinico.claveCifrado);
   const id = (v: unknown) => validar(z.uuid(), v);
   const actor = (req: Request) => actorDe(req, PORTALES.CENTRO);
   const puede = (recurso: string, accion: 'ver' | 'crear' | 'editar') =>
@@ -348,13 +351,14 @@ export function rutasAdmisiones(deps: Deps) {
       res.status(204).end();
     },
   );
+  // Etapa 4 (A7) con D-048: el plan inicial es la versión del plan terapéutico que registra la admisión.
   r.post('/:id/plan-inicial', puede('plan_terapeutico', 'crear'), async (req, res) => {
     const a = await admision(req, 'crear', 'plan_terapeutico');
     const d = validar(z.object({ contenido: z.string().trim().min(3).max(4000) }), req.body);
     await deps.db.transaction().execute(async (trx) => {
       await bloquearPaciente(trx, a.pacienteId);
       const existe = await trx
-        .selectFrom('plan_inicial_admision')
+        .selectFrom('version_plan')
         .select('admision_id')
         .where('admision_id', '=', a.admisionId)
         .executeTakeFirst();
@@ -362,16 +366,16 @@ export function rutasAdmisiones(deps: Deps) {
         throw new ErrorApp(
           409,
           'PLAN_EXISTENTE',
-          'El plan inicial ya está registrado; las evoluciones se gestionan en la etapa clínica',
+          'El plan inicial ya está registrado: los cambios se hacen en el plan terapéutico del historial',
         );
-      await trx
-        .insertInto('plan_inicial_admision')
-        .values({
-          admision_id: a.admisionId,
-          contenido: d.contenido,
-          registrado_por: actor(req).usuarioId!,
-        })
-        .execute();
+      await agregarVersionPlan(trx, cifrador, {
+        pacienteId: a.pacienteId,
+        contenido: { resumen: d.contenido, objetivos: [] },
+        fechaRevision: null,
+        motivo: 'Plan inicial de la admisión',
+        admisionId: a.admisionId,
+        actor: actor(req),
+      });
       await auditar(trx, {
         accion: 'PLAN_INICIAL_CREADO',
         actor: actor(req),
@@ -384,11 +388,7 @@ export function rutasAdmisiones(deps: Deps) {
   });
   r.get('/:id/plan-inicial', puede('plan_terapeutico', 'ver'), async (req, res) => {
     const a = await admision(req, 'ver', 'plan_terapeutico');
-    const plan = await deps.db
-      .selectFrom('plan_inicial_admision')
-      .select(['contenido', 'registrado_en', 'registrado_por'])
-      .where('admision_id', '=', a.admisionId)
-      .executeTakeFirst();
+    const plan = await planInicialDeAdmision(deps.db, cifrador, a.admisionId);
     await auditar(deps.db, {
       accion: 'LECTURA_CLINICA',
       actor: actor(req),
@@ -396,7 +396,7 @@ export function rutasAdmisiones(deps: Deps) {
       recursoId: a.admisionId,
       pacienteId: a.pacienteId,
     });
-    res.json(plan ?? null);
+    res.json(plan);
   });
   return r;
 }

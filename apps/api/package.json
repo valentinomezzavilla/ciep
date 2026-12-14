@@ -12,6 +12,7 @@
     "db:migrate": "node --env-file-if-exists=../../.env ../../node_modules/node-pg-migrate/bin/node-pg-migrate.js up -m ../../db/migrations -j sql --migrations-table pgmigrations --database-url-var MIGRATION_DATABASE_URL",
     "db:rollback": "node --env-file-if-exists=../../.env ../../node_modules/node-pg-migrate/bin/node-pg-migrate.js down -m ../../db/migrations -j sql --migrations-table pgmigrations --database-url-var MIGRATION_DATABASE_URL",
     "db:rol-app": "node --env-file-if-exists=../../.env --import tsx ../../db/scripts/crear-rol-app.ts",
+    "db:cifrar-legado": "node --env-file-if-exists=../../.env --import tsx ../../db/scripts/cifrar-legado.ts",
     "db:seed": "node --env-file-if-exists=../../.env --import tsx ../../db/seeds/fase1/index.ts",
     "db:tipos": "node --env-file-if-exists=../../.env ../../node_modules/kysely-codegen/dist/cli/bin.js --dialect postgres --url \"env(MIGRATION_DATABASE_URL)\" --out-file src/core/db/tipos.ts"
   },
@@ -25,6 +26,7 @@
     "kysely": "^0.29.9",
     "nodemailer": "^10.6.2",
     "otplib": "^13.6.0",
+    "pdfkit": "^0.21.0",
     "pg": "^8.23.1",
     "pino": "^10.4.0",
     "pino-http": "^11.0.0",
@@ -35,6 +37,7 @@
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.11",
     "@types/nodemailer": "^8.0.2",
+    "@types/pdfkit": "^0.17.7",
     "@types/pg": "^8.23.1",
     "@types/supertest": "^7.2.1",
     "kysely-codegen": "^0.20.0",

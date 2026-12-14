@@ -5,6 +5,7 @@ export * from './admisiones';
 export * from './configuracion';
 export * from './fechas';
 export * from './financiadores';
+export * from './historial';
 export * from './pacientes';
 export * from './permisos';
 export * from './personas';

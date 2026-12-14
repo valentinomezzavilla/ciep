@@ -298,6 +298,20 @@ export const ACCIONES_AUDITORIA = {
   LECTURA_CLINICA: { categoria: 'LECTURA_CLINICA', etiqueta: 'Lectura de contenido clínico' },
   ACCESO_EMERGENCIA: { categoria: 'EMERGENCIA', etiqueta: 'Acceso de emergencia a un paciente' },
   EXPORTACION: { categoria: 'EXPORTACION', etiqueta: 'Exportación de datos' },
+  ENTRADA_CLINICA_CREADA: { categoria: 'CAMBIO', etiqueta: 'Entrada del historial clínico creada' },
+  ENTRADA_CLINICA_EDITADA: {
+    categoria: 'CAMBIO',
+    etiqueta: 'Entrada del historial clínico editada',
+  },
+  ENTRADA_CLINICA_ARCHIVADA: {
+    categoria: 'CAMBIO',
+    etiqueta: 'Entrada del historial clínico archivada',
+  },
+  PLAN_TERAPEUTICO_GUARDADO: { categoria: 'CAMBIO', etiqueta: 'Plan terapéutico guardado' },
+  EMERGENCIA_BUSQUEDA: {
+    categoria: 'EMERGENCIA',
+    etiqueta: 'Búsqueda de pacientes para acceso de emergencia',
+  },
 } as const satisfies Record<string, { categoria: CategoriaAuditoria; etiqueta: string }>;
 export type AccionAuditoria = keyof typeof ACCIONES_AUDITORIA;
 

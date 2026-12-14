@@ -245,11 +245,18 @@ export async function cambiarEstado(
         .where('p.estado', '=', 'ACTIVO')
         .executeTakeFirst();
       if (!asignado) throw conflicto('Asigná un profesional activo antes del ingreso');
-      const plan = await trx
-        .selectFrom('plan_inicial_admision')
-        .select('admision_id')
-        .where('admision_id', '=', id)
-        .executeTakeFirst();
+      // D-048: el plan inicial vive como versión del plan (o en la tabla de la Etapa 4 hasta migrarlo).
+      const plan =
+        (await trx
+          .selectFrom('version_plan')
+          .select('admision_id')
+          .where('admision_id', '=', id)
+          .executeTakeFirst()) ??
+        (await trx
+          .selectFrom('plan_inicial_admision')
+          .select('admision_id')
+          .where('admision_id', '=', id)
+          .executeTakeFirst());
       if (!plan) throw conflicto('Registrá el plan inicial antes del ingreso');
     }
     await trx
