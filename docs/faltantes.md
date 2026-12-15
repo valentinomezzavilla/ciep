@@ -2,7 +2,7 @@
 
 Cuando el usuario pregunta **"qué falta"** o **"qué quedó pendiente"**, la respuesta es el contenido de este archivo (decisiones abiertas que conviene revisar). El detalle técnico de pendientes y deuda está en `docs/PROGRESO.md`. Se actualiza al cerrar cada etapa.
 
-Última actualización: 2026-12-14 (cierre de la Etapa 9 y de la Fase 1, D-051).
+Última actualización: 2026-12-14 (despliegue con Coolify, D-052).
 
 ## Decisiones que conviene que mires
 
@@ -33,6 +33,7 @@ Cuando el usuario pregunta **"qué falta"** o **"qué quedó pendiente"**, la re
 24. **D-051 · Quién ve reportes.** Administrador y Dirección ven los del centro; el Profesional Líder y el Profesional, solo los de su alcance (sus pacientes, su equipo, quienes le reportan); Recepción no ve reportes. La ocupación por consultorio es solo para quien ve todo el centro. Se cambia desde **Roles** (reportes → ver).
 25. **D-051 · Metas de disponibilidad y rendimiento (P9).** Las metas de RNF-07 (99 % en horario de atención) y RNF-09 (menos de 2 segundos) son propuestas: el monitor externo mide la disponibilidad desde la instalación; el rendimiento se mide con datos reales en las primeras semanas. Respaldo: dos veces por día y prueba de restauración cada tres meses (D-046 #7).
 26. **D-051 · Tamaño de los adjuntos.** Los adjuntos (hasta 20 MB, cifrados) viven en la base y entran en cada respaldo. Con el volumen esperado no es un problema; si crece mucho, se pasan a un almacenamiento de archivos aparte (cambio de una fase futura).
+27. **D-052 · Acceso al panel de Coolify.** Quien entra a Coolify ve todas las variables (también la clave clínica) y puede abrir una terminal en el servidor: es tan sensible como ser Administrador del sistema. Conviene que lo usen solo VM Software Solutions y, si CIEP quiere, una persona de confianza, siempre con segundo factor.
 
 ## Resueltas
 

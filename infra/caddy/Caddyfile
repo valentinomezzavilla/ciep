@@ -1,5 +1,7 @@
-# Proxy inverso y HTTPS (Etapa 9, D-051). Caddy pide y renueva el certificado solo (Let's Encrypt)
-# para {$DOMINIO}; con DOMINIO=localhost usa un certificado interno (pruebas locales).
+# Proxy inverso y HTTPS (Etapa 9, D-051). {$SITIO} es la dirección del sitio:
+# - VPS solo (docker-compose.prod.yml): el dominio; Caddy pide y renueva el certificado (Let's Encrypt).
+#   Con localhost usa un certificado interno (pruebas locales).
+# - Coolify (docker-compose.coolify.yml, D-052): ":80"; el HTTPS lo pone el proxy de Coolify adelante.
 # Sin registro de accesos: las direcciones pueden llevar búsquedas con nombres (nada personal en logs).
 {
 	email {$CORREO_ACME}
@@ -8,7 +10,7 @@
 	}
 }
 
-{$DOMINIO} {
+{$SITIO} {
 	encode zstd gzip
 
 	header {
@@ -23,9 +25,9 @@
 
 	@api path /api/* /health
 	handle @api {
-		reverse_proxy api:3000 {
-			header_up X-Forwarded-Proto {scheme}
-		}
+		# Caddy agrega la IP de quien le habla a X-Forwarded-For y conserva el de un proxy de confianza
+		# (red privada). La API cuenta los saltos con TRUST_PROXY.
+		reverse_proxy api:3000
 	}
 
 	handle {

@@ -208,6 +208,10 @@ Cambios de entorno: `DATABASE_URL` pasa a ser el usuario `ciep_api` de la aplica
 
 Fase 1 aprobada por el usuario el 2026-12-15 (A.10). No hay fase activa. **No** empezar la Fase 2: se activa solo cuando el usuario escriba "activá la Fase 2" y la validación D0 con CIEP figure aprobada en la tabla de fases siguientes; entonces se empieza por su etapa de plan (D-plan). Mientras tanto, lo que se puede hacer sin código nuevo es acompañar la instalación en producción (`docs/DESPLIEGUE.md`) y corregir errores de la Fase 1.
 
+## Despliegue con Coolify (2026-12-15, D-052)
+
+Pedido del usuario después de aprobar la Fase 1 (no es una etapa nueva ni funcionalidad de otra fase). `docker-compose.coolify.yml` y la guía `docs/COOLIFY.md`; el `Caddyfile` toma la dirección de `SITIO` (dominio en el VPS solo, `:80` con Coolify); `crear-administrador` compilado en la imagen de la API. Probado con un proxy con HTTPS adelante y comandos por `docker exec` (como la terminal de Coolify): despliegue, primer Administrador, contraseña, segundo factor, panel y PDF; cookie `Secure`; IP real en la auditoría y `X-Forwarded-For` inventado ignorado; respaldo y prueba de restauración; recuperación con `dropdb --force`, restaurar y volver a desplegar. `docker-compose.prod.yml` se volvió a probar (HTTPS propio y redirección). No se probó contra un Coolify real (no hay uno disponible desde acá): los nombres de los menús son los de Coolify 4.
+
 ## Cierre de la Etapa 9 (2026-12-14)
 
 - **Qué se hizo:** panel de inicio por rol (RF-70); reportes de asistencia, ocupación y movimientos (RF-71 a RF-73) con exportación a CSV y PDF auditada (RF-74); despliegue de producción con Docker Compose y Caddy (RNF-01, RNF-15); respaldo cifrado con copia fuera del servidor y prueba de restauración (RNF-08); monitoreo y aviso de caídas (A11); revisión de seguridad (RNF-03). Criterios en D-051.

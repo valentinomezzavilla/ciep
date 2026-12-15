@@ -1,7 +1,11 @@
 import { defineConfig } from 'tsup';
 
 export default defineConfig({
-  entry: ['src/server.ts'],
+  // El script del primer Administrador va en la imagen de la API para correrlo desde Coolify (D-052).
+  entry: {
+    server: 'src/server.ts',
+    'crear-administrador': '../../db/scripts/crear-administrador.ts',
+  },
   format: ['esm'],
   target: 'node22',
   platform: 'node',

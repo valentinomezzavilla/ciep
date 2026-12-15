@@ -1,5 +1,8 @@
 # Despliegue en producción, respaldo y restauración (Etapa 9, D-051)
 
+> ¿Con **Coolify**? Seguí `docs/COOLIFY.md` (D-052). Esta guía es la instalación sin panel; las
+> secciones de claves (§2) y del bucket (§4) valen para las dos.
+
 Guía para instalar CIEP en el VPS de Hostinger con Docker Compose y Caddy (HTTPS), dejar los
 respaldos funcionando y restaurarlos. Probada de punta a punta en un entorno de prueba el
 2026-12-14 (ver "Cierre de la Etapa 9" en `PROGRESO.md`). Los valores entre `<…>` se reemplazan.

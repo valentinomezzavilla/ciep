@@ -7,7 +7,9 @@
  *
  *   npm run db:crear-admin -- --correo persona@dominio --nombre Nombre --apellido Apellido
  *
- * Usa MIGRATION_DATABASE_URL y APP_URL. En producción corre en el contenedor de herramientas.
+ * Usa MIGRATION_DATABASE_URL (o, si no está, DATABASE_URL: el usuario de la API alcanza) y APP_URL.
+ * En producción corre en el contenedor de herramientas o, compilado, en el de la API:
+ *   node apps/api/dist/crear-administrador.js --correo … --nombre … --apellido …   (Coolify, D-052)
  */
 import { correoSchema } from '@ciep/shared';
 import { fileURLToPath } from 'node:url';
@@ -94,10 +96,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       apellido: { type: 'string' },
     },
   });
-  const url = process.env.MIGRATION_DATABASE_URL;
+  const url = process.env.MIGRATION_DATABASE_URL || process.env.DATABASE_URL;
   const appUrl = process.env.APP_URL;
   try {
-    if (!url) throw new Error('Falta MIGRATION_DATABASE_URL');
+    if (!url) throw new Error('Falta MIGRATION_DATABASE_URL o DATABASE_URL');
     if (!appUrl) throw new Error('Falta APP_URL (la dirección pública del sistema)');
     const datos = datosSchema.parse(values);
     const { enlace, reemitido } = await crearAdministrador(url, appUrl, datos);

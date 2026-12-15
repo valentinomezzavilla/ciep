@@ -41,7 +41,7 @@ Usuarios de ejemplo (todos con la contraseña `SEED_PASSWORD` de tu `.env`): `ad
 
 ## Producción
 
-Instalación en el VPS con Docker Compose y Caddy (HTTPS automático), primer Administrador, respaldos cifrados, restauración y actualización: **[docs/DESPLIEGUE.md](docs/DESPLIEGUE.md)**. Variables: `.env.produccion.example`. Aviso de caídas: [infra/monitoring/README.md](infra/monitoring/README.md).
+Instalación en el VPS con Docker Compose y Caddy (HTTPS automático), primer Administrador, respaldos cifrados, restauración y actualización: **[docs/DESPLIEGUE.md](docs/DESPLIEGUE.md)**. Variables: `.env.produccion.example`. Con Coolify: **[docs/COOLIFY.md](docs/COOLIFY.md)** (`docker-compose.coolify.yml`). Aviso de caídas: [infra/monitoring/README.md](infra/monitoring/README.md).
 
 ```bash
 docker compose -f docker-compose.prod.yml up -d --build

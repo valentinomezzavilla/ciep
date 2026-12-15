@@ -82,7 +82,7 @@ services:
     image: ciep-web
     restart: unless-stopped
     environment:
-      DOMINIO: ${DOMINIO}
+      SITIO: ${DOMINIO}
       CORREO_ACME: ${CORREO_ACME:?Falta CORREO_ACME}
     ports:
       - '80:80'
