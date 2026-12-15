@@ -197,7 +197,7 @@ Cambios de entorno: `DATABASE_URL` pasa a ser el usuario `ciep_api` de la aplica
 - Sin pantalla de "mi cuenta" para que cada persona vea sus sesiones o active el segundo factor por su cuenta (la API existe; el frontend solo lo ofrece cuando es obligatorio).
 - TypeScript fijado en 6.0 hasta que `typescript-eslint` soporte la 7 (D-014).
 - Sin tests automáticos del frontend (solo typecheck, build y recorrido manual); se evalúa sumar tests de componentes cuando haya más pantallas.
-- Producción (D-051): sin instalar todavía (faltan dominio, VPS, SMTP y bucket). Metas de disponibilidad y rendimiento (P9) sin medir con datos reales. Los adjuntos viven en la base y entran en cada respaldo. Reportes: sin gráficos ni XLSX; ver un reporte en pantalla no se audita (solo exportarlo).
+- Producción (D-051, D-052): instalación en curso con Coolify en `ciep.vezzadev.com` (decidido por el usuario el 2026-12-15); faltan SMTP y bucket. Metas de disponibilidad y rendimiento (P9) sin medir con datos reales. Los adjuntos viven en la base y entran en cada respaldo. Reportes: sin gráficos ni XLSX; ver un reporte en pantalla no se audita (solo exportarlo).
 - Respuestas de CIEP a P1 a P8 de la Fase 1: el usuario pidió que horario, duración de sesión, consultorios, umbrales, especialidades y plazos se administren desde un módulo "Configuración" (D-046, desde la Etapa 5); las virtuales van por Google Meet. Los valores del seed siguen siendo ficticios (D-011).
 - P1 (¿el Administrador ve lo clínico?): el usuario decidió que sí (D-029); falta confirmarlo con CIEP. Es editable.
 - P6 (retención de historias clínicas, consentimientos, acceso del paciente a sus datos): requiere asesor legal. Marcado en `CUMPLIMIENTO.md`.
