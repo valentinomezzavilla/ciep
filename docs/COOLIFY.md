@@ -44,8 +44,20 @@ Registro **A** del dominio elegido (por ejemplo `sistema.ciep.com.ar`) apuntando
 
 ## 4. Variables
 
-En **Environment Variables** de la aplicación, una por línea (o "Developer view" y pegar). Los
-valores se generan como en `docs/DESPLIEGUE.md` §2; **no** se copian los de desarrollo. Desmarcar
+**Generarlas en tu computadora** (no en el servidor ni por chat), desde la carpeta del repositorio:
+
+```bash
+bash infra/coolify/generar-variables.sh sistema.ciep.com.ar
+```
+
+Deja en `~/Desktop/ciep-instalacion` el bloque `variables-coolify.txt` (para pegar en Coolify) y la
+clave **privada** de respaldo `clave-respaldo-ciep.txt` (que **no** va a Coolify). Usa `age` si está
+instalado y, si no, Docker. No pisa una carpeta existente. Después de pegar: guardar en el gestor de
+contraseñas la clave privada y el valor de `CLINICAL_ENCRYPTION_KEY`, y borrar la carpeta.
+
+En **Environment Variables** de la aplicación → "Developer view", pegar el bloque. Correo y bucket
+quedan vacíos hasta tenerlos (sin correo no salen invitaciones ni recuperaciones; sin bucket el
+respaldo queda solo en el servidor). **No** se copian los valores de desarrollo. Desmarcar
 "Build Variable" en las secretas (no hacen falta para construir).
 
 | Variable                       | Valor                                                                     |
