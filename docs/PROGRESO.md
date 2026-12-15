@@ -1,14 +1,14 @@
 # PROGRESO
 
-**Fase activa: 1 · Núcleo y portal CENTRO CIEP** · **Etapa actual: 9 · Panel, reportes, respaldo y cierre (terminada; es la última de la Fase 1 y espera aprobación)**
+**Fase activa: ninguna (Fase 1 aprobada el 2026-12-15)** · **Etapa actual: ninguna · la Fase 2 espera "activá la Fase 2" y la validación D0 con CIEP**
 
-Última actualización: 2026-12-14 (cierre de la Etapa 9 y resumen de la Fase 1)
+Última actualización: 2026-12-15 (aprobación de la Etapa 9 y de la Fase 1)
 
 ## Fases y etapas
 
 Estados: pendiente · en curso · terminada · aprobada.
 
-### Fase 1 · Núcleo y portal CENTRO CIEP (activa)
+### Fase 1 · Núcleo y portal CENTRO CIEP (aprobada el 2026-12-15)
 
 | Etapa | Contenido | Estado |
 | --- | --- | --- |
@@ -21,7 +21,7 @@ Estados: pendiente · en curso · terminada · aprobada.
 | 6 | Historial clínico | aprobada (2026-12-14) |
 | 7 | Asistencia, alertas y notificaciones en la app con outbox | aprobada (2026-12-14) |
 | 8 | Equipos, organigrama y comunicación | aprobada (2026-12-14) |
-| 9 | Panel, reportes, respaldo y cierre | terminada (2026-12-14), pendiente de aprobación |
+| 9 | Panel, reportes, respaldo y cierre | aprobada (2026-12-15) |
 
 ### Fases siguientes (no se trabajan hasta que el usuario escriba "activá la Fase N")
 
@@ -206,7 +206,7 @@ Cambios de entorno: `DATABASE_URL` pasa a ser el usuario `ciep_api` de la aplica
 
 ## Próxima tarea concreta
 
-Etapa 9 terminada el 2026-12-14: es la última de la Fase 1. **Esperar** que el usuario la apruebe. Con eso la Fase 1 queda aprobada (A.10). **No** empezar la Fase 2: se activa solo con "activá la Fase 2" y con la validación D0 aprobada con CIEP.
+Fase 1 aprobada por el usuario el 2026-12-15 (A.10). No hay fase activa. **No** empezar la Fase 2: se activa solo cuando el usuario escriba "activá la Fase 2" y la validación D0 con CIEP figure aprobada en la tabla de fases siguientes; entonces se empieza por su etapa de plan (D-plan). Mientras tanto, lo que se puede hacer sin código nuevo es acompañar la instalación en producción (`docs/DESPLIEGUE.md`) y corregir errores de la Fase 1.
 
 ## Cierre de la Etapa 9 (2026-12-14)
 
@@ -229,7 +229,7 @@ Etapa 9 terminada el 2026-12-14: es la última de la Fase 1. **Esperar** que el 
 4. `recepcion@ciep.example`: el panel muestra turnos y admisiones; no aparece **Reportes**.
 5. Producción en una máquina con Docker: seguir `docs/DESPLIEGUE.md` con un dominio de prueba (o `DOMINIO=localhost`).
 
-## Resumen de la Fase 1 (A.10, 2026-12-14)
+## Resumen de la Fase 1 (A.10, 2026-12-14; aprobada el 2026-12-15)
 
 - **Qué quedó:** sistema CENTRO CIEP completo sobre un monolito modular: acceso por usuario, portal y rol con permisos editables y segundo factor; auditoría de solo agregado; profesionales, pacientes, vínculos y coberturas; admisiones y lista de espera; agenda y turnos con reglas de superposición en la base; historial clínico versionado y cifrado; asistencia, alertas y notificaciones con outbox; equipos, jerarquía, mensajes y avisos; panel y reportes; despliegue, respaldo y monitoreo. RF-01 a RF-74 de la Fase 1 cubiertos (RF-15 como reserva), con todas las RN con tests (309 de API y 14 de shared).
 - **Pendientes para usarlo con datos reales:** aprobación de esta etapa; dominio, VPS, SMTP, bucket y monitor; claves propias en custodia; revisión legal de los puntos ⚖ (`CUMPLIMIENTO.md`); valores reales de Configuración (P2 a P5, P8, P9) y carga inicial de datos (P7). Decisiones abiertas: `faltantes.md`.

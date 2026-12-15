@@ -2,7 +2,7 @@
 
 Este documento lista las **medidas técnicas** del sistema relacionadas con la normativa argentina de referencia. **No afirma que el sistema cumpla la ley.** Lo que necesita validación del asesor legal o del contador de CIEP está marcado con ⚖ (legal) o 🧮 (contable).
 
-Se completa al cerrar cada fase. Estado actual: Fase 1 terminada (Etapa 9 cerrada el 2026-12-14, pendiente de aprobación). Las medidas marcadas como implementadas son técnicas y no equivalen a un cumplimiento legal.
+Se completa al cerrar cada fase. Estado actual: Fase 1 aprobada (2026-12-15). Las medidas marcadas como implementadas son técnicas y no equivalen a un cumplimiento legal.
 
 ## Normas de referencia
 
