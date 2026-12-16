@@ -192,6 +192,37 @@ textarea[aria-invalid='true'] {
 .error-campo {
   color: var(--error);
 }
+/* Contraseña con botón para mostrarla */
+.campo-clave {
+  position: relative;
+  display: flex;
+}
+.campo-clave input {
+  flex: 1;
+  min-width: 0;
+  padding-right: 3rem;
+}
+.ver-clave {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 2.75rem;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 0 10px 10px 0;
+  background: transparent;
+  color: var(--suave);
+  cursor: pointer;
+}
+.ver-clave:hover {
+  color: var(--violeta);
+}
+.ver-clave:focus-visible {
+  outline: 2px solid var(--violeta);
+  outline-offset: -2px;
+}
 .ayuda {
   color: var(--suave);
   font-size: 0.875rem;
