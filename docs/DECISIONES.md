@@ -331,3 +331,13 @@ El usuario pidió desplegar con **Coolify**. El prompt maestro dice "VPS de Host
 - **Riesgo nuevo:** el panel de Coolify muestra las variables (también la clave clínica) y da terminal en el servidor: equivale a acceso de Administrador. Se documenta usarlo con segundo factor y pocas cuentas, y quitar el log de accesos de su proxy si lo tuviera.
 - **Dominio:** `ciep.vezzadev.com` (subdominio del desarrollador, decisión del usuario del 2026-12-15). Registro A sin proxy de Cloudflare (otro proxy cambiaría la IP auditada). Pasar a un dominio de CIEP más adelante solo cambia `DOMINIO` y el dominio en Coolify.
 - **Alternativas descartadas:** dejar a Caddy con HTTPS y puertos propios (choca con el proxy de Coolify en 80/443); usar las bases administradas de Coolify y sus respaldos (cifran con una clave que vive en el servidor, contra D-051); un contenedor de herramientas siempre encendido con la contraseña del dueño de la base (más exposición que usar el usuario de la API).
+
+### D-053 · El Administrador ingresa sin segundo factor obligatorio (2026-12-16)
+
+Decisión del usuario, después de avisarle que contradice A10 del prompt maestro y del riesgo: el rol Administrador deja de exigir TOTP; ingresa con correo y contraseña. Dirección lo sigue exigiendo (y Facturación desde la Fase 4).
+
+- **Cómo:** migración `20261217100000` (`rol.requiere_2fa = false` para ADMINISTRADOR) y la regla de Roles que impedía quitarlo queda solo para Dirección. Es configurable: un Administrador puede volver a exigirlo desde **Roles** sin tocar código.
+- **Quien ya lo había activado** lo sigue usando (el segundo factor también se pide si la persona lo activó); otro Administrador se lo reinicia desde **Usuarios** (RF-05).
+- **Riesgo:** el Administrador tiene todos los permisos, también lo clínico (D-029). Queda protegido solo por la contraseña (argon2id, bloqueo tras 5 intentos, sesión de 30 minutos, auditoría). Se registra en `CUMPLIMIENTO.md` y `faltantes.md` con la recomendación de volver a exigirlo antes de cargar datos reales.
+- **Alternativas descartadas:** quitarlo solo en desarrollo (el usuario lo quiso también en producción); quitar la exigencia también a Dirección (no se pidió).
+- **Además:** botón para mostrar la contraseña en todos los campos de contraseña (pedido del usuario).

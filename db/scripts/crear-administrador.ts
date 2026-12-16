@@ -1,7 +1,7 @@
 /**
  * Crea el primer Administrador de una instalación nueva (Etapa 9, D-051), sin datos ficticios y sin
  * depender del correo: imprime el enlace de invitación para definir la contraseña (vence en 72 horas).
- * Al entrar, el sistema le pide activar el segundo factor (A10). Se niega si ya hay un Administrador
+ * El segundo factor del Administrador es opcional desde D-053 (se puede exigir desde Roles). Se niega si ya hay un Administrador
  * (activo o pendiente): los siguientes se crean desde Usuarios. Si el mismo Administrador todavía no
  * definió su contraseña, vuelve a emitir el enlace.
  *

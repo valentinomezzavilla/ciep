@@ -93,7 +93,7 @@ node apps/api/dist/crear-administrador.js --correo <correo> --nombre <nombre> --
 ```
 
 Imprime un enlace de invitación (72 horas, un solo uso). Si vence antes de usarlo, el mismo comando
-emite otro. Al entrar pide definir la contraseña y el segundo factor. Los demás usuarios se crean
+emite otro. Al entrar pide definir la contraseña (el segundo factor del Administrador es opcional desde D-053). Los demás usuarios se crean
 desde **Usuarios**. El sistema arranca sin datos (el seed ficticio no se carga).
 
 ## 6. Respaldos

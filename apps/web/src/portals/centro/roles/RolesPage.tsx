@@ -22,7 +22,8 @@ const ETIQUETA_ACCION: Record<Accion, string> = {
 };
 
 /** Roles que siempre exigen el segundo factor (A10): la casilla queda fija. */
-const ROLES_CON_2FA_FIJO = ['ADMINISTRADOR', 'DIRECCION'];
+// A10: Dirección siempre lo exige; el Administrador es opcional desde D-053.
+const ROLES_CON_2FA_FIJO = ['DIRECCION'];
 
 /** RF-06: roles editables con permisos por recurso y acción (sección 11 de la doc, ajuste A1). */
 export function RolesPage() {

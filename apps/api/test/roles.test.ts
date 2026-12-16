@@ -212,7 +212,7 @@ describe('RF-06 · crear y editar roles', () => {
     );
   });
 
-  it('el rol Administrador no puede perder la gestión de usuarios ni el segundo factor', async () => {
+  it('el rol Administrador no puede perder la gestión de usuarios; el segundo factor es opcional (D-053)', async () => {
     const otro = admin;
     const adm = await rol('ADMINISTRADOR');
     const sinGestion = await otro.put(`/api/v1/roles/${adm.id}`, {
@@ -225,8 +225,8 @@ describe('RF-06 · crear y editar roles', () => {
       ...cuerpoDe(adm),
       requiere2fa: false,
     });
-    expect(sin2fa.status).toBe(400);
-    expect(sin2fa.body.error.code).toBe('SEGUNDO_FACTOR_OBLIGATORIO');
+    expect(sin2fa.status).toBe(200);
+    expect(sin2fa.body.requiere2fa).toBe(false);
   });
 
   it('Dirección tampoco puede dejar de exigir el segundo factor', async () => {

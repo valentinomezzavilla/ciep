@@ -2,7 +2,7 @@
 
 Cuando el usuario pregunta **"qué falta"** o **"qué quedó pendiente"**, la respuesta es el contenido de este archivo (decisiones abiertas que conviene revisar). El detalle técnico de pendientes y deuda está en `docs/PROGRESO.md`. Se actualiza al cerrar cada etapa.
 
-Última actualización: 2026-12-14 (despliegue con Coolify, D-052).
+Última actualización: 2026-12-14 (Administrador sin segundo factor, D-053).
 
 ## Decisiones que conviene que mires
 
@@ -34,6 +34,7 @@ Cuando el usuario pregunta **"qué falta"** o **"qué quedó pendiente"**, la re
 25. **D-051 · Metas de disponibilidad y rendimiento (P9).** Las metas de RNF-07 (99 % en horario de atención) y RNF-09 (menos de 2 segundos) son propuestas: el monitor externo mide la disponibilidad desde la instalación; el rendimiento se mide con datos reales en las primeras semanas. Respaldo: dos veces por día y prueba de restauración cada tres meses (D-046 #7).
 26. **D-051 · Tamaño de los adjuntos.** Los adjuntos (hasta 20 MB, cifrados) viven en la base y entran en cada respaldo. Con el volumen esperado no es un problema; si crece mucho, se pasan a un almacenamiento de archivos aparte (cambio de una fase futura).
 27. **D-052 · Acceso al panel de Coolify.** Quien entra a Coolify ve todas las variables (también la clave clínica) y puede abrir una terminal en el servidor: es tan sensible como ser Administrador del sistema. Conviene que lo usen solo VM Software Solutions y, si CIEP quiere, una persona de confianza, siempre con segundo factor.
+28. **D-053 · Administrador sin segundo factor.** Lo pediste y quedó así: el Administrador entra solo con correo y contraseña, aunque puede ver todo lo clínico. Es la cuenta más expuesta del sistema: si alguien consigue esa contraseña (un correo falso, una contraseña repetida), entra a todo. Recomendación: contraseña larga y única, pocas personas con ese rol, y volver a exigirlo desde **Roles** (una casilla) cuando haya datos reales. Conviene que CIEP lo sepa.
 
 ## Resueltas
 

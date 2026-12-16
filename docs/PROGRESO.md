@@ -128,7 +128,7 @@ Estados: pendiente · en curso · terminada · aprobada.
 | RNF-15 | Cubierto | `Dockerfile` y `docker-compose.prod.yml` con variables de entorno; instalación paso a paso en `docs/DESPLIEGUE.md`, probada de punta a punta |
 | RNF-11 | Parcial | UTC en la base, `America/Argentina/Cordoba` en pantalla (`@ciep/shared/fechas`) |
 | A1 | Cubierto, con cambio | Dirección con lectura clínica; configurable desde la interfaz. Por decisión del usuario (2026-12-01, D-029) el **Administrador tiene todos los permisos, también los clínicos**, en lugar del valor por defecto original |
-| A10 | Cubierto | TOTP obligatorio para Administrador y Dirección, con códigos de respaldo y reinicio por un administrador |
+| A10 | Cubierto, con cambio | TOTP obligatorio para Dirección, con códigos de respaldo y reinicio por un administrador. Por decisión del usuario (2026-12-16, D-053) el **Administrador ingresa solo con contraseña**; se le puede volver a exigir desde Roles |
 | A11 | Cubierto | `/health` (API y base), logs sin datos personales y con tope, Caddy sin log de accesos, monitor externo con aviso y monitor del respaldo documentados (`infra/monitoring/README.md`) |
 
 ## Cómo probarlo
@@ -143,14 +143,14 @@ Si una pantalla o ruta nueva no aparece, reiniciá los contenedores de desarroll
 
 Recorrido corto (usuarios y datos ficticios; contraseña = `SEED_PASSWORD` del `.env`):
 
-1. Ingresar con `admin@ciep.example` (pide el segundo factor) → CENTRO. El menú muestra **Pacientes**, **Profesionales** y **Financiadores**.
+1. Ingresar con `admin@ciep.example` → CENTRO. El menú muestra **Pacientes**, **Profesionales** y **Financiadores**.
 2. **Pacientes**: 4 pacientes ficticios; el listado solo muestra nombre y documento. Buscar por apellido o por `90100001` (con o sin puntos). Abrir la ficha de **Lucas Ficticio**: datos, madre como responsable legal y de pago, y cobertura vigente.
 3. **Nuevo paciente** con el documento `90.100.001`: avisa del posible duplicado con el botón "Es otra persona, crear igual".
 4. En la ficha de Lucas: **Agregar vínculo** (persona nueva o ya cargada, con marcas), **Finalizar** un vínculo, **Agregar cobertura** (no deja superponer dos del mismo financiador) y **Archivar** (motivo opcional; en el listado aparece con "Ver archivados").
 5. **Profesionales**: filtrar por especialidad o tipo; abrir la ficha de **Marta Psicopedagoga**: editar disponibilidad semanal, registrar y anular una licencia, archivar y reactivar. El botón **Especialidades** administra el catálogo.
 6. **Financiadores**: crear, editar y desactivar; "Particular" es del sistema.
 7. Ingresar con `recepcion@ciep.example`: crea pacientes y ve a los profesionales solo con nombre, tipo y especialidades (sin matrícula ni contacto). Con `profesional@ciep.example`: ve solo pacientes asignados y edita solo su contacto en su propia ficha.
-8. Con `admin@ciep.example` (pide el segundo factor): **Auditoría** → filtrar por paciente y ver quién abrió la ficha y qué se cambió, sin datos personales en el detalle.
+8. Con `admin@ciep.example`: **Auditoría** → filtrar por paciente y ver quién abrió la ficha y qué se cambió, sin datos personales en el detalle.
 
 ## Resultado de los tests de la Etapa 3 (2026-12-02)
 
@@ -173,6 +173,7 @@ Los resultados de la Etapa 4 y de sus ajustes están en sus secciones, más abaj
 | `20261202100100_permisos_financiadores.sql` | Recurso `financiadores` en la matriz |
 | `20261214100000_historial_clinico.sql` | Etapa 6: `entrada_clinica`, `version_entrada`, `plan_terapeutico`, `version_plan` (versiones de solo agregado), adjuntos con `entrada_id` y `cifrado`, plan inicial como legado; sin DELETE para la aplicación (D-048) |
 | `20261215100000_asistencia_alertas_notificaciones.sql` | Etapa 7: `notificacion` (outbox), `regla_alerta` (dos reglas iniciales), `alerta` (RN-14 por índice único, trigger de solo cierre), `gestion_alerta` (cifrada, solo agregado), `tarea_diaria` y la clave `alertas_notificar` (D-049) |
+| `20261217100000_administrador_sin_segundo_factor_obligatorio.sql` | D-053: `rol.requiere_2fa = false` para el Administrador (Dirección lo sigue exigiendo) |
 | `20261216100000_equipos_jerarquia_comunicacion.sql` | Etapa 8: `equipo` con tipo, descripción y estado; `integrante_equipo` con cargo, superior (clave compuesta), `desde` y `hasta`, trigger de RN-19; `accion_equipo`, `conversacion`, `mensaje` (cifrado, sin UPDATE), `lectura_conversacion`, `aviso`; permiso `mensajes → archivar` (D-050) |
 | `20261212100000_agenda_y_turnos.sql` | Etapa 5: `lugar`, `consultorio`, `tipo_turno`, `serie_turnos`, `turno`, `turno_participante`, `EXCLUDE` de RN-01 a RN-03, triggers, sin DELETE para la aplicación, claves de agenda en `configuracion` y recurso `configuracion` |
 
@@ -207,6 +208,14 @@ Cambios de entorno: `DATABASE_URL` pasa a ser el usuario `ciep_api` de la aplica
 ## Próxima tarea concreta
 
 Fase 1 aprobada por el usuario el 2026-12-15 (A.10). No hay fase activa. **No** empezar la Fase 2: se activa solo cuando el usuario escriba "activá la Fase 2" y la validación D0 con CIEP figure aprobada en la tabla de fases siguientes; entonces se empieza por su etapa de plan (D-plan). Mientras tanto, lo que se puede hacer sin código nuevo es acompañar la instalación en producción (`docs/DESPLIEGUE.md`) y corregir errores de la Fase 1.
+
+## Ajustes de ingreso (2026-12-16, D-053)
+
+Pedidos del usuario con la Fase 1 aprobada (correcciones, sin funcionalidad de otra fase):
+
+- **Ver la contraseña:** botón con un ojo en cada campo de contraseña (ingreso, definir y restablecer), accesible por teclado y lector de pantalla.
+- **Administrador sin segundo factor obligatorio** (cambia A10): migración `20261217100000`, Dirección lo sigue exigiendo y Roles ya no bloquea la casilla del Administrador. Quien ya lo había activado lo sigue usando hasta que otro Administrador se lo reinicie desde **Usuarios**.
+- **Pruebas:** API **310/310** (1 nueva: el Administrador entra solo con la contraseña; los tests de A10 corren con el rol exigiéndolo, como se puede configurar desde Roles), shared **14/14**; migración probada subida, bajada y subida; lint, tipos y formato sin errores. Navegador: ingreso de `admin@` sin QR y el botón del ojo.
 
 ## Despliegue con Coolify (2026-12-15, D-052)
 

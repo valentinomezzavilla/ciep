@@ -211,7 +211,8 @@ export async function actualizarRol(
       if (!rol.activo)
         throw new ErrorApp(400, 'ROL_ARCHIVADO', 'El rol está archivado: reactivalo para editarlo');
 
-      const rolesQueSiempreExigen2fa = ['ADMINISTRADOR', 'DIRECCION'];
+      // A10: Dirección siempre lo exige. El Administrador, desde D-053, es opcional (decisión del usuario).
+      const rolesQueSiempreExigen2fa = ['DIRECCION'];
       if (rolesQueSiempreExigen2fa.includes(rol.codigo) && !datos.requiere2fa) {
         throw new ErrorApp(
           400,

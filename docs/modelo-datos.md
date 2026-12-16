@@ -284,3 +284,7 @@ erDiagram
 - Sin tablas ni columnas nuevas. El panel (RF-70) y los reportes (RF-71 a RF-74) leen `turno`, `turno_participante`, `disponibilidad`, `licencia`, `consultorio`, `lugar`, `configuracion` (horario del centro), `cambio_estado_admision` y `alerta`. El permiso `reportes → ver` ya estaba en la matriz desde la Etapa 2.
 - Las exportaciones se registran en `evento_auditoria` con la acción `EXPORTACION` y recurso `reportes` (sin nombres en el `detalle`).
 - Los respaldos son volcados completos de la base (`pg_dump -Fc`) con roles de grupo, permisos y triggers; el rol `ciep_api` (con contraseña) se recrea con `db:rol-app` después de restaurar.
+
+### Ajuste del 2026-12-16 (migración `20261217100000`, D-053)
+
+- `rol.requiere_2fa = false` para ADMINISTRADOR (decisión del usuario): ingresa solo con contraseña; Dirección lo sigue exigiendo. Sin cambios de estructura.

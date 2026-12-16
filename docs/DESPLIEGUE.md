@@ -94,7 +94,7 @@ Encrypt solo (necesita el DNS apuntando y los puertos 80 y 443 abiertos).
 docker compose -f docker-compose.prod.yml run --rm migrate npm run --silent db:crear-admin -- --correo <correo> --nombre <nombre> --apellido <apellido>
 ```
 
-Con el enlace, la persona define su contraseña y configura el segundo factor (TOTP) al entrar. Si el
+Con el enlace, la persona define su contraseña (el segundo factor del Administrador es opcional, D-053). Si el
 enlace vence, el mismo comando lo vuelve a emitir mientras la cuenta siga pendiente. Desde ahí, los
 demás usuarios se crean desde **Usuarios** en la interfaz. El sistema arranca **sin datos**: el seed
 ficticio no se carga en producción.

@@ -87,7 +87,7 @@ Cada módulo de la API tiene `routes`, `service`, `repo`, `schema`, `policy` y s
 - **A7** La evaluación de admisión es un tipo de turno.
 - **A8** En turnos grupales, asistencia y cobertura **por paciente** (`turno_participante`).
 - **A9** `portal` admite códigos nuevos (ADMIN, FAMILIAS).
-- **A10** TOTP obligatorio para Administrador, Dirección y, desde la Fase 4, Facturación.
+- **A10** TOTP obligatorio para Dirección y, desde la Fase 4, Facturación. **El Administrador ingresa solo con contraseña** por decisión del usuario del 2026-12-16 (D-053, cambia A10); se puede volver a exigir desde Roles.
 - **A11** `/health` (API y base; n8n desde la Fase 3), logs estructurados sin datos clínicos ni personales, alerta documentada si el sistema cae.
 - **A12** Sin Botmaker ni otras plataformas de bots.
 

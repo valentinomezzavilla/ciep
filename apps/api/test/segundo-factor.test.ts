@@ -6,9 +6,11 @@ import {
   crearUsuarioDePrueba,
   entrar,
   entrarSinSegundoFactor,
+  fotoDeRolesDeSistema,
   limpiarUsuarios,
   PASSWORD_DE_PRUEBA,
   relojDePrueba,
+  restaurarRolesDeSistema,
   SECRETO_TOTP_DE_PRUEBA,
   type Contexto,
 } from './helpers';
@@ -17,7 +19,23 @@ let ctx: Contexto;
 beforeAll(() => {
   ctx = crearContexto();
 });
-afterAll(() => ctx.cerrar());
+// D-053: el Administrador ya no lo exige por defecto, pero se le puede volver a exigir desde Roles.
+// Estos tests prueban el mecanismo de A10 con ese rol exigiéndolo (como Dirección).
+let foto: Awaited<ReturnType<typeof fotoDeRolesDeSistema>>;
+beforeAll(async () => {
+  foto = await fotoDeRolesDeSistema(ctx.db);
+  await exigirAlAdministrador(true);
+});
+afterAll(async () => {
+  await restaurarRolesDeSistema(ctx.db, foto);
+  await ctx.cerrar();
+});
+const exigirAlAdministrador = (exige: boolean) =>
+  ctx.db
+    .updateTable('rol')
+    .set({ requiere_2fa: exige })
+    .where('codigo', '=', 'ADMINISTRADOR')
+    .execute();
 beforeEach(async () => {
   await limpiarUsuarios(ctx.db);
   ctx.mailer.enviados = [];
@@ -189,6 +207,18 @@ describe('A10 · activación del segundo factor (enrolamiento)', () => {
 });
 
 describe('A10 · quién lo necesita', () => {
+  it('el Administrador ingresa solo con la contraseña si no lo activó (D-053)', async () => {
+    await exigirAlAdministrador(false);
+    try {
+      await admin({ segundoFactor: false });
+      const { respuesta, cliente } = await entrarSinSegundoFactor(ctx.app, 'admin@ciep.example');
+      expect(respuesta.body.segundoFactor).toBeNull();
+      expect((await cliente.get('/api/v1/usuarios')).status).toBe(200);
+    } finally {
+      await exigirAlAdministrador(true);
+    }
+  });
+
   it('Dirección también lo exige', async () => {
     await crearUsuarioDePrueba(ctx.db, {
       correo: 'dir@ciep.example',
