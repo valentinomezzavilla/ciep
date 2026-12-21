@@ -76,3 +76,11 @@ Las medidas de las Fases 2 a 4 (cesión de datos a instituciones, WhatsApp como 
 - Las **instituciones** no guardan datos de pacientes; sus observaciones advierten no anotar información de pacientes. Los contactos son datos laborales de terceros.
 - Nada se borra: perfiles, documentos e instituciones se archivan con motivo (RN-D18, permisos de la base).
 
+## Fase 2 · D2 · Solicitudes y asignaciones (2026-12-21, D-056)
+
+- **Mínimo dato y acceso acotado en el tiempo (RN-D14, RN-D10):** el DAI ve solo los pacientes de las asignaciones donde tiene un tramo vigente hoy: nombre, institución y cronograma. Pierde el acceso el día del traspaso o al día siguiente del cierre, y no lo tiene antes de que empiece su tramo. Su historial conserva las fechas, sin el paciente.
+- La **necesidad** de la solicitud puede tener datos de salud: se cifra en la aplicación y cada lectura queda auditada como lectura clínica. La búsqueda de pacientes para cargar una solicitud devuelve solo nombre, apellido e institución.
+- Los **avisos** al DAI (asignación, reemplazo, cronograma, cierre) no llevan datos del paciente; tampoco el `detalle` de la auditoría ni las advertencias.
+- Las **justificaciones** de una asignación con advertencias quedan registradas con quién las cargó (RN-D03).
+- Nada se borra: las solicitudes se cancelan, las asignaciones se cierran y los tramos y cronogramas cierran su vigencia (RN-D11, permisos de la base).
+

@@ -321,3 +321,22 @@ erDiagram
 - `paciente.institucion_id` reemplaza al texto `institucion_educativa`, que queda de solo lectura (AD-D08). La migración creó una institución "sin clasificar" por cada texto distinto (sin distinguir mayúsculas ni espacios).
 - La aplicación no tiene DELETE ni TRUNCATE sobre perfiles, documentos, instituciones, contactos, requisitos ni zonas (RN-D18).
 - Portal DAI `disponible = true`; rol de sistema `PROFESIONAL_DAI`; 15 recursos nuevos (`dai_*` e `instituciones`) con la matriz del plan §5.2; claves `dai_documento_aviso_dias` y `dai_bloquear_doc_vencida` en `configuracion`.
+
+### Fase 2 · D2 · Solicitudes y asignaciones (migración `20261223100000`, D-056)
+
+```mermaid
+erDiagram
+  paciente ||--o{ solicitud_acompanamiento : "pide"
+  institucion ||--o{ solicitud_acompanamiento : "en"
+  solicitud_acompanamiento ||--o{ asignacion_dai : "se cubre con"
+  asignacion_dai ||--|{ tramo_asignacion : "DAI por período"
+  perfil_dai ||--o{ tramo_asignacion : "acompaña"
+  asignacion_dai ||--o{ cronograma_asignacion : "franjas con vigencia"
+```
+
+- `solicitud_acompanamiento` (RF-D20, RF-D26): paciente, institución, origen (FAMILIA, INSTITUCION, CENTRO, OTRO), `recibida_el`, `necesidad_cifrada` (bytea, contexto `solicitud_dai:<id>`), especialidad opcional, `franjas_pedidas` (jsonb), `prioridad` 1 a 5 (1 = más urgente), estado ABIERTA, CUBIERTA o CANCELADA. Cancelar exige motivo, usuario y fecha (check). Índice parcial de abiertas por prioridad y fecha (RN-D17).
+- `asignacion_dai` (RN-D04): solicitud, paciente, institución, `desde`, `hasta`, estado ACTIVA, SIN_COBERTURA o CERRADA. Cerrar exige fecha, motivo y usuario (check, RN-D11).
+- `tramo_asignacion` (AD-D03, RN-D10): asignación, DAI (`perfil_dai`), `desde`, `hasta` (fechas de Córdoba incluidas), `motivo_inicio`, `motivo_fin` (con `hasta`), `advertencias` (códigos) y `justificacion` (obligatoria si hay advertencias, RN-D03). `EXCLUDE` para que los tramos de una asignación no se superpongan; trigger que impide cambiar DAI, inicio o justificación y reabrir un tramo cerrado.
+- `cronograma_asignacion` (RF-D30): día, minutos desde y hasta, `vigente_desde`, `vigente_hasta`, `anulada_en` (lo que nunca rigió), `advertencias` y `justificacion`. `EXCLUDE` sobre día, horario y vigencia dentro de la asignación (sin contar las anuladas).
+- Sin DELETE ni TRUNCATE para `ciep_app` en las cuatro tablas. Acciones de auditoría nuevas: `SOLICITUD_DAI_CREADA`, `_EDITADA`, `_CANCELADA`, `ASIGNACION_DAI_CREADA`, `_REEMPLAZADA`, `_CERRADA` y `CRONOGRAMA_DAI_CAMBIADO`.
+- El estado del directorio (RN-D05) ahora cuenta los minutos del cronograma vigente hoy en los tramos vigentes del DAI.

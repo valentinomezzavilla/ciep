@@ -1,8 +1,8 @@
 # PROGRESO
 
-**Fase activa: 2 · Portal DAI (activada el 2026-12-21)** · **Etapa actual: D1 (directorio DAI e instituciones) terminada · esperando aprobación**
+**Fase activa: 2 · Portal DAI (activada el 2026-12-21)** · **Etapa actual: D2 (solicitudes y asignaciones) terminada · esperando aprobación**
 
-Última actualización: 2026-12-21 (plan D-054 aprobado por el usuario con "Aprobar y seguir D1"; cierre de la etapa D1, D-055)
+Última actualización: 2026-12-21 (D1 aprobada por el usuario con "Aprobar y seguir D2"; cierre de la etapa D2, D-056)
 
 ## Fases y etapas
 
@@ -30,8 +30,8 @@ Validación D0 con CIEP: **aprobada** por el usuario el 2026-12-21, sin cambios 
 | Etapa | Contenido | Estado |
 | --- | --- | --- |
 | D-plan | Plan de la fase: cambios al modelo, endpoints, permisos nuevos (`docs/fase-2-plan.md`) | **aprobada (2026-12-21)**, con las ocho decisiones de su §3 |
-| D1 | Directorio DAI e instituciones | terminada, esperando aprobación |
-| D2 | Solicitudes y asignaciones | pendiente |
+| D1 | Directorio DAI e instituciones | **aprobada (2026-12-21)** |
+| D2 | Solicitudes y asignaciones | terminada, esperando aprobación |
 | D3 | Cronograma y acompañamientos | pendiente |
 | D4 | Uso desde el celular | pendiente |
 | D5 | Seguimiento e informes | pendiente |
@@ -153,21 +153,38 @@ Validación D0 con CIEP: **aprobada** por el usuario el 2026-12-21, sin cambios 
 | RF-D01 | Cubierto (D1) | Ficha del DAI: datos personales, edad calculada, especialidades, matrícula, perfil (título, formación, experiencia, distancia, observaciones) y estado |
 | RF-D02 | Cubierto (D1) | Disponibilidad por franjas, la misma tabla que usa la agenda del Centro (AD-D09); el DAI edita la suya |
 | RF-D03 | Cubierto (D1) | Zonas de trabajo (catálogo editable) y distancia que acepta; el domicilio exacto, aparte (RN-D15) |
-| RF-D04 | Cubierto (D1, parcial) | Estado calculado en la base; hasta D2 no hay asignaciones, así que todo DAI activo figura "disponible" |
+| RF-D04 | Cubierto (D1, D2) | Estado calculado en la base con los minutos del cronograma vigente en los tramos vigentes del DAI: disponible, parcialmente asignado, asignado o inactivo |
 | RF-D05 | Cubierto (D1) | Filtros por texto, especialidad, zona, edad, día y horario de disponibilidad y estado |
 | RF-D06 | Cubierto (D1) | Documentación con tipo, vencimiento y archivo cifrado; descarga auditada; aviso en la app antes del vencimiento |
-| RF-D07 | Parcial (D1) | Ficha del DAI lista; el historial de asignaciones e instituciones llega con las asignaciones (D2) |
+| RF-D07 | Cubierto (D1, D2) | Ficha del DAI con su historial de tramos e instituciones; el paciente figura como "Reservado" para quien no lo puede ver |
 | RF-D08 | Cubierto (D1) | Archivar el perfil DAI con motivo y reactivarlo; la base no deja borrar |
 | RF-D09 | Fuera de alcance | Sin formulario de postulación (D-054, P11) |
 | RF-D10 | Cubierto (D1) | Alta y edición de instituciones: nombre, tipo, domicilio, zona y observaciones |
 | RF-D11 | Cubierto (D1) | Contactos por institución (alta, edición y archivo) |
 | RF-D12 | Cubierto (D1) | Requisitos de ingreso por institución |
-| RF-D13 | Parcial (D1) | Pacientes vinculados por la ficha; los DAI vinculados llegan con las asignaciones (D2) |
+| RF-D13 | Cubierto (D1, D2) | Pacientes vinculados y DAI con tramo vigente o futuro; el DAI ve solo sus propios pacientes en esa institución |
 | RF-D14 | Cubierto (D1) | Archivar con motivo y reactivar; una archivada no se ofrece para pacientes nuevos y sigue en las fichas que ya la tenían |
 | RN-D05 | Cubierta (D1) | Estado calculado (función compartida y SQL); nunca se carga a mano |
 | RN-D15 | Cubierta (D1) | El domicilio exacto solo llega con `dai_domicilio.ver` (Líder, Recepción, Administrador, y cada DAI el suyo); verlo de otra persona se audita |
-| RN-D16 | Cubierta (D1, aviso) | Aviso diario a quienes gestionan la documentación y al propio DAI; el bloqueo opcional (`dai_bloquear_doc_vencida`) se aplica al asignar (D2) |
+| RN-D16 | Cubierta (D1, D2) | Aviso diario a quienes gestionan la documentación y al propio DAI; con `dai_bloquear_doc_vencida` activo, asignar o reemplazar con ese DAI se rechaza y no aparece en las sugerencias |
 | RN-D18 | Cubierta (D1) | Sin DELETE ni TRUNCATE para la aplicación en perfiles, documentos, instituciones, contactos y requisitos |
+| RF-D20 | Cubierto (D2) | Solicitud con paciente, institución, origen, fecha, necesidad (cifrada), especialidad, franjas pedidas y prioridad 1 a 5; edición y cancelación con motivo |
+| RF-D21 | Cubierto (D2) | Sugerencias por disponibilidad, zona de la institución y especialidad, con la razón de cada una y los minutos libres |
+| RF-D22 | Cubierto (D2) | Asignar un DAI con fecha de inicio (hoy o futura) y cronograma semanal; la solicitud pasa a cubierta |
+| RF-D23 | Cubierto (D2) | Advertencias antes de confirmar: fuera de disponibilidad, choque con otra asignación, choque con turnos del Centro (4 semanas), licencia y documentación vencida |
+| RF-D24 | Cubierto (D2) | Reemplazar con fecha de traspaso y motivo: cierra el tramo anterior y abre otro; sin DAI, la asignación queda "sin cobertura" |
+| RF-D25 | Cubierto (D2) | Cerrar con fecha y motivo; cierra el tramo y el cronograma vigentes |
+| RF-D26 | Cubierto (D2) | Lista "sin cubrir": solicitudes abiertas y asignaciones sin cobertura, por prioridad y antigüedad |
+| RF-D27 | Cubierto (D2) | Historial por paciente (ficha de la asignación y filtro), por DAI (su ficha) y por institución (vinculados y filtro) |
+| RF-D30 | Cubierto (D2) | Cronograma semanal por días y horarios con vigencia; un cambio cierra lo vigente y crea filas nuevas, y lo futuro se anula sin borrarse |
+| RN-D01 | Cubierta (D2) | Una franja fuera de la disponibilidad del DAI se advierte y solo se confirma con justificación (RN-D03) |
+| RN-D03 | Cubierta (D2) | Con advertencias, la base exige justificación en el tramo y en el cronograma; queda quién la cargó |
+| RN-D04 | Cubierta (D2) | La asignación vincula paciente, institución y DAI (por tramos) durante un período; un paciente puede tener varias |
+| RN-D06 | Cubierta (D2) | Las sugerencias ordenan (ideal, sin franjas pedidas, ocupado, sin tiempo; luego minutos libres y nombre); asignar a otro DAI sigue permitido |
+| RN-D10 | Cubierta (D2) | Los tramos no se superponen (`EXCLUDE`) ni se reescriben (trigger); el DAI nuevo accede desde el traspaso y el anterior lo pierde ese día |
+| RN-D11 | Cubierta (D2) | Reemplazar y cerrar exigen motivo; nada se borra (permisos de la base) |
+| RN-D14 | Cubierta (D2) | El DAI ve solo pacientes con un tramo suyo vigente hoy; el Líder, los de los DAI de sus equipos |
+| RN-D17 | Cubierta (D2) | Solicitud abierta sin DAI activo en la lista de sin cubrir, por prioridad y antigüedad |
 
 ## Cómo probarlo
 
@@ -214,6 +231,7 @@ Los resultados de la Etapa 4 y de sus ajustes están en sus secciones, más abaj
 | `20261217100000_administrador_sin_segundo_factor_obligatorio.sql` | D-053: `rol.requiere_2fa = false` para el Administrador (Dirección lo sigue exigiendo) |
 | `20261216100000_equipos_jerarquia_comunicacion.sql` | Etapa 8: `equipo` con tipo, descripción y estado; `integrante_equipo` con cargo, superior (clave compuesta), `desde` y `hasta`, trigger de RN-19; `accion_equipo`, `conversacion`, `mensaje` (cifrado, sin UPDATE), `lectura_conversacion`, `aviso`; permiso `mensajes → archivar` (D-050) |
 | `20261222100000_dai_directorio_instituciones.sql` | Fase 2 · D1: `zona`, `perfil_dai`, `zona_dai`, `documento_dai` (cifrado), `institucion`, `contacto_institucion`, `requisito_institucion`; `paciente.institucion_id` con la migración del texto; portal DAI disponible; rol Profesional DAI; 15 recursos nuevos y su matriz (§5.2 del plan); claves `dai_documento_aviso_dias` y `dai_bloquear_doc_vencida` |
+| `20261223100000_dai_solicitudes_asignaciones.sql` | Fase 2 · D2: `solicitud_acompanamiento` (necesidad cifrada), `asignacion_dai`, `tramo_asignacion` (sin superposición, trigger de inmutabilidad) y `cronograma_asignacion` (con vigencia y anulación); sin DELETE ni TRUNCATE |
 | `20261222110000_dai_perfil_automatico.sql` | D-055: perfil DAI para los profesionales "DAI" o "Centro y DAI" ya cargados y trigger que lo crea cuando un profesional pasa a trabajar en el DAI |
 | `20261212100000_agenda_y_turnos.sql` | Etapa 5: `lugar`, `consultorio`, `tipo_turno`, `serie_turnos`, `turno`, `turno_participante`, `EXCLUDE` de RN-01 a RN-03, triggers, sin DELETE para la aplicación, claves de agenda en `configuracion` y recurso `configuracion` |
 
@@ -221,11 +239,12 @@ Cambios de entorno: `DATABASE_URL` pasa a ser el usuario `ciep_api` de la aplica
 
 ## Decisiones tomadas
 
-`docs/DECISIONES.md`: D-001 a D-012 (Etapa 0), D-013 a D-020 (Etapa 1) y D-021 a D-029 (Etapa 2; D-021 reemplaza a D-019; D-029 es del 2026-12-01 y modifica D-025 y A1) y D-030 a D-038 (Etapa 3), D-039 a D-042 (Etapa 4) D-043 (ajuste "Adjuntar otros"), D-044 (mantenimiento), D-045 (Profesional Líder y Recepción), D-046 (respuestas para las Etapas 5 a 9), D-047 (criterios de la agenda, Etapa 5), D-048 (historial clínico, Etapa 6), D-049 (asistencia, alertas y notificaciones, Etapa 7), D-050 (equipos, jerarquía y comunicación, Etapa 8) D-051 (panel, reportes, despliegue y respaldo, Etapa 9), D-052 (Coolify), D-053 (Administrador sin segundo factor obligatorio), D-054 (Fase 2: lectura de la D0 y plan) y D-055 (criterios de la etapa D1).
+`docs/DECISIONES.md`: D-001 a D-012 (Etapa 0), D-013 a D-020 (Etapa 1) y D-021 a D-029 (Etapa 2; D-021 reemplaza a D-019; D-029 es del 2026-12-01 y modifica D-025 y A1) y D-030 a D-038 (Etapa 3), D-039 a D-042 (Etapa 4) D-043 (ajuste "Adjuntar otros"), D-044 (mantenimiento), D-045 (Profesional Líder y Recepción), D-046 (respuestas para las Etapas 5 a 9), D-047 (criterios de la agenda, Etapa 5), D-048 (historial clínico, Etapa 6), D-049 (asistencia, alertas y notificaciones, Etapa 7), D-050 (equipos, jerarquía y comunicación, Etapa 8) D-051 (panel, reportes, despliegue y respaldo, Etapa 9), D-052 (Coolify), D-053 (Administrador sin segundo factor obligatorio), D-054 (Fase 2: lectura de la D0 y plan), D-055 (criterios de la etapa D1) y D-056 (criterios de la etapa D2).
 
 ## Pendientes y deuda técnica
 
-- **Fase 2 · D1 (D-055):** RF-D07 y RF-D13 se completan con las asignaciones (D2); el estado "asignado" y el bloqueo por documentación vencida también. Las zonas son un catálogo plano (sin mapa ni distancias reales). La institución creada desde la ficha del paciente queda "sin clasificar" hasta que alguien del DAI la complete. Las notificaciones son de cada usuario, así que la campanita del portal DAI muestra también las del Centro. Los parámetros del DAI se editan en Configuración del Centro.
+- **Fase 2 · D1 (D-055):** Las zonas son un catálogo plano (sin mapa ni distancias reales). La institución creada desde la ficha del paciente queda "sin clasificar" hasta que alguien del DAI la complete. Las notificaciones son de cada usuario, así que la campanita del portal DAI muestra también las del Centro. Los parámetros del DAI se editan en Configuración del Centro.
+- **Fase 2 · D2 (D-056):** los choques con turnos del Centro se miran en las próximas 4 semanas; la ocupación compartida con la agenda (que la agenda del Centro vea los acompañamientos, RN-D02) llega en D3. No hay asignaciones retroactivas. Si un cambio de cronograma cruza varios tramos, las advertencias no dicen de qué DAI son. El aviso al DAI saliente no lleva enlace (ya no puede abrir la asignación).
 
 - **Antes de usar datos reales:** aprobar la Fase 1 e instalar con `docs/DESPLIEGUE.md` (claves propias, guardadas fuera del servidor; bucket de respaldo; monitor externo) y revisar con el asesor legal los puntos ⚖ de `CUMPLIMIENTO.md` (transferencia internacional de los respaldos, inscripción de la base, P6). La revisión de seguridad de la Etapa 9 está hecha.
 - Adjuntos (D-043): cifrados en la aplicación desde la Etapa 6; tamaño de base y respaldos con archivos de hasta 20 MB (Etapa 9).
@@ -249,7 +268,22 @@ Cambios de entorno: `DATABASE_URL` pasa a ser el usuario `ciep_api` de la aplica
 
 ## Próxima tarea concreta
 
-Etapa D1 terminada (2026-12-21), esperando aprobación. Con "aprobado, seguí con la etapa D2" se empiezan las solicitudes y asignaciones (RF-D20 a RF-D27): sugerencias por zona, especialidad y franjas, tramos, y el estado "asignado" del directorio.
+Etapa D2 terminada (2026-12-21), esperando aprobación. Con "aprobado, seguí con la etapa D3" se empieza el cronograma y los acompañamientos (RF-D31 en adelante): generación de acompañamientos desde el cronograma, registro con resultado (RN-D08, RN-D09) y la agenda que considera los acompañamientos (RN-D02).
+
+## Cierre de la etapa D2 · Solicitudes y asignaciones (2026-12-21)
+
+- **Qué se hizo:** módulo `dai-asignaciones` con solicitudes (alta, edición, cancelación con motivo, necesidad cifrada y lectura auditada), lista "sin cubrir", sugerencias de DAI con razón y minutos libres, validación previa con advertencias y justificación, asignación con tramo y cronograma, reemplazo con traspaso (o sin cobertura), cierre, cambio de cronograma con vigencia, historial por paciente, DAI e institución y avisos en la app al DAI sin datos del paciente. En la web: Solicitudes (pestañas y ficha con sugerencias), Asignaciones (listado y ficha con reemplazo, cronograma y cierre), historial en la ficha del DAI y DAI vinculados en la institución. El estado del directorio ya cuenta las asignaciones. Cubre RF-D20 a RF-D27 y RF-D30; RN-D01, RN-D03, RN-D04, RN-D06, RN-D10, RN-D11, RN-D14 y RN-D17; completa RF-D04, RF-D07, RF-D13 y RN-D16.
+- **Criterios:** D-056.
+- **Tests:** `apps/api/test/dai-asignaciones.test.ts` (19 casos) y `packages/shared/src/dai-asignaciones.test.ts`. Suite completa: API 349/349 (incluidas la Fase 1 y D1), shared 23/23; lint, typecheck, formato y build sin errores. Recorrido en el navegador sin errores de consola.
+- **Migraciones:** `20261223100000` (aditiva; probada hacia atrás y adelante).
+
+### Cómo probar la etapa D2
+
+1. `npm run db:migrate` y `npm run db:seed` (suma solicitudes y asignaciones ficticias: Lucas con Delfina, Sofía que pasó de Agustina a Diego, Tomás sin cobertura, Valentina y Bruno esperando, el pedido de Carla cancelado; y el "Equipo DAI Norte (ficticio)" que lidera Lucía).
+2. `lider@ciep.example` → **Portal DAI** → Solicitudes → **Sin cubrir**: Valentina (prioridad 1) primero. Abrila, mirá las sugerencias y asigná a Agustina; probá una franja fuera de su disponibilidad: pide justificación.
+3. `admin@ciep.example` → Asignaciones → Sofía: dos tramos con el motivo del traspaso. Tomás: "sin cobertura", asignale un DAI con **Reemplazar**. Cambiá un cronograma y cerrá una asignación con motivo.
+4. `profesional.dai@ciep.example` (Delfina) → Inicio: ve a Lucas. Si el admin reemplaza a Delfina con fecha de hoy, Delfina deja de ver a Lucas y en su ficha el historial dice "Reservado".
+5. Directorio: el estado de los DAI con asignaciones pasa a "parcialmente asignado".
 
 ## Cierre de la etapa D1 · Directorio DAI e instituciones (2026-12-21)
 

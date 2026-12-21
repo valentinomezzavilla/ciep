@@ -43,10 +43,13 @@ Cuando el usuario pregunta **"qué falta"** o **"qué quedó pendiente"**, la re
 31. **D-054 · Qué ve el DAI del paciente (P3).** Ve nombre, edad, institución, cronograma, plan de acompañamiento y los contactos que reciben avisos. No ve el historial del Centro (se puede habilitar desde Roles).
 32. **D-054 · Envío de informes a instituciones y familias (P7, ⚖).** El sistema no manda correos a terceros en esta fase. Se registra el envío y se descarga el PDF de la versión aprobada en el mismo paso. Para la institución hace falta un consentimiento "INFORMES_INSTITUCION"; para la familia, un responsable legal. El **asesor legal** tiene que definir qué consentimiento y qué contenido corresponden.
 33. **D-054 · Postulación de DAI (RF-D09) e importación desde planillas (P10)** no entran en la Fase 2. La carga inicial es a mano.
-34. **D-054 · Documentación vencida** avisa, no bloquea asignaciones (se cambia en Configuración).
+34. **D-054 · Documentación vencida** avisa, no bloquea asignaciones (se cambia en Configuración). Si se activa el bloqueo, ese DAI tampoco aparece en las sugerencias (D-056).
 35. **D-055 · Certificado de antecedentes (⚖).** Se puede cargar como documentación del DAI, cifrado y con descarga auditada. Conviene que el asesor legal confirme si CIEP puede pedirlo y guardarlo y por cuánto tiempo.
 36. **D-055 · Recepción registra comunicaciones con instituciones y familias.** El plan se lo permite (ver y crear) aunque el recurso es clínico, porque el registro lleva un resumen breve. Si preferís que no, se quita desde Roles.
 37. **D-055 · Instituciones que vinieron del texto de los pacientes** quedaron "sin clasificar". Alguien del DAI tiene que revisar nombre, tipo y zona (y unir las que sean la misma escritas distinto: hoy se archiva la repetida y se cambia la institución en la ficha del paciente).
+38. **D-056 · El DAI ve al paciente solo durante su tramo.** Ni antes de que empiece (aunque recibe el aviso), ni desde el día del traspaso o el día siguiente al cierre. Si CIEP quiere que el DAI pueda prepararse unos días antes, se agrega un margen configurable.
+39. **D-056 · Sin asignaciones retroactivas.** Asignar, reemplazar y cambiar el cronograma rigen desde hoy. Para registrar algo que ya empezó hay que cargarlo con fecha de hoy (o lo hace VM Software Solutions con una carga de datos).
+40. **D-056 · Advertencias que se miran.** Choques con turnos del Centro y licencias se revisan en las próximas 4 semanas. Los choques con otras asignaciones y la disponibilidad, sin límite. Ninguna bloquea: se confirma con justificación, que queda registrada.
 
 ## Resueltas
 

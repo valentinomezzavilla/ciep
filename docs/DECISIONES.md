@@ -373,3 +373,31 @@ El usuario aprobó el plan (D-054) con sus ocho decisiones ("Aprobar y seguir D1
 - **Recepción y comunicaciones:** el plan (§5.2) le da `dai_comunicaciones` ver y crear, y ese recurso es clínico. Es la única excepción a RN-16; se deja escrita en el test de la matriz.
 - **Catálogo de especialidades en el portal DAI:** ruta propia (`/dai/profesionales/especialidades`) para no exigir un rol en el Centro.
 - **Alternativas descartadas:** crear el perfil desde el servicio del Centro (otro módulo escribiendo en tablas del DAI); archivar el perfil al volver a "Centro" (pide un motivo y un usuario que la base no tiene); auditar también las respuestas de alta y edición (ruido sin valor).
+
+### D-056 · Criterios de la etapa D2: solicitudes y asignaciones (2026-12-21)
+
+El usuario aprobó la etapa D1 y pidió seguir con la D2 ("Aprobar y seguir D2"). Criterios que se fijaron al implementar:
+
+- **Modelo por tramos (AD-D03):** `asignacion_dai` une paciente e institución durante un período. Cada DAI es un `tramo_asignacion` con fechas de Córdoba, ambas incluidas. La base impide que dos tramos de una asignación se superpongan (`EXCLUDE`) y que un tramo cerrado se reabra o cambie de DAI (trigger). El cronograma (`cronograma_asignacion`) es de la asignación, no del tramo: al reemplazar pasa al nuevo DAI.
+- **Traspaso (RN-D10):** el reemplazo pide la fecha del primer día del nuevo DAI. El tramo anterior termina el día anterior, así que el DAI saliente deja de ver al paciente desde el traspaso. La fecha es hoy o posterior y posterior al inicio del tramo actual. Sin nuevo DAI, la asignación queda **sin cobertura** y vuelve a "sin cubrir" (RN-D17).
+- **Alcance "propio" (RN-D14):** el DAI ve solo las asignaciones con un tramo suyo **vigente hoy**: ni antes de que empiece ni después del traspaso o del cierre. Lo mismo rige para sus instituciones y para los pacientes vinculados que ve. El Profesional Líder ve las de los integrantes de los equipos que lidera, también su historial, y solo asigna o reemplaza con esos DAI. Las sugerencias se acotan igual.
+- **Advertencias (RF-D23, RN-D01, RN-D03):** se advierte de cinco cosas:
+  - franjas fuera de la disponibilidad;
+  - choque con otra asignación del DAI;
+  - choque con turnos del Centro en las próximas 4 semanas;
+  - licencias en esas 4 semanas;
+  - documentación vencida.
+
+  Ninguna impide asignar. Con advertencias, sin justificación la API responde 409 con la lista y no guarda nada. Con justificación (10 a 500 caracteres), los códigos y el texto quedan en el tramo o en la franja del cronograma. Las advertencias no nombran pacientes.
+- **Documentación vencida:** si `dai_bloquear_doc_vencida` está activo, ese DAI no se sugiere y asignarlo falla (cierra lo pendiente de D-055).
+- **Sugerencias (RN-D06):** el orden es determinístico. Va primero quien cubre todas las franjas pedidas dentro de su disponibilidad y sin chocar con su cronograma. Después desempatan, en este orden: más franjas cubiertas, zona de la institución, especialidad pedida, documentación al día, menos minutos asignados y apellido. Cada candidato trae sus motivos. Las franjas se pueden cambiar para recalcular. La decisión es de quien asigna.
+- **Fechas:** asignar, reemplazar y cambiar el cronograma rigen desde hoy en adelante; no hay carga retroactiva. Cerrar acepta una fecha pasada, siempre que sea posterior al último tramo registrado, porque cortar el acceso antes es seguro. Un cambio de cronograma cierra la vigencia de lo anterior el día previo. Lo que todavía no había empezado se anula, no se borra.
+- **Solicitud:** sin institución elegida, toma la de la ficha del paciente. La necesidad puede tener datos clínicos: se cifra (contexto `solicitud_dai:<id>`) y cada lectura del detalle se audita como lectura clínica. La búsqueda de pacientes para cargarla devuelve solo nombre, apellido e institución. La solicitud pasa a "cubierta" al asignarla y se cancela con motivo. Prioridad 1 es la más urgente, como la lista de espera del Centro.
+- **Minutos asignados (RN-D05):** son los minutos semanales del cronograma vigente hoy en las asignaciones donde el DAI tiene un tramo vigente hoy. Con eso el directorio ya muestra "parcial" o "asignado". La ocupación compartida con la agenda del Centro sigue para D3.
+- **Avisos:** en la app, sin datos del paciente. El DAI entrante recibe "acompañamiento nuevo", con enlace. El saliente recibe "termina tu acompañamiento", sin enlace porque deja de verlo. También se avisa el cambio de cronograma y el cierre.
+- **Permisos:** reemplazar es `dai_asignaciones.editar`, cerrar es `dai_asignaciones.archivar` y el cronograma se cambia con `dai_cronograma.editar` (como en el catálogo del plan §5). Sugerir pide `dai_asignaciones.crear`.
+- **Alternativas descartadas:**
+  - Guardar el DAI en la asignación y llevar el historial aparte: se pierde la garantía de la base sobre la superposición.
+  - Que el DAI vea también la asignación por empezar: lo contradice RN-D14, "asignación vigente".
+  - Bloquear la asignación ante una advertencia: el documento pide confirmar con justificación.
+  - Permitir asignaciones retroactivas: darían acceso a datos sobre fechas pasadas sin necesidad.
