@@ -250,7 +250,7 @@ describe('RF-05 · permisos sobre usuarios (matriz sección 11)', () => {
     },
   );
 
-  it('un Administrador en DAI (portal no disponible) no gestiona usuarios por esa vía', async () => {
+  it('un Administrador solo en DAI no gestiona usuarios (se gestionan desde el portal CENTRO)', async () => {
     await crearUsuarioDePrueba(ctx.db, {
       correo: 'soloDai@ciep.example',
       accesos: [{ portal: 'DAI', rol: 'ADMINISTRADOR' }],
@@ -267,6 +267,6 @@ describe('RF-05 · permisos sobre usuarios (matriz sección 11)', () => {
     const portales = await admin.get('/api/v1/portales');
     expect(portales.body.map((p: { codigo: string }) => p.codigo)).toEqual(['CENTRO', 'DAI']);
     const roles = await admin.get('/api/v1/roles');
-    expect(roles.body).toHaveLength(5);
+    expect(roles.body).toHaveLength(6);
   });
 });

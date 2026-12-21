@@ -1,5 +1,6 @@
 import type { Deps } from '../core/http/deps';
 import { evaluacionDiaria } from '../modules/alertas/evaluacion';
+import { tareaDiariaDai } from '../modules/dai-directorio/tarea-diaria';
 
 const CADA_MINUTOS = 15;
 
@@ -20,6 +21,16 @@ export function programarTareas(deps: Pick<Deps, 'db' | 'logger'>): () => void {
       deps.logger.error(
         { err: { message: (err as Error).message } },
         'falló la evaluación diaria de alertas',
+      );
+    }
+    // Fase 2: cada tarea en su propio intento, para que una falla no frene a la otra.
+    try {
+      const dai = await tareaDiariaDai(deps.db);
+      if (dai) deps.logger.info(dai, 'tarea diaria del DAI terminada');
+    } catch (err) {
+      deps.logger.error(
+        { err: { message: (err as Error).message } },
+        'falló la tarea diaria del DAI',
       );
     } finally {
       corriendo = false;

@@ -11,6 +11,7 @@ import {
 /**
  * Matriz de permisos por defecto: copia independiente de la sección 11 de fase-1-centro.md con el ajuste A1.
  * V = ver, C = crear, E = editar, A = archivar. `*` = alcance "propio". Lo que no figura = sin acceso.
+ * Desde la Fase 2 suma la matriz del portal DAI: copia independiente de fase-2-plan.md §5.2 (D-054).
  */
 const MATRIZ: Record<string, Record<string, string>> = {
   // D-029 (decisión del usuario, 2026-12-01): el Administrador puede hacer todo, también lo clínico.
@@ -36,6 +37,22 @@ const MATRIZ: Record<string, Record<string, string>> = {
     financiadores: 'V C E A',
     // D-046: módulo Configuración (Etapa 5).
     configuracion: 'V E',
+    // Fase 2 · portal DAI (§5.2).
+    dai_directorio: 'V C E A',
+    dai_domicilio: 'V',
+    dai_documentacion: 'V C A',
+    instituciones: 'V C E A',
+    dai_solicitudes: 'V C E A',
+    dai_asignaciones: 'V C E A',
+    dai_cronograma: 'V C E',
+    dai_acompanamientos: 'V C E',
+    dai_pacientes: 'V',
+    dai_plan: 'V C E',
+    dai_informes: 'V C E',
+    dai_informes_revision: 'E',
+    dai_informes_envio: 'V C',
+    dai_comunicaciones: 'V C A',
+    dai_reportes: 'V',
   },
   DIRECCION: {
     usuarios: 'V',
@@ -56,6 +73,20 @@ const MATRIZ: Record<string, Record<string, string>> = {
     reportes: 'V',
     financiadores: 'V',
     configuracion: 'V',
+    // Fase 2: lectura de todo, sin domicilios (RN-D15).
+    dai_directorio: 'V',
+    dai_documentacion: 'V',
+    instituciones: 'V',
+    dai_solicitudes: 'V',
+    dai_asignaciones: 'V',
+    dai_cronograma: 'V',
+    dai_acompanamientos: 'V',
+    dai_pacientes: 'V',
+    dai_plan: 'V',
+    dai_informes: 'V',
+    dai_informes_envio: 'V',
+    dai_comunicaciones: 'V',
+    dai_reportes: 'V',
   },
   // D-045: reemplaza a Coordinación; coordina su equipo ("propio" incluye a los integrantes que lidera).
   PROFESIONAL_LIDER: {
@@ -75,6 +106,22 @@ const MATRIZ: Record<string, Record<string, string>> = {
     mensajes: 'V C',
     reportes: 'V*',
     financiadores: 'V',
+    // Fase 2: Coordinación del DAI (D-054 §3.1).
+    dai_directorio: 'V C E A',
+    dai_domicilio: 'V',
+    dai_documentacion: 'V C A',
+    instituciones: 'V C E A',
+    dai_solicitudes: 'V C E A',
+    dai_asignaciones: 'V* C* E* A*',
+    dai_cronograma: 'V* C* E*',
+    dai_acompanamientos: 'V* E*',
+    dai_pacientes: 'V*',
+    dai_plan: 'V* C* E*',
+    dai_informes: 'V*',
+    dai_informes_revision: 'E*',
+    dai_informes_envio: 'V* C*',
+    dai_comunicaciones: 'V* C* A*',
+    dai_reportes: 'V*',
   },
   // Rol "Recepción" (código interno ADMINISTRATIVO).
   ADMINISTRATIVO: {
@@ -88,6 +135,17 @@ const MATRIZ: Record<string, Record<string, string>> = {
     equipos: 'V',
     mensajes: 'V C',
     financiadores: 'V',
+    // Fase 2: carga sin contenido clínico, salvo el registro de comunicaciones (§5.2).
+    dai_directorio: 'V C E',
+    dai_domicilio: 'V',
+    dai_documentacion: 'V C A',
+    instituciones: 'V C E',
+    dai_solicitudes: 'V C E',
+    dai_asignaciones: 'V',
+    dai_cronograma: 'V',
+    dai_acompanamientos: 'V',
+    dai_pacientes: 'V',
+    dai_comunicaciones: 'V C',
   },
   PROFESIONAL: {
     profesionales: 'V* E*',
@@ -104,6 +162,23 @@ const MATRIZ: Record<string, Record<string, string>> = {
     equipos: 'V',
     mensajes: 'V C',
     reportes: 'V*',
+  },
+  // Fase 2 · rol nuevo (D-054 §3.2). Solo entra al portal DAI.
+  PROFESIONAL_DAI: {
+    equipos: 'V',
+    mensajes: 'V C',
+    dai_directorio: 'V E*',
+    dai_domicilio: 'V*',
+    dai_documentacion: 'V* C*',
+    instituciones: 'V*',
+    dai_asignaciones: 'V*',
+    dai_cronograma: 'V*',
+    dai_acompanamientos: 'V* C* E*',
+    dai_pacientes: 'V*',
+    dai_plan: 'V* C* E*',
+    dai_informes: 'V* C* E*',
+    dai_comunicaciones: 'V* C*',
+    dai_reportes: 'V*',
   },
 };
 const ACCION_POR_LETRA: Record<string, string> = {
@@ -134,7 +209,7 @@ afterAll(() => ctx.cerrar());
 
 describe('RF-06 · matriz de permisos como datos', () => {
   it.each(Object.keys(MATRIZ))(
-    'el rol %s tiene exactamente los permisos de la sección 11',
+    'el rol %s tiene exactamente los permisos de la sección 11 y del plan DAI §5.2',
     async (codigo) => {
       const filas = await ctx.db
         .selectFrom('rol_permiso as rp')
@@ -161,11 +236,12 @@ describe('RF-06 · matriz de permisos como datos', () => {
 
 describe('A1 · D-029 · RN-16 · RN-17 · permisos clínicos por defecto', () => {
   it('el personal administrativo no tiene permisos clínicos (RN-16)', () => {
-    for (const recurso of RECURSOS_CLINICOS) {
-      expect(
-        Object.keys(esperado('ADMINISTRATIVO')).filter((k) => k.startsWith(`${recurso}.`)),
-      ).toEqual([]);
-    }
+    const clinicos = Object.keys(esperado('ADMINISTRATIVO')).filter((k) =>
+      RECURSOS_CLINICOS.includes(k.split('.')[0] ?? ''),
+    );
+    // Única excepción aprobada en el plan DAI (§5.2): Recepción registra comunicaciones con la
+    // institución o la familia (fecha, medio y un resumen breve), pero no ve plan ni informes.
+    expect(clinicos.sort()).toEqual(['dai_comunicaciones.crear', 'dai_comunicaciones.ver']);
   });
 
   it('el Administrador tiene todos los permisos del catálogo, con alcance "todos" (D-029)', async () => {
@@ -184,7 +260,14 @@ describe('A1 · D-029 · RN-16 · RN-17 · permisos clínicos por defecto', () =
     const clinico = Object.keys(esperado('DIRECCION')).filter((k) =>
       RECURSOS_CLINICOS.includes(k.split('.')[0] ?? ''),
     );
-    expect(clinico.sort()).toEqual(['historial_clinico.ver', 'plan_terapeutico.ver']);
+    expect(clinico.sort()).toEqual([
+      'dai_comunicaciones.ver',
+      'dai_informes.ver',
+      'dai_informes_envio.ver',
+      'dai_plan.ver',
+      'historial_clinico.ver',
+      'plan_terapeutico.ver',
+    ]);
   });
 
   it('el servidor entrega a cada sesión los permisos y alcances de su rol', async () => {

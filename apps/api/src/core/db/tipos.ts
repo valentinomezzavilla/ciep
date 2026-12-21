@@ -189,6 +189,18 @@ export interface Consultorio {
   tipo: Generated<string>;
 }
 
+export interface ContactoInstitucion {
+  archivado_en: Timestamp | null;
+  archivado_por: string | null;
+  cargo: string | null;
+  correo: string | null;
+  creado_en: Generated<Timestamp>;
+  id: Generated<string>;
+  institucion_id: string;
+  nombre: string;
+  telefono: string | null;
+}
+
 export interface Conversacion {
   creada_en: Generated<Timestamp>;
   equipo_id: string | null;
@@ -205,6 +217,30 @@ export interface Disponibilidad {
   minuto_desde: number;
   minuto_hasta: number;
   profesional_id: string;
+}
+
+export interface DocumentoDai {
+  archivado_en: Timestamp | null;
+  archivado_por: string | null;
+  /**
+   * RN-D16: cuándo se avisó del vencimiento (un aviso por documento).
+   */
+  avisado_en: Timestamp | null;
+  cargado_en: Generated<Timestamp>;
+  cargado_por: string;
+  /**
+   * Cifrado con CLINICAL_ENCRYPTION_KEY (contexto documento_dai:<id>).
+   */
+  contenido: Buffer;
+  descripcion: string;
+  id: Generated<string>;
+  mime: string;
+  motivo_archivo: string | null;
+  nombre_archivo: string;
+  profesional_id: string;
+  tamano: number;
+  tipo: string;
+  vence_el: Timestamp | null;
 }
 
 export interface EntradaClinica {
@@ -279,6 +315,22 @@ export interface GestionAlerta {
   registrada_en: Generated<Timestamp>;
   registrada_por: string;
   resultado: Buffer;
+}
+
+export interface Institucion {
+  actualizada_en: Generated<Timestamp>;
+  archivada_en: Timestamp | null;
+  archivada_por: string | null;
+  creada_en: Generated<Timestamp>;
+  creada_por: string | null;
+  creada_por_migracion: Generated<boolean>;
+  domicilio: string | null;
+  id: Generated<string>;
+  motivo_archivo: string | null;
+  nombre: string;
+  observaciones: string | null;
+  tipo: Generated<string>;
+  zona_id: string | null;
 }
 
 export interface IntegranteEquipo {
@@ -359,9 +411,13 @@ export interface Paciente {
   archivado_por: string | null;
   creado_en: Generated<Timestamp>;
   /**
-   * RF-22: texto libre. La Fase 2 (DAI) lo reemplaza por una institución del catálogo sin romper este campo.
+   * RF-22: texto libre de la Fase 1. Desde la Fase 2 queda de solo lectura como registro del valor original migrado a institucion_id.
    */
   institucion_educativa: string | null;
+  /**
+   * Fase 2 (AD-D08): institución registrada. Reemplaza al texto de RF-22.
+   */
+  institucion_id: string | null;
   motivo_archivo: string | null;
   /**
    * Observaciones ADMINISTRATIVAS. Lo clínico vive en el historial (Etapa 6), nunca acá.
@@ -369,6 +425,21 @@ export interface Paciente {
   observaciones: string | null;
   persona_id: string;
   sede_id: string | null;
+}
+
+export interface PerfilDai {
+  actualizado_en: Generated<Timestamp>;
+  archivado_en: Timestamp | null;
+  archivado_por: string | null;
+  creado_en: Generated<Timestamp>;
+  experiencia: string | null;
+  experiencia_anios: number | null;
+  formacion: string | null;
+  motivo_archivo: string | null;
+  observaciones: string | null;
+  profesional_id: string;
+  radio_km: number | null;
+  titulo: string | null;
 }
 
 export interface Permiso {
@@ -459,6 +530,15 @@ export interface ReglaAlerta {
   umbral: number;
 }
 
+export interface RequisitoInstitucion {
+  archivado_en: Timestamp | null;
+  archivado_por: string | null;
+  creado_en: Generated<Timestamp>;
+  descripcion: string;
+  id: Generated<string>;
+  institucion_id: string;
+}
+
 export interface Rol {
   activo: Generated<boolean>;
   codigo: string;
@@ -468,7 +548,7 @@ export interface Rol {
   id: Generated<string>;
   nombre: string;
   /**
-   * A10: TOTP obligatorio. Se hace cumplir desde la Etapa 2.
+   * A10: TOTP obligatorio (siempre en Dirección; el Administrador desde D-053 es opcional).
    */
   requiere_2fa: Generated<boolean>;
 }
@@ -637,6 +717,18 @@ export interface VinculoPaciente {
   tipo_vinculo: string;
 }
 
+export interface Zona {
+  activa: Generated<boolean>;
+  creada_en: Generated<Timestamp>;
+  id: Generated<string>;
+  nombre: string;
+}
+
+export interface ZonaDai {
+  profesional_id: string;
+  zona_id: string;
+}
+
 export interface DB {
   acceso_emergencia: AccesoEmergencia;
   acceso_usuario: AccesoUsuario;
@@ -653,14 +745,17 @@ export interface DB {
   configuracion: Configuracion;
   consentimiento: Consentimiento;
   consultorio: Consultorio;
+  contacto_institucion: ContactoInstitucion;
   conversacion: Conversacion;
   disponibilidad: Disponibilidad;
+  documento_dai: DocumentoDai;
   entrada_clinica: EntradaClinica;
   equipo: Equipo;
   especialidad: Especialidad;
   evento_auditoria: EventoAuditoria;
   financiador: Financiador;
   gestion_alerta: GestionAlerta;
+  institucion: Institucion;
   integrante_equipo: IntegranteEquipo;
   lectura_conversacion: LecturaConversacion;
   licencia: Licencia;
@@ -668,6 +763,7 @@ export interface DB {
   mensaje: Mensaje;
   notificacion: Notificacion;
   paciente: Paciente;
+  perfil_dai: PerfilDai;
   permiso: Permiso;
   persona: Persona;
   pgmigrations: Pgmigrations;
@@ -677,6 +773,7 @@ export interface DB {
   profesional: Profesional;
   profesional_especialidad: ProfesionalEspecialidad;
   regla_alerta: ReglaAlerta;
+  requisito_institucion: RequisitoInstitucion;
   rol: Rol;
   rol_permiso: RolPermiso;
   serie_turnos: SerieTurnos;
@@ -690,4 +787,6 @@ export interface DB {
   version_entrada: VersionEntrada;
   version_plan: VersionPlan;
   vinculo_paciente: VinculoPaciente;
+  zona: Zona;
+  zona_dai: ZonaDai;
 }

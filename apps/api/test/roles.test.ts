@@ -49,11 +49,18 @@ const cuerpoDe = (r: {
 });
 
 describe('RF-06 · consultar roles y permisos', () => {
-  it('lista los cinco roles del sistema con sus permisos y cantidad de usuarios', async () => {
+  it('lista los seis roles del sistema (Fase 2 suma Profesional DAI) con sus permisos y cantidad de usuarios', async () => {
     const res = await admin.get('/api/v1/roles');
     expect(res.status).toBe(200);
     expect(res.body.map((r: { codigo: string }) => r.codigo).sort()).toEqual(
-      ['ADMINISTRADOR', 'ADMINISTRATIVO', 'PROFESIONAL_LIDER', 'DIRECCION', 'PROFESIONAL'].sort(),
+      [
+        'ADMINISTRADOR',
+        'ADMINISTRATIVO',
+        'PROFESIONAL_LIDER',
+        'DIRECCION',
+        'PROFESIONAL',
+        'PROFESIONAL_DAI',
+      ].sort(),
     );
     const administrador = await rol('ADMINISTRADOR');
     expect(administrador.cantidadUsuarios).toBe(1);

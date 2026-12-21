@@ -35,6 +35,22 @@ export const RECURSOS = {
   EQUIPOS: 'equipos',
   MENSAJES: 'mensajes',
   REPORTES: 'reportes',
+  // Fase 2 · portal DAI (docs/fase-2-plan.md §5)
+  INSTITUCIONES: 'instituciones',
+  DAI_DIRECTORIO: 'dai_directorio',
+  DAI_DOMICILIO: 'dai_domicilio',
+  DAI_DOCUMENTACION: 'dai_documentacion',
+  DAI_SOLICITUDES: 'dai_solicitudes',
+  DAI_ASIGNACIONES: 'dai_asignaciones',
+  DAI_CRONOGRAMA: 'dai_cronograma',
+  DAI_ACOMPANAMIENTOS: 'dai_acompanamientos',
+  DAI_PACIENTES: 'dai_pacientes',
+  DAI_PLAN: 'dai_plan',
+  DAI_INFORMES: 'dai_informes',
+  DAI_INFORMES_REVISION: 'dai_informes_revision',
+  DAI_INFORMES_ENVIO: 'dai_informes_envio',
+  DAI_COMUNICACIONES: 'dai_comunicaciones',
+  DAI_REPORTES: 'dai_reportes',
 } as const;
 
 export const LARGO_MIN_PASSWORD = 12;

@@ -79,6 +79,20 @@ export const PARAMETROS_CONFIGURACION = {
       'Si está activo, cuando se abre una alerta de asistencia se avisa en la app a los profesionales del paciente y a sus Líderes. La alerta se ve siempre en la ficha del paciente y en Alertas (D-046 #2).',
     esquema: z.boolean(),
   },
+  dai_documento_aviso_dias: {
+    grupo: 'DAI',
+    etiqueta: 'Aviso de vencimiento de la documentación de un DAI (días antes)',
+    ayuda:
+      'Con cuánta anticipación se avisa en la app que vence un título, seguro o certificado de un DAI (RN-D16).',
+    esquema: z.number().int().min(1, 'Mínimo 1 día').max(180, 'Máximo 180 días'),
+  },
+  dai_bloquear_doc_vencida: {
+    grupo: 'DAI',
+    etiqueta: 'Impedir asignar un DAI con documentación vencida',
+    ayuda:
+      'Si está activo, un DAI con algún documento vencido no recibe asignaciones nuevas (RN-D16). Si no, solo se advierte.',
+    esquema: z.boolean(),
+  },
 } as const;
 
 export type ClaveConfiguracion = keyof typeof PARAMETROS_CONFIGURACION;

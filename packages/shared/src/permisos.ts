@@ -11,6 +11,8 @@ export interface RecursoDelCatalogo {
   acciones: readonly Accion[];
   /** Contenido clínico: se muestra aparte en la matriz y sus cambios se auditan con detalle (A1, RN-16, RN-17). */
   clinico?: boolean;
+  /** Portal donde rige (para agrupar la matriz en Roles). Sin valor: portal CENTRO. */
+  portal?: 'DAI';
 }
 
 /**
@@ -107,6 +109,98 @@ export const CATALOGO_PERMISOS: readonly RecursoDelCatalogo[] = [
     etiqueta: 'Configuración (horarios, tipos de turno y parámetros)',
     acciones: ['ver', 'editar'],
   },
+  // ---- Fase 2 · portal DAI (docs/fase-2-plan.md §5.1). Rigen solo en las rutas del portal DAI,
+  // salvo `instituciones`, que también usa la ficha del paciente del Centro.
+  {
+    recurso: 'instituciones',
+    etiqueta: 'Instituciones, contactos y requisitos',
+    acciones: ['ver', 'crear', 'editar', 'archivar'],
+    portal: 'DAI',
+  },
+  {
+    recurso: 'dai_directorio',
+    etiqueta: 'Directorio DAI (fichas, disponibilidad y zonas)',
+    acciones: ['ver', 'crear', 'editar', 'archivar'],
+    portal: 'DAI',
+  },
+  {
+    recurso: 'dai_domicilio',
+    etiqueta: 'Domicilio exacto del DAI',
+    acciones: ['ver'],
+    portal: 'DAI',
+  },
+  {
+    recurso: 'dai_documentacion',
+    etiqueta: 'Documentación del DAI',
+    acciones: ['ver', 'crear', 'archivar'],
+    portal: 'DAI',
+  },
+  {
+    recurso: 'dai_solicitudes',
+    etiqueta: 'Solicitudes de acompañamiento',
+    acciones: ['ver', 'crear', 'editar', 'archivar'],
+    portal: 'DAI',
+  },
+  {
+    recurso: 'dai_asignaciones',
+    etiqueta: 'Asignaciones (reemplazar = editar, cerrar = archivar)',
+    acciones: ['ver', 'crear', 'editar', 'archivar'],
+    portal: 'DAI',
+  },
+  {
+    recurso: 'dai_cronograma',
+    etiqueta: 'Cronograma y agenda DAI',
+    acciones: ['ver', 'crear', 'editar'],
+    portal: 'DAI',
+  },
+  {
+    recurso: 'dai_acompanamientos',
+    etiqueta: 'Acompañamientos (crear = registrar; editar = suplente o corrección)',
+    acciones: ['ver', 'crear', 'editar'],
+    portal: 'DAI',
+  },
+  {
+    recurso: 'dai_pacientes',
+    etiqueta: 'Datos mínimos del paciente acompañado',
+    acciones: ['ver'],
+    portal: 'DAI',
+  },
+  {
+    recurso: 'dai_plan',
+    etiqueta: 'Plan de acompañamiento',
+    acciones: ['ver', 'crear', 'editar'],
+    clinico: true,
+    portal: 'DAI',
+  },
+  {
+    recurso: 'dai_informes',
+    etiqueta: 'Informes de seguimiento',
+    acciones: ['ver', 'crear', 'editar'],
+    clinico: true,
+    portal: 'DAI',
+  },
+  {
+    recurso: 'dai_informes_revision',
+    etiqueta: 'Revisión de informes (aprobar o devolver)',
+    acciones: ['editar'],
+    clinico: true,
+    portal: 'DAI',
+  },
+  {
+    recurso: 'dai_informes_envio',
+    etiqueta: 'Envío de informes a institución y familia',
+    acciones: ['ver', 'crear'],
+    clinico: true,
+    portal: 'DAI',
+  },
+  {
+    recurso: 'dai_comunicaciones',
+    etiqueta: 'Comunicaciones con institución y familia',
+    acciones: ['ver', 'crear', 'archivar'],
+    clinico: true,
+    portal: 'DAI',
+  },
+  { recurso: 'dai_reportes', etiqueta: 'Reportes DAI', acciones: ['ver'], portal: 'DAI' },
 ];
 
 export const RECURSOS_CLINICOS = CATALOGO_PERMISOS.filter((r) => r.clinico).map((r) => r.recurso);
@@ -330,6 +424,39 @@ export const ACCIONES_AUDITORIA = {
   MENSAJE_ENVIADO: { categoria: 'CAMBIO', etiqueta: 'Mensaje enviado' },
   AVISO_PUBLICADO: { categoria: 'CAMBIO', etiqueta: 'Aviso publicado' },
   AVISO_ARCHIVADO: { categoria: 'CAMBIO', etiqueta: 'Aviso archivado' },
+  // Fase 2 · D1 (RF-D01 a RF-D14).
+  ZONA_CREADA: { categoria: 'CAMBIO', etiqueta: 'Zona creada' },
+  ZONA_EDITADA: { categoria: 'CAMBIO', etiqueta: 'Zona editada' },
+  INSTITUCION_CREADA: { categoria: 'CAMBIO', etiqueta: 'Institución creada' },
+  INSTITUCION_EDITADA: { categoria: 'CAMBIO', etiqueta: 'Institución editada' },
+  INSTITUCION_ARCHIVADA: { categoria: 'CAMBIO', etiqueta: 'Institución archivada' },
+  INSTITUCION_REACTIVADA: { categoria: 'CAMBIO', etiqueta: 'Institución reactivada' },
+  CONTACTO_INSTITUCION_CREADO: { categoria: 'CAMBIO', etiqueta: 'Contacto de institución creado' },
+  CONTACTO_INSTITUCION_EDITADO: {
+    categoria: 'CAMBIO',
+    etiqueta: 'Contacto de institución editado',
+  },
+  CONTACTO_INSTITUCION_ARCHIVADO: {
+    categoria: 'CAMBIO',
+    etiqueta: 'Contacto de institución archivado',
+  },
+  REQUISITO_INSTITUCION_CREADO: {
+    categoria: 'CAMBIO',
+    etiqueta: 'Requisito de institución creado',
+  },
+  REQUISITO_INSTITUCION_ARCHIVADO: {
+    categoria: 'CAMBIO',
+    etiqueta: 'Requisito de institución archivado',
+  },
+  DAI_CREADO: { categoria: 'CAMBIO', etiqueta: 'DAI dado de alta' },
+  DAI_PERFIL_CREADO: { categoria: 'CAMBIO', etiqueta: 'Perfil DAI agregado a un profesional' },
+  DAI_EDITADO: { categoria: 'CAMBIO', etiqueta: 'Ficha DAI editada' },
+  DAI_ARCHIVADO: { categoria: 'CAMBIO', etiqueta: 'DAI archivado' },
+  DAI_REACTIVADO: { categoria: 'CAMBIO', etiqueta: 'DAI reactivado' },
+  DAI_DOMICILIO_CONSULTADO: { categoria: 'ACCESO', etiqueta: 'Domicilio de un DAI consultado' },
+  DOCUMENTO_DAI_CREADO: { categoria: 'CAMBIO', etiqueta: 'Documento de un DAI cargado' },
+  DOCUMENTO_DAI_ARCHIVADO: { categoria: 'CAMBIO', etiqueta: 'Documento de un DAI archivado' },
+  DOCUMENTO_DAI_DESCARGADO: { categoria: 'ACCESO', etiqueta: 'Documento de un DAI descargado' },
 } as const satisfies Record<string, { categoria: CategoriaAuditoria; etiqueta: string }>;
 export type AccionAuditoria = keyof typeof ACCIONES_AUDITORIA;
 

@@ -51,14 +51,16 @@ export async function notificar(trx: Db, n: NuevaNotificacion): Promise<number> 
 }
 
 /**
- * Usuarios activos cuyo rol en CENTRO tiene el permiso indicado (con cualquier alcance). Sirve para no
- * avisar a quien no podría abrir lo que se le avisa. Con `candidatos`, filtra solo entre ellos.
+ * Usuarios activos cuyo rol en el portal (CENTRO por defecto) tiene el permiso indicado (con cualquier
+ * alcance). Sirve para no avisar a quien no podría abrir lo que se le avisa. Con `candidatos`, filtra
+ * solo entre ellos.
  */
 export async function usuariosConPermiso(
   db: Db,
   recurso: string,
   accion: string,
   candidatos?: string[],
+  portal: string = PORTALES.CENTRO,
 ): Promise<string[]> {
   if (candidatos && !candidatos.length) return [];
   let q = db
@@ -70,7 +72,7 @@ export async function usuariosConPermiso(
     .select('u.id')
     .distinct()
     .where('u.estado', '=', 'ACTIVO')
-    .where('po.codigo', '=', PORTALES.CENTRO)
+    .where('po.codigo', '=', portal)
     .where('pe.recurso', '=', recurso)
     .where('pe.accion', '=', accion);
   if (candidatos) q = q.where('u.id', 'in', candidatos);

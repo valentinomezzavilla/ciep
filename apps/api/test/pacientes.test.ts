@@ -29,7 +29,6 @@ const alta = (extra: Record<string, unknown> = {}) => ({
   email: 'familia.f@ciep.example',
   telefono: '351 555 0202',
   domicilio: 'Av. Inventada 100',
-  institucionEducativa: 'Escuela Ficticia N° 1',
   observaciones: 'Prefiere turnos por la tarde',
   ...extra,
 });
@@ -46,7 +45,8 @@ describe('RF-20 · RF-22 · CU-04 · registrar un paciente', () => {
       email: 'familia.f@ciep.example',
     });
     expect(res.body).toMatchObject({
-      institucionEducativa: 'Escuela Ficticia N° 1',
+      institucion: null,
+      institucionEducativa: null,
       observaciones: 'Prefiere turnos por la tarde',
       archivado: false,
       vinculos: [],

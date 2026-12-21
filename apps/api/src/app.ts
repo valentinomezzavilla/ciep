@@ -1,3 +1,9 @@
+import { rutasDirectorioDai } from './modules/dai-directorio/dai-directorio.routes';
+import {
+  rutasInstitucionesCentro,
+  rutasInstitucionesDai,
+  rutasZonasDai,
+} from './modules/instituciones/instituciones.routes';
 import cookieParser from 'cookie-parser';
 import express, { Router, type Express, type RequestHandler } from 'express';
 import helmet from 'helmet';
@@ -53,7 +59,11 @@ export function crearApp(deps: Deps): Express {
   // D-043: solo la carga de adjuntos admite cuerpos grandes (20 MB en base64); el resto, 100 kB.
   const jsonAdjuntos = express.json({ limit: '28mb' });
   app.use((req, res, next) => {
-    if (req.method === 'POST' && /^\/api\/v1\/pacientes\/[^/]+\/adjuntos\/?$/.test(req.path))
+    if (
+      req.method === 'POST' &&
+      (/^\/api\/v1\/pacientes\/[^/]+\/adjuntos\/?$/.test(req.path) ||
+        /^\/api\/v1\/dai\/profesionales\/[^/]+\/documentos\/?$/.test(req.path))
+    )
       return jsonAdjuntos(req, res, next);
     next();
   });
@@ -86,6 +96,11 @@ export function crearApp(deps: Deps): Express {
   api.use('/mensajes', rutasMensajes(deps));
   api.use('/avisos', rutasAvisos(deps));
   api.use('/reportes', rutasReportes(deps));
+  // Fase 2 · portal DAI
+  api.use('/instituciones', rutasInstitucionesCentro(deps));
+  api.use('/dai/instituciones', rutasInstitucionesDai(deps));
+  api.use('/dai/zonas', rutasZonasDai(deps));
+  api.use('/dai/profesionales', rutasDirectorioDai(deps));
   api.use('/', rutasCatalogos(deps));
 
   app.get('/health', salud(deps));

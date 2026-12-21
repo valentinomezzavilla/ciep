@@ -108,7 +108,7 @@ export async function actualizarEspecialidad(
   }
 }
 
-async function validarEspecialidades(db: Db, ids: string[]) {
+export async function validarEspecialidades(db: Db, ids: string[]) {
   if (ids.length === 0) return;
   const filas = await db
     .selectFrom('especialidad')
