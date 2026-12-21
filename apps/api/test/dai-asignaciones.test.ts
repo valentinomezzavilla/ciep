@@ -503,6 +503,20 @@ describe('RF-D22 · RF-D23 · RN-D01 · RN-D03 · asignar con advertencias', () 
     expect(auditoria.paciente_id).toBe(pac);
   });
 
+  it('RN-D14: el DAI no ve una asignación antes de que empiece su tramo', async () => {
+    const inst = await institucion();
+    const s = await solicitud(await paciente('Futuro', inst));
+    const ana = await dai('Ana');
+    const cli = await entrarComoDai(ana, 'ana');
+    const r = await asignar(admin, s, ana, { desde: sumarDias(hoy(), 3) });
+    expect(r.status).toBe(201);
+    expect((await cli.get(`${API}/asignaciones/${r.body.id}`)).status).toBe(403);
+    expect((await cli.get(`${API}/asignaciones`)).body.items).toEqual([]);
+    expect((await cli.get(`${API}/instituciones`)).body.items).toEqual([]);
+    // Coordinación ya la ve, con el DAI que va a empezar.
+    expect((await admin.get(`${API}/asignaciones/${r.body.id}`)).body.profesional.id).toBe(ana);
+  });
+
   it('no asigna desde una fecha pasada', async () => {
     const s = await solicitud(await paciente('Pasado', await institucion()));
     const r = await asignar(admin, s, await dai('Ana'), { desde: sumarDias(hoy(), -1) });

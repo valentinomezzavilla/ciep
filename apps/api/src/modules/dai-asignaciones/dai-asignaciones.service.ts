@@ -77,9 +77,9 @@ const campoInvalido = (campo: string, mensaje: string) =>
 // ---------------------------------------------------------------- alcance
 
 /**
- * Alcance sobre asignaciones. "propio" (D-054): el DAI ve las asignaciones en las que tiene un tramo
- * vigente o por empezar (RN-D10: al terminar su tramo deja de verlas); el Profesional Líder además ve
- * todas las de los integrantes de los equipos que lidera.
+ * Alcance sobre asignaciones. "propio" (D-054): el DAI ve solo las asignaciones en las que tiene un tramo
+ * vigente hoy (RN-D14): no antes de que empiece ni después del traspaso (RN-D10). El Profesional Líder
+ * además ve todas las de los integrantes de los equipos que lidera.
  */
 export type AlcanceAsignaciones = 'todos' | { propio: string | null; equipo: string[] };
 
@@ -90,14 +90,15 @@ const profesionalesDelAlcanceDe = (alc: Exclude<AlcanceAsignaciones, 'todos'>) =
   ...new Set([alc.propio, ...alc.equipo].filter((x): x is string => !!x)),
 ];
 
+/** El tramo `t` está vigente hoy (fechas de Córdoba, ambas incluidas). */
+const tramoVigenteSql = sql<boolean>`(t.desde <= ${hoyEnCordoba()}
+  AND (t.hasta IS NULL OR t.hasta >= ${hoyEnCordoba()}))`;
+
 /** Condición SQL sobre `a` (asignacion_dai). */
 function visibleSql(alc: AlcanceAsignaciones): RawBuilder<boolean> {
   if (alc === 'todos') return sql<boolean>`true`;
   const condiciones = [];
-  if (alc.propio)
-    condiciones.push(
-      sql`(t.profesional_id = ${alc.propio} AND (t.hasta IS NULL OR t.hasta >= ${hoyEnCordoba()}))`,
-    );
+  if (alc.propio) condiciones.push(sql`(t.profesional_id = ${alc.propio} AND ${tramoVigenteSql})`);
   if (alc.equipo.length) condiciones.push(sql`t.profesional_id IN (${sql.join(alc.equipo)})`);
   if (!condiciones.length) return sql<boolean>`false`;
   return sql<boolean>`EXISTS (SELECT 1 FROM tramo_asignacion t
@@ -1344,7 +1345,7 @@ export async function historialDai(
 /** Condición: el tramo está vigente hoy o todavía no empezó. */
 const tramoVigenteOFuturo = sql<boolean>`(t.hasta IS NULL OR t.hasta >= ${hoyEnCordoba()})`;
 
-/** RN-D14: instituciones de las asignaciones vigentes o por empezar de un DAI. */
+/** RN-D14: instituciones de las asignaciones vigentes hoy de un DAI. */
 export async function institucionesDelDai(db: Db, profesionalId: string): Promise<string[]> {
   const filas = await db
     .selectFrom('tramo_asignacion as t')
@@ -1352,7 +1353,7 @@ export async function institucionesDelDai(db: Db, profesionalId: string): Promis
     .select('a.institucion_id')
     .distinct()
     .where('t.profesional_id', '=', profesionalId)
-    .where(tramoVigenteOFuturo)
+    .where(tramoVigenteSql)
     .execute();
   return filas.map((f) => f.institucion_id);
 }
@@ -1372,7 +1373,7 @@ export async function daiDeInstitucion(db: Db, institucionId: string) {
     .execute();
 }
 
-/** Pacientes que un DAI acompaña (vigente o por empezar) en una institución. */
+/** Pacientes que un DAI acompaña hoy en una institución (RN-D14). */
 export async function pacientesDelDaiEnInstitucion(
   db: Db,
   profesionalId: string,
@@ -1386,7 +1387,7 @@ export async function pacientesDelDaiEnInstitucion(
     .distinct()
     .where('a.institucion_id', '=', institucionId)
     .where('t.profesional_id', '=', profesionalId)
-    .where(tramoVigenteOFuturo)
+    .where(tramoVigenteSql)
     .orderBy('pe.apellido')
     .orderBy('pe.nombre')
     .execute();

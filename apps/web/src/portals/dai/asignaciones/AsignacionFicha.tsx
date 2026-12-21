@@ -47,10 +47,10 @@ export function AsignacionFicha() {
       setA(await api<AsignacionDetalle>('GET', `/dai/asignaciones/${id}`));
       setError(null);
     } catch (err) {
-      // RN-D10: al terminar su tramo, el DAI deja de ver la asignación.
+      // RN-D10 · RN-D14: el DAI ve la asignación solo mientras su tramo está vigente.
       setError(
         err instanceof ErrorDeApi && err.estado === 403
-          ? 'No tenés acceso a esta asignación. Si eras su DAI, tu tramo ya terminó.'
+          ? 'No tenés acceso a esta asignación. Si sos su DAI, tu tramo todavía no empezó o ya terminó.'
           : mensajeDe(err, 'No se pudo cargar la asignación'),
       );
     }

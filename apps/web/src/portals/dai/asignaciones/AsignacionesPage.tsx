@@ -19,7 +19,7 @@ export function EtiquetaAsignacion({ estado }: { estado: EstadoAsignacion }) {
   );
 }
 
-/** RF-D27: asignaciones visibles para el rol (el DAI, solo las suyas vigentes o por empezar). */
+/** RF-D27: asignaciones visibles para el rol (el DAI, solo las suyas vigentes hoy, RN-D14). */
 export function AsignacionesPage() {
   const [estado, setEstado] = useState<EstadoAsignacion | ''>('');
   const [pagina, setPagina] = useState(1);
