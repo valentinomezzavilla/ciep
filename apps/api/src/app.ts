@@ -1,3 +1,7 @@
+import {
+  rutasAsignacionesDai,
+  rutasSolicitudesDai,
+} from './modules/dai-asignaciones/dai-asignaciones.routes';
 import { rutasDirectorioDai } from './modules/dai-directorio/dai-directorio.routes';
 import {
   rutasInstitucionesCentro,
@@ -101,6 +105,8 @@ export function crearApp(deps: Deps): Express {
   api.use('/dai/instituciones', rutasInstitucionesDai(deps));
   api.use('/dai/zonas', rutasZonasDai(deps));
   api.use('/dai/profesionales', rutasDirectorioDai(deps));
+  api.use('/dai/solicitudes', rutasSolicitudesDai(deps));
+  api.use('/dai/asignaciones', rutasAsignacionesDai(deps));
   api.use('/', rutasCatalogos(deps));
 
   app.get('/health', salud(deps));

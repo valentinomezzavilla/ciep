@@ -46,14 +46,22 @@ import {
   vinculadosDeInstitucion,
 } from './instituciones.service';
 
+import {
+  daiDeInstitucion,
+  institucionesDelDai,
+  pacientesDelDaiEnInstitucion,
+} from '../dai-asignaciones/dai-asignaciones.service';
+import { daiDelUsuario } from '../dai-directorio/dai-directorio.service';
+
 const idSchema = z.uuid('Identificador inválido');
 
 /**
- * Instituciones de las asignaciones vigentes del usuario (alcance "propio" del DAI, RN-D14). Las
- * asignaciones llegan en la Etapa D2: hasta entonces no hay ninguna y el acceso se niega (falla cerrado).
+ * Instituciones del alcance "propio" (RN-D14): las de las asignaciones en las que el DAI del usuario
+ * tiene un tramo vigente o por empezar. Sin ficha DAI no hay ninguna (falla cerrado).
  */
-export async function institucionesPropias(_db: Db, _usuarioId: string): Promise<string[]> {
-  return [];
+export async function institucionesPropias(db: Db, usuarioId: string): Promise<string[]> {
+  const dai = await daiDelUsuario(db, usuarioId);
+  return dai ? institucionesDelDai(db, dai) : [];
 }
 
 /** Fase 2 · D1. Instituciones en el portal DAI (RF-D10 a RF-D14). */
@@ -97,10 +105,20 @@ export function rutasInstitucionesDai(deps: Deps): Router {
     res.json(await obtenerInstitucion(deps.db, id));
   });
 
-  // RF-D13. Con alcance propio, el DAI ve sus pacientes desde la Etapa D2; por ahora, solo "todos".
+  // RF-D13. Con alcance propio, el DAI ve solo los pacientes que acompaña ahí y a sí mismo (RN-D14).
   router.get('/:id/vinculados', puede('ver'), async (req, res) => {
-    if ((await alcance(req, 'ver')) !== 'todos') throw prohibido();
-    res.json(await vinculadosDeInstitucion(deps.db, validar(idSchema, req.params.id)));
+    const id = validar(idSchema, req.params.id);
+    if ((await alcance(req, 'ver')) === 'todos') {
+      const vinculados = await vinculadosDeInstitucion(deps.db, id);
+      res.json({ ...vinculados, dai: await daiDeInstitucion(deps.db, id) });
+      return;
+    }
+    await exigirEnAlcance(req, id, 'ver');
+    const dai = (await daiDelUsuario(deps.db, req.auth!.usuario.id))!;
+    res.json({
+      pacientes: await pacientesDelDaiEnInstitucion(deps.db, dai, id),
+      dai: (await daiDeInstitucion(deps.db, id)).filter((d) => d.id === dai),
+    });
   });
 
   router.patch('/:id', puede('editar'), async (req, res) => {

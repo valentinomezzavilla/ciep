@@ -91,6 +91,22 @@ export interface Alerta {
   valor: number;
 }
 
+export interface AsignacionDai {
+  cerrada_en: Timestamp | null;
+  cerrada_por: string | null;
+  creada_en: Generated<Timestamp>;
+  creada_por: string | null;
+  desde: Timestamp;
+  estado: Generated<string>;
+  hasta: Timestamp | null;
+  id: Generated<string>;
+  institucion_id: string;
+  motivo_cierre: string | null;
+  paciente_id: string;
+  sede_id: string | null;
+  solicitud_id: string;
+}
+
 export interface AsignacionPaciente {
   desde: Generated<Timestamp>;
   equipo_id: string | null;
@@ -209,6 +225,21 @@ export interface Conversacion {
   ultimo_mensaje_en: Timestamp | null;
   usuario_a: string | null;
   usuario_b: string | null;
+}
+
+export interface CronogramaAsignacion {
+  advertencias: Generated<string[]>;
+  anulada_en: Timestamp | null;
+  asignacion_id: string;
+  creado_en: Generated<Timestamp>;
+  creado_por: string | null;
+  dia_semana: number;
+  id: Generated<string>;
+  justificacion: string | null;
+  minuto_desde: number;
+  minuto_hasta: number;
+  vigente_desde: Timestamp;
+  vigente_hasta: Timestamp | null;
 }
 
 export interface Disponibilidad {
@@ -582,6 +613,26 @@ export interface Sesion {
   usuario_id: string;
 }
 
+export interface SolicitudAcompanamiento {
+  actualizada_en: Generated<Timestamp>;
+  cancelada_en: Timestamp | null;
+  cancelada_por: string | null;
+  creada_en: Generated<Timestamp>;
+  creada_por: string | null;
+  especialidad_id: string | null;
+  estado: Generated<string>;
+  franjas_pedidas: Generated<Json>;
+  id: Generated<string>;
+  institucion_id: string;
+  motivo_cancelacion: string | null;
+  necesidad_cifrada: Buffer;
+  origen: string;
+  paciente_id: string;
+  prioridad: Generated<number>;
+  recibida_el: Timestamp;
+  sede_id: string | null;
+}
+
 export interface TareaDiaria {
   fecha: Timestamp;
   iniciada_en: Generated<Timestamp>;
@@ -600,6 +651,21 @@ export interface TipoTurno {
   grupal: Generated<boolean>;
   id: Generated<string>;
   nombre: string;
+}
+
+export interface TramoAsignacion {
+  advertencias: Generated<string[]>;
+  asignacion_id: string;
+  cerrado_por: string | null;
+  creado_en: Generated<Timestamp>;
+  creado_por: string | null;
+  desde: Timestamp;
+  hasta: Timestamp | null;
+  id: Generated<string>;
+  justificacion: string | null;
+  motivo_fin: string | null;
+  motivo_inicio: string;
+  profesional_id: string;
 }
 
 export interface Turno {
@@ -736,6 +802,7 @@ export interface DB {
   adjunto: Adjunto;
   admision: Admision;
   alerta: Alerta;
+  asignacion_dai: AsignacionDai;
   asignacion_paciente: AsignacionPaciente;
   aviso: Aviso;
   cambio_estado_admision: CambioEstadoAdmision;
@@ -747,6 +814,7 @@ export interface DB {
   consultorio: Consultorio;
   contacto_institucion: ContactoInstitucion;
   conversacion: Conversacion;
+  cronograma_asignacion: CronogramaAsignacion;
   disponibilidad: Disponibilidad;
   documento_dai: DocumentoDai;
   entrada_clinica: EntradaClinica;
@@ -778,8 +846,10 @@ export interface DB {
   rol_permiso: RolPermiso;
   serie_turnos: SerieTurnos;
   sesion: Sesion;
+  solicitud_acompanamiento: SolicitudAcompanamiento;
   tarea_diaria: TareaDiaria;
   tipo_turno: TipoTurno;
+  tramo_asignacion: TramoAsignacion;
   turno: Turno;
   turno_participante: TurnoParticipante;
   usuario: Usuario;

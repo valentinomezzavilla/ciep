@@ -51,10 +51,17 @@ const minutosDisponiblesSql = sql<number>`coalesce((
   WHERE d.profesional_id = p.persona_id), 0)::int`;
 
 /**
- * Minutos semanales comprometidos por cronogramas vigentes. Las asignaciones llegan en la Etapa D2:
- * hasta entonces ningún DAI tiene minutos asignados.
+ * Minutos semanales comprometidos hoy (D2, RN-D05): franjas del cronograma vigentes hoy de las
+ * asignaciones en las que el DAI tiene un tramo vigente hoy. Los tramos de una asignación no se
+ * superponen, así que ninguna franja se cuenta dos veces.
  */
-const minutosAsignadosSql = sql<number>`0`;
+const minutosAsignadosSql = sql<number>`coalesce((
+  SELECT sum(c.minuto_hasta - c.minuto_desde) FROM cronograma_asignacion c
+  JOIN tramo_asignacion t ON t.asignacion_id = c.asignacion_id
+  WHERE t.profesional_id = p.persona_id
+    AND t.desde <= ${hoyEnCordoba()} AND (t.hasta IS NULL OR t.hasta >= ${hoyEnCordoba()})
+    AND c.anulada_en IS NULL AND c.vigente_desde <= ${hoyEnCordoba()}
+    AND (c.vigente_hasta IS NULL OR c.vigente_hasta >= ${hoyEnCordoba()})), 0)::int`;
 
 /** RN-D05 en SQL, para poder filtrar y contar sin traer todo. */
 // D-055: un profesional que volvió a trabajar solo en el Centro conserva el perfil, pero no está en el DAI.
@@ -233,6 +240,52 @@ export async function existePerfilDai(db: Db, id: string): Promise<boolean> {
 
 async function exigirPerfil(db: Db, id: string) {
   if (!(await existePerfilDai(db, id))) throw noEncontrado('No se encontró el DAI');
+}
+
+/** Datos de un DAI activo para sugerir y validar asignaciones (D2, RF-D21). */
+export interface CandidatoDai {
+  id: string;
+  nombre: string;
+  apellido: string;
+  usuarioId: string | null;
+  minutosDisponibles: number;
+  minutosAsignados: number;
+  documentacionVencida: boolean;
+  zonaIds: string[];
+  especialidadIds: string[];
+}
+
+/** DAI activos (RN-D05: no archivados, profesional activo y no solo del Centro). `ids` acota la búsqueda. */
+export async function candidatosDai(db: Db, ids?: string[]): Promise<CandidatoDai[]> {
+  if (ids && !ids.length) return [];
+  let q = baseDirectorio(db)
+    .select([
+      'pe.id',
+      'pe.nombre',
+      'pe.apellido',
+      'p.usuario_id',
+      minutosDisponiblesSql.as('minutos_disponibles'),
+      minutosAsignadosSql.as('minutos_asignados'),
+      documentacionVencidaSql.as('doc_vencida'),
+    ])
+    .where(sql<boolean>`NOT ${inactivoSql}`);
+  if (ids) q = q.where('pe.id', 'in', ids);
+  const filas = await q.orderBy('pe.apellido').orderBy('pe.nombre').execute();
+  const rel = await relacionados(
+    db,
+    filas.map((f) => f.id),
+  );
+  return filas.map((f) => ({
+    id: f.id,
+    nombre: f.nombre,
+    apellido: f.apellido,
+    usuarioId: f.usuario_id,
+    minutosDisponibles: f.minutos_disponibles,
+    minutosAsignados: f.minutos_asignados,
+    documentacionVencida: f.doc_vencida,
+    zonaIds: (rel.zonas.get(f.id) ?? []).map((z) => z.id),
+    especialidadIds: (rel.especialidades.get(f.id) ?? []).map((e) => e.id),
+  }));
 }
 
 /** Ficha del DAI vinculada al usuario (para "Mi ficha" y el alcance propio). */
