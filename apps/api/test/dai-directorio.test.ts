@@ -164,6 +164,10 @@ describe('RF-D01 a RF-D05 · CU-D01 · CU-D02 · directorio DAI', () => {
     const ps = await especialidad('Psicopedagogía');
     const norte = await zona('Zona Ficticia Norte');
     const sur = await zona('Zona Ficticia Sur');
+    // El portal DAI lee el catálogo de especialidades sin pasar por el Centro.
+    const catalogo = await lider.get(`${API}/profesionales/especialidades`);
+    expect(catalogo.status).toBe(200);
+    expect(catalogo.body.map((e: { id: string }) => e.id).sort()).toEqual([at, ps].sort());
     const ana = await crearDai({ especialidadIds: [at], zonaIds: [norte] });
     const beto = await crearDai({
       nombre: 'Beto',

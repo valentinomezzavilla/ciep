@@ -23,7 +23,10 @@ import {
   portalesDelRequest,
 } from '../../core/http/middleware';
 import { alcanceDe } from '../../core/permissions/permisos';
-import { reemplazarDisponibilidad } from '../profesionales/profesionales.service';
+import {
+  listarEspecialidades,
+  reemplazarDisponibilidad,
+} from '../profesionales/profesionales.service';
 import {
   actualizarDai,
   agregarPerfilDai,
@@ -110,6 +113,11 @@ export function rutasDirectorioDai(deps: Deps): Router {
 
   router.get('/', puede('ver'), async (req, res) => {
     res.json(await listarDai(deps.db, validar(listarDaiQuerySchema, req.query)));
+  });
+
+  /** Catálogo de especialidades activas, para filtrar y cargar fichas desde el portal DAI. */
+  router.get('/especialidades', puede('ver'), async (_req, res) => {
+    res.json(await listarEspecialidades(deps.db, { soloActivas: true }));
   });
 
   /** "Mi ficha": la del DAI vinculado al usuario, si existe. */

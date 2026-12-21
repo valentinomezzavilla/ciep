@@ -10,13 +10,14 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { api, ErrorDeApi } from '../../../shared/api/cliente';
 import { useAuth } from '../../../shared/auth/AuthContext';
-import { Alerta, Campo, Cargando } from '../../../shared/ui/componentes';
+import { Alerta, Cargando } from '../../../shared/ui/componentes';
 import {
   CamposPersona,
   normalizarForm,
   personaVacia,
   type PersonaForm,
 } from '../../../shared/ui/CamposPersona';
+import { SelectorInstitucion, type InstitucionElegida } from './SelectorInstitucion';
 import { Dialogo } from '../../../shared/ui/Dialogo';
 
 /** RF-20 · CU-04: listar, buscar y registrar pacientes. El listado muestra solo nombre y documento (RNF-04). */
@@ -185,7 +186,10 @@ export function DialogoPaciente({
         }
       : personaVacia(),
   );
-  const [institucion, setInstitucion] = useState(paciente?.institucionEducativa ?? '');
+  const inicial = paciente?.institucion ?? null;
+  const [institucion, setInstitucion] = useState<InstitucionElegida | null>(
+    inicial && { id: inicial.id, nombre: inicial.nombre },
+  );
   const [observaciones, setObservaciones] = useState(paciente?.observaciones ?? '');
   const [campos, setCampos] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
@@ -198,7 +202,10 @@ export function DialogoPaciente({
     try {
       const cuerpo = {
         ...normalizarForm(persona),
-        institucionEducativa: institucion,
+        // Solo se envía si cambió: una institución archivada después sigue en la ficha (AD-D08).
+        ...((institucion?.id ?? null) !== (inicial?.id ?? null) && {
+          institucionId: institucion?.id ?? null,
+        }),
         observaciones,
         ...(paciente ? {} : { confirmarDuplicado }),
       };
@@ -256,11 +263,11 @@ export function DialogoPaciente({
             </Alerta>
           )}
           <CamposPersona valor={persona} alCambiar={setPersona} errores={campos} />
-          <Campo
-            etiqueta="Institución educativa (opcional)"
-            value={institucion}
-            onChange={(e) => setInstitucion(e.target.value)}
-            error={campos.institucionEducativa}
+          <SelectorInstitucion
+            valor={institucion}
+            alCambiar={setInstitucion}
+            textoAnterior={paciente?.institucionEducativa}
+            error={campos.institucionId}
           />
           <div className="campo">
             <label htmlFor="pac-obs">Observaciones administrativas (opcional)</label>

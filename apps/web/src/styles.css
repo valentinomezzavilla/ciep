@@ -2406,3 +2406,35 @@ tfoot .barra-ocupacion {
     margin-left: 0;
   }
 }
+
+/* Portal DAI · estado calculado del profesional (RN-D05) y documentación vencida (RN-D16) */
+.etiqueta.estado-dai {
+  vertical-align: middle;
+  margin-top: 0;
+}
+.etiqueta.estado-disponible {
+  background: var(--ok-fondo);
+  color: var(--ok);
+}
+.etiqueta.estado-parcial {
+  background: var(--info-fondo);
+  color: var(--info);
+}
+.etiqueta.estado-asignado {
+  background: var(--violeta-tinte);
+  color: var(--violeta-oscuro);
+}
+.etiqueta.estado-inactivo {
+  background: var(--superficie-2);
+  color: var(--suave);
+}
+.etiqueta.etiqueta-vencida {
+  background: var(--error-fondo);
+  color: var(--error);
+}
+.separador-matriz th {
+  text-align: left;
+  background: var(--violeta-tinte);
+  color: var(--violeta-oscuro);
+  font-size: 0.85rem;
+}

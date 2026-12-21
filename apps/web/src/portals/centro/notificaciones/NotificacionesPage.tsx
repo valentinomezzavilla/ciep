@@ -11,7 +11,7 @@ const EVENTO = 'ciep:notificaciones';
 const avisarCambio = () => window.dispatchEvent(new Event(EVENTO));
 
 /** RF-66: campanita con la cantidad de notificaciones sin leer. Consulta cada minuto y al navegar. */
-export function Campanita() {
+export function Campanita({ destino = '/centro/notificaciones' }: { destino?: string }) {
   const { pathname } = useLocation();
   const [cantidad, setCantidad] = useState(0);
 
@@ -36,7 +36,7 @@ export function Campanita() {
 
   const texto = cantidad === 0 ? 'Notificaciones' : `Notificaciones: ${cantidad} sin leer`;
   return (
-    <Link to="/centro/notificaciones" className="campanita" aria-label={texto} title={texto}>
+    <Link to={destino} className="campanita" aria-label={texto} title={texto}>
       <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
         <path
           d="M12 3a6 6 0 0 0-6 6v3.6l-1.6 2.7A1 1 0 0 0 5.3 17h13.4a1 1 0 0 0 .9-1.7L18 12.6V9a6 6 0 0 0-6-6Zm-2.5 15a2.5 2.5 0 0 0 5 0"

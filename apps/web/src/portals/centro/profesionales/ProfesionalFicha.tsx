@@ -161,26 +161,44 @@ interface FilaFranja {
   hasta: string;
 }
 
-function Disponibilidad({ profesionalId, editable }: { profesionalId: string; editable: boolean }) {
-  const [franjas, setFranjas] = useState<FilaFranja[] | null>(null);
+const aFilas = (f: FranjaDisponibilidad[]) =>
+  f.map(({ diaSemana, desde, hasta }) => ({ diaSemana, desde, hasta }));
+
+/**
+ * Franjas semanales del profesional (RF-11). La reusa el portal DAI (RF-D03) con `base`
+ * `/dai/profesionales` y las franjas que ya trae la ficha en `inicial`.
+ */
+export function Disponibilidad({
+  profesionalId,
+  editable,
+  base = '/profesionales',
+  inicial,
+  ayuda = 'Franjas en las que el profesional atiende (hora de Córdoba). La agenda solo ofrece turnos dentro de ellas.',
+}: {
+  profesionalId: string;
+  editable: boolean;
+  base?: string;
+  inicial?: FranjaDisponibilidad[];
+  ayuda?: string;
+}) {
+  const [franjas, setFranjas] = useState<FilaFranja[] | null>(inicial ? aFilas(inicial) : null);
   const [sucio, setSucio] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [ok, setOk] = useState(false);
 
+  const traerDelServidor = !inicial;
   useEffect(() => {
+    if (!traerDelServidor) return;
     const t = setTimeout(
       () =>
-        void api<FranjaDisponibilidad[]>(
-          'GET',
-          `/profesionales/${profesionalId}/disponibilidad`,
-        ).then(
-          (f) => setFranjas(f.map(({ diaSemana, desde, hasta }) => ({ diaSemana, desde, hasta }))),
+        void api<FranjaDisponibilidad[]>('GET', `${base}/${profesionalId}/disponibilidad`).then(
+          (f) => setFranjas(aFilas(f)),
           (err) => setError(err instanceof ErrorDeApi ? err.message : 'No se pudo cargar'),
         ),
       0,
     );
     return () => clearTimeout(t);
-  }, [profesionalId]);
+  }, [profesionalId, base, traerDelServidor]);
 
   const cambiar = (i: number, parte: Partial<FilaFranja>) => {
     setFranjas((l) => (l ?? []).map((f, j) => (j === i ? { ...f, ...parte } : f)));
@@ -191,12 +209,12 @@ function Disponibilidad({ profesionalId, editable }: { profesionalId: string; ed
   async function guardar() {
     setError(null);
     try {
-      const r = await api<FranjaDisponibilidad[]>(
+      const r = await api<FranjaDisponibilidad[] | { disponibilidad: FranjaDisponibilidad[] }>(
         'PUT',
-        `/profesionales/${profesionalId}/disponibilidad`,
+        `${base}/${profesionalId}/disponibilidad`,
         { franjas },
       );
-      setFranjas(r.map(({ diaSemana, desde, hasta }) => ({ diaSemana, desde, hasta })));
+      setFranjas(aFilas(Array.isArray(r) ? r : r.disponibilidad));
       setSucio(false);
       setOk(true);
     } catch (err) {
@@ -211,10 +229,7 @@ function Disponibilidad({ profesionalId, editable }: { profesionalId: string; ed
   return (
     <section className="tarjeta-seccion">
       <h2>Disponibilidad semanal</h2>
-      <p className="ayuda">
-        Franjas en las que el profesional atiende (hora de Córdoba). La agenda solo ofrece turnos
-        dentro de ellas.
-      </p>
+      <p className="ayuda">{ayuda}</p>
       {error && <Alerta>{error}</Alerta>}
       {ok && <Alerta tipo="ok">Disponibilidad guardada.</Alerta>}
       {!franjas ? (

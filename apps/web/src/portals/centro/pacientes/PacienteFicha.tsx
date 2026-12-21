@@ -148,7 +148,13 @@ export function PacienteFicha() {
           <dt>Domicilio</dt>
           <dd>{d.domicilio || '—'}</dd>
           <dt>Institución educativa</dt>
-          <dd>{p.institucionEducativa || '—'}</dd>
+          <dd>
+            {p.institucion ? p.institucion.nombre : '—'}
+            {p.institucion?.archivada && <em className="etiqueta"> archivada</em>}
+            {p.institucionEducativa && (
+              <small className="ayuda"> · dato anterior: {p.institucionEducativa}</small>
+            )}
+          </dd>
           <dt>Observaciones</dt>
           <dd>{p.observaciones || '—'}</dd>
         </dl>

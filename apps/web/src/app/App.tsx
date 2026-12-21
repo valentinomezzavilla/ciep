@@ -22,7 +22,13 @@ import { ProfesionalFicha } from '../portals/centro/profesionales/ProfesionalFic
 import { ProfesionalesPage } from '../portals/centro/profesionales/ProfesionalesPage';
 import { RolesPage } from '../portals/centro/roles/RolesPage';
 import { UsuariosPage } from '../portals/centro/usuarios/UsuariosPage';
-import { ProximamenteDai } from '../portals/dai/ProximamenteDai';
+import { DaiLayout } from '../portals/dai/DaiLayout';
+import { InicioDai } from '../portals/dai/InicioDai';
+import { DaiFicha } from '../portals/dai/directorio/DaiFicha';
+import { DirectorioPage } from '../portals/dai/directorio/DirectorioPage';
+import { InstitucionFicha } from '../portals/dai/instituciones/InstitucionFicha';
+import { InstitucionesPage } from '../portals/dai/instituciones/InstitucionesPage';
+import { ZonasPage } from '../portals/dai/zonas/ZonasPage';
 import { Login } from '../portals/selector/Login';
 import { Recuperar } from '../portals/selector/Recuperar';
 import { Restablecer } from '../portals/selector/Restablecer';
@@ -43,11 +49,14 @@ function RequiereSesion({ children }: { children: React.ReactNode }) {
 
 /** El frontend solo oculta opciones; el servidor valida cada petición (AD-04). Alcanza con uno de los permisos. */
 function RequierePermiso({
+  portal = PORTALES.CENTRO,
   recurso,
   accion,
   o,
   children,
 }: {
+  /** El permiso se mira con el rol de este portal (por defecto, el Centro). */
+  portal?: string;
   recurso: string;
   accion: string;
   /** Alternativa: otro [recurso, acción] que también habilita la pantalla. */
@@ -55,21 +64,23 @@ function RequierePermiso({
   children: React.ReactNode;
 }) {
   const { puede } = useAuth();
-  const permitido =
-    puede(PORTALES.CENTRO, recurso, accion) || (o ? puede(PORTALES.CENTRO, o[0], o[1]) : false);
-  return permitido ? <>{children}</> : <Navigate to="/centro" replace />;
+  const permitido = puede(portal, recurso, accion) || (o ? puede(portal, o[0], o[1]) : false);
+  const inicio = portal === PORTALES.DAI ? '/dai' : '/centro';
+  return permitido ? <>{children}</> : <Navigate to={inicio} replace />;
 }
+
+/** Pantalla del portal DAI que exige un permiso del rol DAI. */
+const Dai = ({ recurso, children }: { recurso: string; children: React.ReactNode }) => (
+  <RequierePermiso portal={PORTALES.DAI} recurso={recurso} accion="ver">
+    {children}
+  </RequierePermiso>
+);
 
 function Raiz() {
   const { estado } = useAuth();
   if (estado === 'cargando') return <Cargando />;
   if (estado === 'segundo-factor') return <Navigate to="/segundo-factor" replace />;
   return <Navigate to={estado === 'autenticado' ? '/portales' : '/login'} replace />;
-}
-
-function RequiereSesionDai() {
-  const { portal } = useAuth();
-  return portal(PORTALES.DAI) ? <ProximamenteDai /> : <Navigate to="/portales" replace />;
 }
 
 export function App() {
@@ -293,13 +304,57 @@ export function App() {
             />
           </Route>
           <Route
-            path="/dai/*"
+            path="/dai"
             element={
               <RequiereSesion>
-                <RequiereSesionDai />
+                <DaiLayout />
               </RequiereSesion>
             }
-          />
+          >
+            <Route index element={<InicioDai />} />
+            <Route
+              path="directorio"
+              element={
+                <Dai recurso={RECURSOS.DAI_DIRECTORIO}>
+                  <DirectorioPage />
+                </Dai>
+              }
+            />
+            <Route
+              path="directorio/:id"
+              element={
+                <Dai recurso={RECURSOS.DAI_DIRECTORIO}>
+                  <DaiFicha />
+                </Dai>
+              }
+            />
+            <Route
+              path="instituciones"
+              element={
+                <Dai recurso={RECURSOS.INSTITUCIONES}>
+                  <InstitucionesPage />
+                </Dai>
+              }
+            />
+            <Route
+              path="instituciones/:id"
+              element={
+                <Dai recurso={RECURSOS.INSTITUCIONES}>
+                  <InstitucionFicha />
+                </Dai>
+              }
+            />
+            <Route
+              path="zonas"
+              element={
+                <Dai recurso={RECURSOS.CONFIGURACION}>
+                  <ZonasPage />
+                </Dai>
+              }
+            />
+            <Route path="notificaciones" element={<NotificacionesPage />} />
+            <Route path="*" element={<Navigate to="/dai" replace />} />
+          </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
