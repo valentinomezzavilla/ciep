@@ -459,11 +459,20 @@ export const ACCIONES_AUDITORIA = {
   DOCUMENTO_DAI_DESCARGADO: { categoria: 'ACCESO', etiqueta: 'Documento de un DAI descargado' },
   SOLICITUD_DAI_CREADA: { categoria: 'CAMBIO', etiqueta: 'Solicitud de acompañamiento registrada' },
   SOLICITUD_DAI_EDITADA: { categoria: 'CAMBIO', etiqueta: 'Solicitud de acompañamiento editada' },
-  SOLICITUD_DAI_CANCELADA: { categoria: 'CAMBIO', etiqueta: 'Solicitud de acompañamiento cancelada' },
+  SOLICITUD_DAI_CANCELADA: {
+    categoria: 'CAMBIO',
+    etiqueta: 'Solicitud de acompañamiento cancelada',
+  },
   ASIGNACION_DAI_CREADA: { categoria: 'CAMBIO', etiqueta: 'DAI asignado' },
-  ASIGNACION_DAI_REEMPLAZADA: { categoria: 'CAMBIO', etiqueta: 'DAI reemplazado en una asignación' },
+  ASIGNACION_DAI_REEMPLAZADA: {
+    categoria: 'CAMBIO',
+    etiqueta: 'DAI reemplazado en una asignación',
+  },
   ASIGNACION_DAI_CERRADA: { categoria: 'CAMBIO', etiqueta: 'Asignación DAI cerrada' },
-  CRONOGRAMA_DAI_CAMBIADO: { categoria: 'CAMBIO', etiqueta: 'Cronograma de una asignación cambiado' },
+  CRONOGRAMA_DAI_CAMBIADO: {
+    categoria: 'CAMBIO',
+    etiqueta: 'Cronograma de una asignación cambiado',
+  },
 } as const satisfies Record<string, { categoria: CategoriaAuditoria; etiqueta: string }>;
 export type AccionAuditoria = keyof typeof ACCIONES_AUDITORIA;
 
