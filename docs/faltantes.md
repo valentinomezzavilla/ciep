@@ -2,7 +2,7 @@
 
 Cuando el usuario pregunta **"qué falta"** o **"qué quedó pendiente"**, la respuesta es el contenido de este archivo (decisiones abiertas que conviene revisar). El detalle técnico de pendientes y deuda está en `docs/PROGRESO.md`. Se actualiza al cerrar cada etapa.
 
-Última actualización: 2026-12-14 (Administrador sin segundo factor, D-053).
+Última actualización: 2026-12-16 (Administrador sin segundo factor, D-053).
 
 ## Decisiones que conviene que mires
 
