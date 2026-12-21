@@ -57,7 +57,8 @@ const minutosDisponiblesSql = sql<number>`coalesce((
 const minutosAsignadosSql = sql<number>`0`;
 
 /** RN-D05 en SQL, para poder filtrar y contar sin traer todo. */
-const inactivoSql = sql<boolean>`(p.estado <> 'ACTIVO' OR pd.archivado_en IS NOT NULL)`;
+// D-055: un profesional que volvió a trabajar solo en el Centro conserva el perfil, pero no está en el DAI.
+const inactivoSql = sql<boolean>`(p.estado <> 'ACTIVO' OR pd.archivado_en IS NOT NULL OR p.tipo = 'CENTRO')`;
 const estadoSql = sql<EstadoDai>`CASE
   WHEN ${inactivoSql} THEN 'INACTIVO'
   WHEN ${minutosAsignadosSql} <= 0 THEN 'DISPONIBLE'
@@ -330,6 +331,13 @@ export async function crearDai(db: Db, datos: CrearDaiInput, actor: Actor): Prom
     await trx
       .insertInto('perfil_dai')
       .values({ profesional_id: id, ...valoresPerfil(datos.perfil) })
+      // El trigger de la base (D-055) ya pudo crear el perfil vacío al cambiar el tipo.
+      .onConflict((oc) =>
+        oc.column('profesional_id').doUpdateSet({
+          ...valoresPerfil(datos.perfil),
+          actualizado_en: sql<Date>`now()`,
+        }),
+      )
       .execute();
     await reemplazarZonas(trx, id, datos.zonaIds);
     await auditar(trx, {
@@ -343,14 +351,14 @@ export async function crearDai(db: Db, datos: CrearDaiInput, actor: Actor): Prom
   });
 }
 
-/** Profesionales del Centro sin perfil DAI, para sumarles uno (quedan como "Centro y DAI"). */
+/** Profesionales que hoy trabajan solo en el Centro, para sumarlos al DAI (quedan como "Centro y DAI", D-055). */
 export async function profesionalesSinPerfil(db: Db): Promise<ProfesionalSinPerfilDai[]> {
   return db
     .selectFrom('profesional as p')
     .innerJoin('persona as pe', 'pe.id', 'p.persona_id')
     .leftJoin('perfil_dai as pd', 'pd.profesional_id', 'p.persona_id')
     .select(['pe.id', 'pe.nombre', 'pe.apellido'])
-    .where('pd.profesional_id', 'is', null)
+    .where((eb) => eb.or([eb('pd.profesional_id', 'is', null), eb('p.tipo', '=', 'CENTRO')]))
     .where('p.estado', '=', 'ACTIVO')
     .orderBy('pe.apellido')
     .orderBy('pe.nombre')
@@ -380,7 +388,9 @@ export async function agregarPerfilDai(
       .select('profesional_id')
       .where('profesional_id', '=', profesionalId)
       .executeTakeFirst();
-    if (ya) throw new ErrorApp(409, 'PERFIL_DAI_EXISTENTE', 'Ese profesional ya tiene perfil DAI');
+    // Un profesional que volvió a "Centro" conserva su perfil: sumarlo de nuevo lo reactiva en el DAI.
+    if (ya && p.tipo !== 'CENTRO')
+      throw new ErrorApp(409, 'PERFIL_DAI_EXISTENTE', 'Ese profesional ya tiene perfil DAI');
     if (p.tipo === 'CENTRO')
       await trx
         .updateTable('profesional')
@@ -390,6 +400,13 @@ export async function agregarPerfilDai(
     await trx
       .insertInto('perfil_dai')
       .values({ profesional_id: profesionalId, ...valoresPerfil(datos.perfil) })
+      // El trigger de la base (D-055) ya pudo crear el perfil vacío al cambiar el tipo.
+      .onConflict((oc) =>
+        oc.column('profesional_id').doUpdateSet({
+          ...valoresPerfil(datos.perfil),
+          actualizado_en: sql<Date>`now()`,
+        }),
+      )
       .execute();
     await reemplazarZonas(trx, profesionalId, datos.zonaIds);
     await auditar(trx, {

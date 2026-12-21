@@ -67,3 +67,12 @@ Las medidas de las Fases 2 a 4 (cesión de datos a instituciones, WhatsApp como 
 - Revisión de seguridad (RNF-03, OWASP Top 10) al cierre: sin consultas armadas con texto, sin HTML inyectado, control de acceso en el servidor con alcance en cada reporte, `npm audit` sin vulnerabilidades conocidas (2026-12-14).
 - ⚖ Validar con el asesor legal: transferencia internacional de los respaldos cifrados si el bucket está fuera de Argentina (Ley 25.326, art. 12); inscripción de la base de datos; plazo de conservación (P6).
 - ⚖ Recomendación: cargar datos reales recién cuando la Fase 1 esté aprobada, el sistema instalado con claves propias (`docs/DESPLIEGUE.md`) y el asesor legal haya revisado los puntos marcados con ⚖.
+
+## Fase 2 · D1 · Directorio DAI e instituciones (2026-12-21, D-055)
+
+- El **domicilio exacto** del DAI solo llega a quien tiene `dai_domicilio.ver` (Líder, Recepción, Administrador y cada DAI el suyo). Dirección y los otros DAI no lo reciben. Cada consulta del domicilio de otra persona queda auditada (RN-D15).
+- La **documentación** del DAI (títulos, seguros, antecedentes) se guarda cifrada en la aplicación, se descarga siempre como archivo (no se abre en el navegador) y cada descarga se audita. El aviso de vencimiento no lleva datos del documento.
+- El **certificado de antecedentes** es un dato sensible de la persona que trabaja: solo lo ven quienes gestionan la documentación y el propio DAI. ⚖ Validar con el asesor legal si CIEP puede pedirlo y guardarlo, y por cuánto tiempo.
+- Las **instituciones** no guardan datos de pacientes; sus observaciones advierten no anotar información de pacientes. Los contactos son datos laborales de terceros.
+- Nada se borra: perfiles, documentos e instituciones se archivan con motivo (RN-D18, permisos de la base).
+

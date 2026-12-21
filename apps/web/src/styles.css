@@ -2438,3 +2438,13 @@ tfoot .barra-ocupacion {
   color: var(--violeta-oscuro);
   font-size: 0.85rem;
 }
+/* Etiquetas dentro de una celda o un título: en su propio renglón o con aire, sin el espacio coloreado. */
+.tabla-contenedor td .etiqueta,
+.lista-simple .etiqueta {
+  display: inline-block;
+  margin-left: 0.35rem;
+}
+.tabla-contenedor td .etiqueta:first-of-type {
+  display: table;
+  margin-left: 0;
+}

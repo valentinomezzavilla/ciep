@@ -90,7 +90,7 @@ export function ZonasPage() {
                   <>
                     <span>
                       {z.nombre}
-                      {!z.activa && <em className="etiqueta"> inactiva</em>}
+                      {!z.activa && <em className="etiqueta">inactiva</em>}
                     </span>
                     {editable && (
                       <span className="acciones-inicio">

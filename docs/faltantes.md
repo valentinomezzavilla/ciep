@@ -44,6 +44,9 @@ Cuando el usuario pregunta **"qué falta"** o **"qué quedó pendiente"**, la re
 32. **D-054 · Envío de informes a instituciones y familias (P7, ⚖).** El sistema no manda correos a terceros en esta fase. Se registra el envío y se descarga el PDF de la versión aprobada en el mismo paso. Para la institución hace falta un consentimiento "INFORMES_INSTITUCION"; para la familia, un responsable legal. El **asesor legal** tiene que definir qué consentimiento y qué contenido corresponden.
 33. **D-054 · Postulación de DAI (RF-D09) e importación desde planillas (P10)** no entran en la Fase 2. La carga inicial es a mano.
 34. **D-054 · Documentación vencida** avisa, no bloquea asignaciones (se cambia en Configuración).
+35. **D-055 · Certificado de antecedentes (⚖).** Se puede cargar como documentación del DAI, cifrado y con descarga auditada. Conviene que el asesor legal confirme si CIEP puede pedirlo y guardarlo y por cuánto tiempo.
+36. **D-055 · Recepción registra comunicaciones con instituciones y familias.** El plan se lo permite (ver y crear) aunque el recurso es clínico, porque el registro lleva un resumen breve. Si preferís que no, se quita desde Roles.
+37. **D-055 · Instituciones que vinieron del texto de los pacientes** quedaron "sin clasificar". Alguien del DAI tiene que revisar nombre, tipo y zona (y unir las que sean la misma escritas distinto: hoy se archiva la repetida y se cambia la institución en la ficha del paciente).
 
 ## Resueltas
 

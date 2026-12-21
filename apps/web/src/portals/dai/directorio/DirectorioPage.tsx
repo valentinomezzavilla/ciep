@@ -220,9 +220,9 @@ export function DirectorioPage() {
                     <td>
                       {d.apellido}, {d.nombre}
                       {d.documentacionVencida && (
-                        <em className="etiqueta etiqueta-vencida"> documentación vencida</em>
+                        <em className="etiqueta etiqueta-vencida">documentación vencida</em>
                       )}
-                      {d.datosIncompletos && <em className="etiqueta"> faltan zonas o franjas</em>}
+                      {d.datosIncompletos && <em className="etiqueta">faltan zonas o franjas</em>}
                     </td>
                     <td>{d.edad ?? '—'}</td>
                     <td>{d.especialidades.map((e) => e.nombre).join(', ') || '—'}</td>

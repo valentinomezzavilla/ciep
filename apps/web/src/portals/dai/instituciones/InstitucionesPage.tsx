@@ -137,7 +137,7 @@ export function InstitucionesPage() {
                   <tr key={i.id} className={i.archivada ? 'fila-archivada' : undefined}>
                     <td>
                       {i.nombre}
-                      {i.archivada && <em className="etiqueta"> archivada</em>}
+                      {i.archivada && <em className="etiqueta">archivada</em>}
                     </td>
                     <td>{ETIQUETA_TIPO_INSTITUCION[i.tipo]}</td>
                     <td>{i.zona?.nombre ?? '—'}</td>

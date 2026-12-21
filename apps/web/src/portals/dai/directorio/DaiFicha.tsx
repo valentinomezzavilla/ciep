@@ -101,9 +101,7 @@ export function DaiFicha() {
       {pf.archivado && (
         <Alerta>Perfil archivado{pf.motivoArchivo ? `: ${pf.motivoArchivo}` : ''}.</Alerta>
       )}
-      {d.documentacionVencida && (
-        <Alerta>Tiene documentación vencida. Avisá para que la renueve.</Alerta>
-      )}
+      {d.documentacionVencida && <Alerta>Hay documentación vencida: hay que renovarla.</Alerta>}
       {d.datosIncompletos && !pf.archivado && (
         <p className="ayuda">
           Le faltan zonas o franjas de disponibilidad: sin ellas no recibe sugerencias de

@@ -159,6 +159,41 @@ describe('RF-D01 a RF-D05 · CU-D01 · CU-D02 · directorio DAI', () => {
     expect(otra.status).toBe(409);
   });
 
+  it('D-055: quien trabaja en el DAI tiene perfil aunque lo carguen desde el Centro; si vuelve a "Centro", queda inactivo', async () => {
+    const persona = await ctx.db
+      .insertInto('persona')
+      .values({ nombre: 'Carla', apellido: 'Desde Centro' })
+      .returning('id')
+      .executeTakeFirstOrThrow();
+    // Como lo hace la pantalla de Profesionales del Centro (Fase 1): tipo "Centro y DAI".
+    await ctx.db
+      .insertInto('profesional')
+      .values({ persona_id: persona.id, tipo: 'AMBOS' })
+      .execute();
+    const listado = await admin.get(`${API}/profesionales?q=Carla`);
+    expect(listado.body.items).toMatchObject([{ id: persona.id, estado: 'DISPONIBLE' }]);
+
+    await ctx.db
+      .updateTable('profesional')
+      .set({ tipo: 'CENTRO' })
+      .where('persona_id', '=', persona.id)
+      .execute();
+    expect((await admin.get(`${API}/profesionales/${persona.id}`)).body.estado).toBe('INACTIVO');
+    expect((await admin.get(`${API}/profesionales?q=Carla`)).body.items).toEqual([]);
+    const sin = await admin.get(`${API}/profesionales/sin-perfil`);
+    expect(sin.body.map((p: { id: string }) => p.id)).toContain(persona.id);
+    // Sumarlo otra vez lo reactiva en el DAI con el mismo perfil.
+    const r = await admin.post(`${API}/profesionales/${persona.id}/perfil`, {
+      perfil: { titulo: 'Acompañante' },
+    });
+    expect(r.status).toBe(201);
+    expect(r.body).toMatchObject({
+      tipo: 'AMBOS',
+      estado: 'DISPONIBLE',
+      perfil: { titulo: 'Acompañante' },
+    });
+  });
+
   it('RF-D05: filtra por especialidad, zona, edad, día y horario de disponibilidad', async () => {
     const at = await especialidad('Acompañamiento terapéutico');
     const ps = await especialidad('Psicopedagogía');

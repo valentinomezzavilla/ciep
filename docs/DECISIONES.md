@@ -360,3 +360,16 @@ El usuario escribió "activá la Fase 2" y "D0 aprobada" sin cambios a `docs/fas
   - un rol "Coordinación DAI" (reintroduce lo que D-045 quitó);
   - verificar solapamientos solo en el servicio (carrera entre dos pedidos);
   - mandar informes por correo desde el sistema (salida de datos de menores sin canal controlado hasta la Fase 3).
+
+### D-055 · Criterios de la etapa D1: directorio DAI e instituciones (2026-12-21)
+
+El usuario aprobó el plan (D-054) con sus ocho decisiones ("Aprobar y seguir D1"). Criterios que se fijaron al implementar:
+
+- **Perfil DAI automático:** todo profesional "DAI" o "Centro y DAI" tiene perfil DAI, también los cargados en la Fase 1 o desde la pantalla del Centro (migración `20261222110000` con un trigger). Si vuelve a "Centro", el perfil queda y el directorio lo muestra inactivo; sumarlo de nuevo desde el portal DAI lo reactiva.
+- **Lo que depende de las asignaciones queda cerrado hasta D2:** minutos asignados en 0 (todo DAI activo figura "disponible"), sin alcance "propio" sobre instituciones (el DAI no ve ninguna hasta tener asignaciones) y "vinculados" solo con alcance "todos".
+- **Domicilio (RN-D15):** el campo no viaja si el rol no lo ve. Se audita cuando alguien consulta la ficha de otra persona (no al guardar ni al crear). Quien edita la ficha sin ver el domicilio no lo puede borrar: no se envía.
+- **Documentación:** archivos cifrados como los adjuntos clínicos, mismos tipos y tope de 20 MB, siempre como descarga auditada. El aviso de vencimiento es diario, una vez por documento, a quienes pueden archivar documentación en el DAI y al propio DAI; el texto no lleva datos del documento.
+- **Institución del paciente:** solo se envía si cambió, así una institución que después se archiva sigue en las fichas que la tenían. El alta rápida desde el Centro pide solo el nombre y queda "sin clasificar".
+- **Recepción y comunicaciones:** el plan (§5.2) le da `dai_comunicaciones` ver y crear, y ese recurso es clínico. Es la única excepción a RN-16; se deja escrita en el test de la matriz.
+- **Catálogo de especialidades en el portal DAI:** ruta propia (`/dai/profesionales/especialidades`) para no exigir un rol en el Centro.
+- **Alternativas descartadas:** crear el perfil desde el servicio del Centro (otro módulo escribiendo en tablas del DAI); archivar el perfil al volver a "Centro" (pide un motivo y un usuario que la base no tiene); auditar también las respuestas de alta y edición (ruido sin valor).

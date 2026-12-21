@@ -1,8 +1,8 @@
 # PROGRESO
 
-**Fase activa: 2 · Portal DAI (activada el 2026-12-21)** · **Etapa actual: D-plan (plan de la fase, sin código) · esperando aprobación**
+**Fase activa: 2 · Portal DAI (activada el 2026-12-21)** · **Etapa actual: D1 (directorio DAI e instituciones) terminada · esperando aprobación**
 
-Última actualización: 2026-12-21 (D0 aprobada por el usuario, Fase 2 activada, plan en `docs/fase-2-plan.md`)
+Última actualización: 2026-12-21 (plan D-054 aprobado por el usuario con "Aprobar y seguir D1"; cierre de la etapa D1, D-055)
 
 ## Fases y etapas
 
@@ -29,8 +29,8 @@ Validación D0 con CIEP: **aprobada** por el usuario el 2026-12-21, sin cambios 
 
 | Etapa | Contenido | Estado |
 | --- | --- | --- |
-| D-plan | Plan de la fase: cambios al modelo, endpoints, permisos nuevos (`docs/fase-2-plan.md`) | terminada, esperando aprobación |
-| D1 | Directorio DAI e instituciones | pendiente |
+| D-plan | Plan de la fase: cambios al modelo, endpoints, permisos nuevos (`docs/fase-2-plan.md`) | **aprobada (2026-12-21)**, con las ocho decisiones de su §3 |
+| D1 | Directorio DAI e instituciones | terminada, esperando aprobación |
 | D2 | Solicitudes y asignaciones | pendiente |
 | D3 | Cronograma y acompañamientos | pendiente |
 | D4 | Uso desde el celular | pendiente |
@@ -54,7 +54,7 @@ Validación D0 con CIEP: **aprobada** por el usuario el 2026-12-21, sin cambios 
 | RF-01 | Cubierto | Login y logout con usuario y contraseña; recuperación por correo con enlace de un solo uso |
 | RF-02 | Cubierto | Bloqueo temporal tras 5 intentos fallidos (15 min, configurable); cuentan también los fallos del segundo factor |
 | RF-03 | Cubierto | Selector con los portales habilitados del usuario |
-| RF-04 | Cubierto | DAI figura como "Próximamente" (`portal.disponible = false`); el servidor responde `PORTAL_NO_DISPONIBLE` |
+| RF-04 | Cubierto | Un portal con `portal.disponible = false` figura como "Próximamente" y el servidor responde `PORTAL_NO_DISPONIBLE`. El DAI está disponible desde la Fase 2 (D1) |
 | RF-05 | Cubierto | Crear, editar y desactivar usuarios con acceso y rol por portal; invitación por correo; reenviar invitación; reactivar; reiniciar el segundo factor |
 | RF-06 | Cubierto | Roles editables (crear, editar, archivar) con matriz recurso × acción × alcance; la matriz de la sección 11 está sembrada como datos |
 | RF-07 | Cubierto | Búsqueda con datos mínimos (auditada), pedido con motivo para un paciente fuera del alcance, lectura de historial, versiones, plan y adjuntos clínicos hasta que vence; sin escribir ni exportar (D-048). Desde la Etapa 7 avisa en la app al Profesional Líder de los equipos del paciente (D-049) |
@@ -67,7 +67,7 @@ Validación D0 con CIEP: **aprobada** por el usuario el 2026-12-21, sin cambios 
 | RF-15 | Cubierto (reserva) | Sin interfaz; la modalidad de pago se agrega en la Fase 4 como tabla propia (D-035) |
 | RF-20 | Cubierto | Ficha del paciente con contacto, cobertura y observaciones administrativas; listados con el mínimo dato |
 | RF-21 | Cubierto | Responsable legal o tutor mediante vínculos (A2) con marcas y vigencia |
-| RF-22 | Cubierto | Institución educativa como texto, lista para el portal DAI |
+| RF-22 | Cubierto | Institución educativa elegida del catálogo de instituciones (desde D1, AD-D08); el texto anterior queda de solo lectura como referencia |
 | RF-23, RF-24 | Cubiertos | Siete estados, transiciones validadas, historial de solo agregado, fecha, responsable y motivo obligatorio |
 | RF-25 | Cubierto | Lista de espera por prioridad (1 a 5) y antigüedad; repriorización sin perder fecha |
 | RF-26 | Cubierto | Registro de aceptación, firmante y responsable de carga, vigencia, archivo privado y revocación con motivo. Desde D-043 se carga como categoría "Consentimiento" de **Adjuntar otros** |
@@ -146,6 +146,29 @@ Validación D0 con CIEP: **aprobada** por el usuario el 2026-12-21, sin cambios 
 | A10 | Cubierto, con cambio | TOTP obligatorio para Dirección, con códigos de respaldo y reinicio por un administrador. Por decisión del usuario (2026-12-16, D-053) el **Administrador ingresa solo con contraseña**; se le puede volver a exigir desde Roles |
 | A11 | Cubierto | `/health` (API y base), logs sin datos personales y con tope, Caddy sin log de accesos, monitor externo con aviso y monitor del respaldo documentados (`infra/monitoring/README.md`) |
 
+### Fase 2 · Portal DAI
+
+| ID | Estado | Detalle |
+| --- | --- | --- |
+| RF-D01 | Cubierto (D1) | Ficha del DAI: datos personales, edad calculada, especialidades, matrícula, perfil (título, formación, experiencia, distancia, observaciones) y estado |
+| RF-D02 | Cubierto (D1) | Disponibilidad por franjas, la misma tabla que usa la agenda del Centro (AD-D09); el DAI edita la suya |
+| RF-D03 | Cubierto (D1) | Zonas de trabajo (catálogo editable) y distancia que acepta; el domicilio exacto, aparte (RN-D15) |
+| RF-D04 | Cubierto (D1, parcial) | Estado calculado en la base; hasta D2 no hay asignaciones, así que todo DAI activo figura "disponible" |
+| RF-D05 | Cubierto (D1) | Filtros por texto, especialidad, zona, edad, día y horario de disponibilidad y estado |
+| RF-D06 | Cubierto (D1) | Documentación con tipo, vencimiento y archivo cifrado; descarga auditada; aviso en la app antes del vencimiento |
+| RF-D07 | Parcial (D1) | Ficha del DAI lista; el historial de asignaciones e instituciones llega con las asignaciones (D2) |
+| RF-D08 | Cubierto (D1) | Archivar el perfil DAI con motivo y reactivarlo; la base no deja borrar |
+| RF-D09 | Fuera de alcance | Sin formulario de postulación (D-054, P11) |
+| RF-D10 | Cubierto (D1) | Alta y edición de instituciones: nombre, tipo, domicilio, zona y observaciones |
+| RF-D11 | Cubierto (D1) | Contactos por institución (alta, edición y archivo) |
+| RF-D12 | Cubierto (D1) | Requisitos de ingreso por institución |
+| RF-D13 | Parcial (D1) | Pacientes vinculados por la ficha; los DAI vinculados llegan con las asignaciones (D2) |
+| RF-D14 | Cubierto (D1) | Archivar con motivo y reactivar; una archivada no se ofrece para pacientes nuevos y sigue en las fichas que ya la tenían |
+| RN-D05 | Cubierta (D1) | Estado calculado (función compartida y SQL); nunca se carga a mano |
+| RN-D15 | Cubierta (D1) | El domicilio exacto solo llega con `dai_domicilio.ver` (Líder, Recepción, Administrador, y cada DAI el suyo); verlo de otra persona se audita |
+| RN-D16 | Cubierta (D1, aviso) | Aviso diario a quienes gestionan la documentación y al propio DAI; el bloqueo opcional (`dai_bloquear_doc_vencida`) se aplica al asignar (D2) |
+| RN-D18 | Cubierta (D1) | Sin DELETE ni TRUNCATE para la aplicación en perfiles, documentos, instituciones, contactos y requisitos |
+
 ## Cómo probarlo
 
 ```bash
@@ -190,15 +213,19 @@ Los resultados de la Etapa 4 y de sus ajustes están en sus secciones, más abaj
 | `20261215100000_asistencia_alertas_notificaciones.sql` | Etapa 7: `notificacion` (outbox), `regla_alerta` (dos reglas iniciales), `alerta` (RN-14 por índice único, trigger de solo cierre), `gestion_alerta` (cifrada, solo agregado), `tarea_diaria` y la clave `alertas_notificar` (D-049) |
 | `20261217100000_administrador_sin_segundo_factor_obligatorio.sql` | D-053: `rol.requiere_2fa = false` para el Administrador (Dirección lo sigue exigiendo) |
 | `20261216100000_equipos_jerarquia_comunicacion.sql` | Etapa 8: `equipo` con tipo, descripción y estado; `integrante_equipo` con cargo, superior (clave compuesta), `desde` y `hasta`, trigger de RN-19; `accion_equipo`, `conversacion`, `mensaje` (cifrado, sin UPDATE), `lectura_conversacion`, `aviso`; permiso `mensajes → archivar` (D-050) |
+| `20261222100000_dai_directorio_instituciones.sql` | Fase 2 · D1: `zona`, `perfil_dai`, `zona_dai`, `documento_dai` (cifrado), `institucion`, `contacto_institucion`, `requisito_institucion`; `paciente.institucion_id` con la migración del texto; portal DAI disponible; rol Profesional DAI; 15 recursos nuevos y su matriz (§5.2 del plan); claves `dai_documento_aviso_dias` y `dai_bloquear_doc_vencida` |
+| `20261222110000_dai_perfil_automatico.sql` | D-055: perfil DAI para los profesionales "DAI" o "Centro y DAI" ya cargados y trigger que lo crea cuando un profesional pasa a trabajar en el DAI |
 | `20261212100000_agenda_y_turnos.sql` | Etapa 5: `lugar`, `consultorio`, `tipo_turno`, `serie_turnos`, `turno`, `turno_participante`, `EXCLUDE` de RN-01 a RN-03, triggers, sin DELETE para la aplicación, claves de agenda en `configuracion` y recurso `configuracion` |
 
 Cambios de entorno: `DATABASE_URL` pasa a ser el usuario `ciep_api` de la aplicación; `MIGRATION_DATABASE_URL` es el dueño (migraciones, seed, tipos). Variables nuevas: `APP_DB_USER`, `APP_DB_PASSWORD`, `TOTP_ENCRYPTION_KEY`, `TOTP_ISSUER`. Comando nuevo: `npm run db:rol-app`. Detalle del modelo: `docs/modelo-datos.md`.
 
 ## Decisiones tomadas
 
-`docs/DECISIONES.md`: D-001 a D-012 (Etapa 0), D-013 a D-020 (Etapa 1) y D-021 a D-029 (Etapa 2; D-021 reemplaza a D-019; D-029 es del 2026-12-01 y modifica D-025 y A1) y D-030 a D-038 (Etapa 3), D-039 a D-042 (Etapa 4) D-043 (ajuste "Adjuntar otros"), D-044 (mantenimiento), D-045 (Profesional Líder y Recepción), D-046 (respuestas para las Etapas 5 a 9), D-047 (criterios de la agenda, Etapa 5), D-048 (historial clínico, Etapa 6), D-049 (asistencia, alertas y notificaciones, Etapa 7), D-050 (equipos, jerarquía y comunicación, Etapa 8) D-051 (panel, reportes, despliegue y respaldo, Etapa 9), D-052 (Coolify), D-053 (Administrador sin segundo factor obligatorio) y D-054 (Fase 2: lectura de la D0 y plan).
+`docs/DECISIONES.md`: D-001 a D-012 (Etapa 0), D-013 a D-020 (Etapa 1) y D-021 a D-029 (Etapa 2; D-021 reemplaza a D-019; D-029 es del 2026-12-01 y modifica D-025 y A1) y D-030 a D-038 (Etapa 3), D-039 a D-042 (Etapa 4) D-043 (ajuste "Adjuntar otros"), D-044 (mantenimiento), D-045 (Profesional Líder y Recepción), D-046 (respuestas para las Etapas 5 a 9), D-047 (criterios de la agenda, Etapa 5), D-048 (historial clínico, Etapa 6), D-049 (asistencia, alertas y notificaciones, Etapa 7), D-050 (equipos, jerarquía y comunicación, Etapa 8) D-051 (panel, reportes, despliegue y respaldo, Etapa 9), D-052 (Coolify), D-053 (Administrador sin segundo factor obligatorio), D-054 (Fase 2: lectura de la D0 y plan) y D-055 (criterios de la etapa D1).
 
 ## Pendientes y deuda técnica
+
+- **Fase 2 · D1 (D-055):** RF-D07 y RF-D13 se completan con las asignaciones (D2); el estado "asignado" y el bloqueo por documentación vencida también. Las zonas son un catálogo plano (sin mapa ni distancias reales). La institución creada desde la ficha del paciente queda "sin clasificar" hasta que alguien del DAI la complete. Las notificaciones son de cada usuario, así que la campanita del portal DAI muestra también las del Centro. Los parámetros del DAI se editan en Configuración del Centro.
 
 - **Antes de usar datos reales:** aprobar la Fase 1 e instalar con `docs/DESPLIEGUE.md` (claves propias, guardadas fuera del servidor; bucket de respaldo; monitor externo) y revisar con el asesor legal los puntos ⚖ de `CUMPLIMIENTO.md` (transferencia internacional de los respaldos, inscripción de la base, P6). La revisión de seguridad de la Etapa 9 está hecha.
 - Adjuntos (D-043): cifrados en la aplicación desde la Etapa 6; tamaño de base y respaldos con archivos de hasta 20 MB (Etapa 9).
@@ -222,7 +249,22 @@ Cambios de entorno: `DATABASE_URL` pasa a ser el usuario `ciep_api` de la aplica
 
 ## Próxima tarea concreta
 
-Fase 2 activa (2026-12-21). El plan (`docs/fase-2-plan.md`, D-054) espera la aprobación del usuario, incluidas las ocho decisiones de su §3 (coordinación por el Profesional Líder, rol Profesional DAI, qué ve el DAI, envío de informes, ocupación compartida con la agenda, migración de la institución del paciente, documentación vencida). Con "aprobado, seguí con la etapa D1" se empieza el directorio DAI y las instituciones. Sin aprobación no se escribe código de la Fase 2; sí se puede seguir con la instalación en producción y correcciones de la Fase 1.
+Etapa D1 terminada (2026-12-21), esperando aprobación. Con "aprobado, seguí con la etapa D2" se empiezan las solicitudes y asignaciones (RF-D20 a RF-D27): sugerencias por zona, especialidad y franjas, tramos, y el estado "asignado" del directorio.
+
+## Cierre de la etapa D1 · Directorio DAI e instituciones (2026-12-21)
+
+- **Qué se hizo:** portal DAI habilitado con su marco y menú por permisos; rol **Profesional DAI**; directorio con filtros y estado calculado; ficha DAI con perfil, zonas, disponibilidad (la misma del Centro) y documentación cifrada con aviso de vencimiento; instituciones con contactos, requisitos, pacientes vinculados y archivo; catálogo de zonas; en el Centro, la ficha del paciente elige la institución del catálogo o la crea por nombre. Cubre RF-D01 a RF-D06, RF-D08, RF-D10 a RF-D12 y RF-D14, y en parte RF-D07 y RF-D13; RN-D05, RN-D15, RN-D16 (aviso) y RN-D18.
+- **Criterios:** D-055.
+- **Tests:** `apps/api/test/dai-directorio.test.ts` (19 casos) y `packages/shared/src/dai.test.ts`; la matriz de permisos se compara con una copia independiente del plan §5.2. Suite completa: API 330/330 (incluida la Fase 1), shared 18/18; lint, typecheck y formato sin errores.
+- **Migraciones:** `20261222100000` y `20261222110000` (aditivas). El texto de institución de los pacientes se migró a instituciones "sin clasificar" marcadas como creadas por la migración, sin perder el texto original.
+
+### Cómo probar la etapa D1
+
+1. `npm run db:migrate` y `npm run db:seed` (suma 4 zonas, 8 DAI, 7 instituciones y documentación ficticia; contraseña `SEED_PASSWORD`).
+2. `lider@ciep.example` → **Portal DAI** → Directorio: Delfina con "documentación vencida", Emilia con "faltan zonas o franjas"; filtrá por Psicopedagogía o por lunes de 13 a 17. En la ficha de Delfina descargá el título (queda en Auditoría).
+3. Instituciones → "Escuela de Prueba N° 2": contactos y requisitos. "Colegio de Prueba" vino del texto de un paciente y está "sin clasificar".
+4. `profesional.dai@ciep.example` → Inicio → **Ver mi ficha**: edita su contacto y su disponibilidad y carga documentación; en la ficha de otro DAI no ve domicilio ni documentos.
+5. `recepcion@ciep.example` → Centro → Pacientes → Nuevo: buscá "Escuela" en Institución educativa o creá una nueva por nombre.
 
 ## Ajustes de ingreso (2026-12-16, D-053)
 

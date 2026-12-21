@@ -126,6 +126,29 @@ erDiagram
     uuid paciente_id
     inet ip
     timestamptz fecha "solo INSERT" }
+  PROFESIONAL ||--o| PERFIL_DAI : "Fase 2 (D1)"
+  PERFIL_DAI ||--o{ ZONA_DAI : trabaja
+  ZONA ||--o{ ZONA_DAI : en
+  PERFIL_DAI ||--o{ DOCUMENTO_DAI : "cifrado"
+  ZONA |o--o{ INSTITUCION : ubica
+  INSTITUCION ||--o{ CONTACTO_INSTITUCION : tiene
+  INSTITUCION ||--o{ REQUISITO_INSTITUCION : pide
+  INSTITUCION |o--o{ PACIENTE : "institucion_id"
+  PERFIL_DAI { uuid profesional_id PK
+    text titulo
+    smallint radio_km
+    timestamptz archivado_en }
+  DOCUMENTO_DAI { uuid id PK
+    text tipo
+    date vence_el
+    bytea contenido "cifrado"
+    timestamptz avisado_en }
+  INSTITUCION { uuid id PK
+    text nombre
+    text tipo
+    uuid zona_id
+    bool creada_por_migracion
+    timestamptz archivada_en }
 ```
 
 ## Tablas de apoyo (no dibujadas)
@@ -288,3 +311,13 @@ erDiagram
 ### Ajuste del 2026-12-16 (migración `20261217100000`, D-053)
 
 - `rol.requiere_2fa = false` para ADMINISTRADOR (decisión del usuario): ingresa solo con contraseña; Dirección lo sigue exigiendo. Sin cambios de estructura.
+
+### Fase 2 · D1 · Directorio DAI e instituciones (migraciones `20261222100000` y `20261222110000`, D-054, D-055)
+
+- `zona` (nombre único sin distinguir mayúsculas, activa) y `zona_dai` (zonas de cada DAI).
+- `perfil_dai`: un perfil por profesional que trabaja en el DAI (clave = `profesional.persona_id`); se archiva con motivo y usuario (check). Un trigger lo crea cuando un profesional pasa a "DAI" o "Centro y DAI" (D-055).
+- `documento_dai`: tipo, descripción, vencimiento, archivo cifrado en la aplicación (`documento_dai:<id>`), `avisado_en` para avisar una sola vez (RN-D16); se archiva con motivo.
+- `institucion` (tipo JARDIN, ESCUELA_COMUN, ESCUELA_ESPECIAL, OTRA, SIN_CLASIFICAR; zona; `creada_por_migracion`), `contacto_institucion` y `requisito_institucion`, todo con archivo lógico.
+- `paciente.institucion_id` reemplaza al texto `institucion_educativa`, que queda de solo lectura (AD-D08). La migración creó una institución "sin clasificar" por cada texto distinto (sin distinguir mayúsculas ni espacios).
+- La aplicación no tiene DELETE ni TRUNCATE sobre perfiles, documentos, instituciones, contactos, requisitos ni zonas (RN-D18).
+- Portal DAI `disponible = true`; rol de sistema `PROFESIONAL_DAI`; 15 recursos nuevos (`dai_*` e `instituciones`) con la matriz del plan §5.2; claves `dai_documento_aviso_dias` y `dai_bloquear_doc_vencida` en `configuracion`.

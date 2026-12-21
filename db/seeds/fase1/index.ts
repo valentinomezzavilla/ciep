@@ -1,5 +1,5 @@
 /**
- * Seed de la Fase 1: usuarios FICTICIOS para desarrollo y demostración (A.7: nunca datos reales).
+ * Seed de las Fases 1 y 2: usuarios FICTICIOS para desarrollo y demostración (A.7: nunca datos reales).
  * Es idempotente: se puede correr varias veces. Los catálogos (portales, roles, permisos) los crean las migraciones.
  *
  *   npm run db:seed
@@ -13,6 +13,7 @@ import { sembrarEtapa6 } from './etapa6';
 import { sembrarEtapa7 } from './etapa7';
 import { sembrarEtapa8 } from './etapa8';
 import { sembrarEtapa9 } from './etapa9';
+import { sembrarD1 } from '../fase2/d1';
 
 interface UsuarioSeed {
   correo: string;
@@ -70,7 +71,8 @@ const USUARIOS: UsuarioSeed[] = [
     nombre: 'Delfina',
     apellido: 'Acompañante',
     estado: 'ACTIVO',
-    accesos: [{ portal: 'DAI', rol: 'PROFESIONAL' }],
+    // Fase 2 (D-054 §3.2): rol Profesional DAI.
+    accesos: [{ portal: 'DAI', rol: 'PROFESIONAL_DAI' }],
   },
   {
     correo: 'baja@ciep.example',
@@ -148,8 +150,9 @@ async function main() {
     const etapa7 = await sembrarEtapa7(db);
     const etapa8 = await sembrarEtapa8(db);
     const etapa9 = await sembrarEtapa9(db);
+    const d1 = await sembrarD1(db);
     console.log(
-      `Seed de la Fase 1 listo: ${USUARIOS.length} usuarios ficticios (contraseña = SEED_PASSWORD), ${etapa3}; ${etapa5}; ${etapa6}; ${etapa7}; ${etapa8}; ${etapa9}.`,
+      `Seed listo: ${USUARIOS.length} usuarios ficticios (contraseña = SEED_PASSWORD), ${etapa3}; ${etapa5}; ${etapa6}; ${etapa7}; ${etapa8}; ${etapa9}; ${d1}.`,
     );
   } finally {
     await db.destroy();

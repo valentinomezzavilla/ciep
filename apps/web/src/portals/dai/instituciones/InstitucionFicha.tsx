@@ -78,7 +78,7 @@ export function InstitucionFicha() {
       <div className="encabezado-pagina">
         <h1>
           {i.nombre}
-          {i.archivada && <em className="etiqueta"> archivada</em>}
+          {i.archivada && <em className="etiqueta">archivada</em>}
         </h1>
         <div className="acciones-inicio">
           {editable && (
