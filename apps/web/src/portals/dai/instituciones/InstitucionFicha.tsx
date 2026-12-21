@@ -29,7 +29,7 @@ export function InstitucionFicha() {
 
   const editar = puede(PORTALES.DAI, RECURSOS.INSTITUCIONES, 'editar');
   const archivar = puede(PORTALES.DAI, RECURSOS.INSTITUCIONES, 'archivar');
-  const verVinculados = alcance(PORTALES.DAI, RECURSOS.INSTITUCIONES, 'ver') === 'todos';
+  const verVinculados = !!alcance(PORTALES.DAI, RECURSOS.INSTITUCIONES, 'ver');
 
   const cargar = useCallback(async () => {
     try {
@@ -276,7 +276,10 @@ function Requisitos({
   );
 }
 
-/** RF-D13: pacientes con esta institución en su ficha. Los DAI vinculados llegan con las asignaciones (D2). */
+/**
+ * RF-D13: pacientes con esta institución en su ficha y DAI que acompañan ahí. Con alcance propio, el DAI
+ * ve solo a los pacientes que acompaña (RN-D14).
+ */
 function Vinculados({ id }: { id: string }) {
   const [v, setV] = useState<VinculadosInstitucion | null>(null);
   useEffect(() => {
@@ -286,19 +289,42 @@ function Vinculados({ id }: { id: string }) {
   }, [id]);
   return (
     <section className="tarjeta-seccion">
-      <h2>Pacientes vinculados</h2>
+      <h2>Vinculados</h2>
       {!v ? (
         <Cargando />
-      ) : v.pacientes.length === 0 ? (
-        <p className="vacio">Ningún paciente tiene esta institución en su ficha.</p>
       ) : (
-        <ul className="lista-simple">
-          {v.pacientes.map((p) => (
-            <li key={p.id}>
-              {p.apellido}, {p.nombre}
-            </li>
-          ))}
-        </ul>
+        <div className="dos-columnas">
+          <div>
+            <h3>Pacientes</h3>
+            {v.pacientes.length === 0 ? (
+              <p className="vacio">Ningún paciente vinculado.</p>
+            ) : (
+              <ul className="lista-simple">
+                {v.pacientes.map((p) => (
+                  <li key={p.id}>
+                    {p.apellido}, {p.nombre}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          <div>
+            <h3>DAI que acompañan</h3>
+            {v.dai.length === 0 ? (
+              <p className="vacio">Ningún DAI asignado.</p>
+            ) : (
+              <ul className="lista-simple">
+                {v.dai.map((d) => (
+                  <li key={d.id}>
+                    <Link to={`/dai/directorio/${d.id}`}>
+                      {d.apellido}, {d.nombre}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
       )}
     </section>
   );

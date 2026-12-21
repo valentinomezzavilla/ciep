@@ -23,6 +23,10 @@ import { ProfesionalesPage } from '../portals/centro/profesionales/Profesionales
 import { RolesPage } from '../portals/centro/roles/RolesPage';
 import { UsuariosPage } from '../portals/centro/usuarios/UsuariosPage';
 import { DaiLayout } from '../portals/dai/DaiLayout';
+import { AsignacionFicha } from '../portals/dai/asignaciones/AsignacionFicha';
+import { AsignacionesPage } from '../portals/dai/asignaciones/AsignacionesPage';
+import { SolicitudFicha } from '../portals/dai/solicitudes/SolicitudFicha';
+import { SolicitudesPage } from '../portals/dai/solicitudes/SolicitudesPage';
 import { InicioDai } from '../portals/dai/InicioDai';
 import { DaiFicha } from '../portals/dai/directorio/DaiFicha';
 import { DirectorioPage } from '../portals/dai/directorio/DirectorioPage';
@@ -312,6 +316,38 @@ export function App() {
             }
           >
             <Route index element={<InicioDai />} />
+            <Route
+              path="solicitudes"
+              element={
+                <Dai recurso={RECURSOS.DAI_SOLICITUDES}>
+                  <SolicitudesPage />
+                </Dai>
+              }
+            />
+            <Route
+              path="solicitudes/:id"
+              element={
+                <Dai recurso={RECURSOS.DAI_SOLICITUDES}>
+                  <SolicitudFicha />
+                </Dai>
+              }
+            />
+            <Route
+              path="asignaciones"
+              element={
+                <Dai recurso={RECURSOS.DAI_ASIGNACIONES}>
+                  <AsignacionesPage />
+                </Dai>
+              }
+            />
+            <Route
+              path="asignaciones/:id"
+              element={
+                <Dai recurso={RECURSOS.DAI_ASIGNACIONES}>
+                  <AsignacionFicha />
+                </Dai>
+              }
+            />
             <Route
               path="directorio"
               element={

@@ -60,6 +60,8 @@ export function DaiLayout() {
           <NavLink to="/dai" end>
             Inicio
           </NavLink>
+          {p(RECURSOS.DAI_SOLICITUDES) && <NavLink to="/dai/solicitudes">Solicitudes</NavLink>}
+          {p(RECURSOS.DAI_ASIGNACIONES) && <NavLink to="/dai/asignaciones">Asignaciones</NavLink>}
           {p(RECURSOS.DAI_DIRECTORIO) && <NavLink to="/dai/directorio">Directorio</NavLink>}
           {p(RECURSOS.INSTITUCIONES) && <NavLink to="/dai/instituciones">Instituciones</NavLink>}
           {p(RECURSOS.CONFIGURACION) && <NavLink to="/dai/zonas">Zonas</NavLink>}

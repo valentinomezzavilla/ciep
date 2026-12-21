@@ -14,6 +14,7 @@ import { sembrarEtapa7 } from './etapa7';
 import { sembrarEtapa8 } from './etapa8';
 import { sembrarEtapa9 } from './etapa9';
 import { sembrarD1 } from '../fase2/d1';
+import { sembrarD2 } from '../fase2/d2';
 
 interface UsuarioSeed {
   correo: string;
@@ -151,8 +152,9 @@ async function main() {
     const etapa8 = await sembrarEtapa8(db);
     const etapa9 = await sembrarEtapa9(db);
     const d1 = await sembrarD1(db);
+    const d2 = await sembrarD2(db);
     console.log(
-      `Seed listo: ${USUARIOS.length} usuarios ficticios (contraseña = SEED_PASSWORD), ${etapa3}; ${etapa5}; ${etapa6}; ${etapa7}; ${etapa8}; ${etapa9}; ${d1}.`,
+      `Seed listo: ${USUARIOS.length} usuarios ficticios (contraseña = SEED_PASSWORD), ${etapa3}; ${etapa5}; ${etapa6}; ${etapa7}; ${etapa8}; ${etapa9}; ${d1}; ${d2}.`,
     );
   } finally {
     await db.destroy();

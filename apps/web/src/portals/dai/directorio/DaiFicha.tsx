@@ -3,15 +3,19 @@ import {
   ETIQUETA_TIPO_DOCUMENTO_DAI,
   TAMANO_MAXIMO_ADJUNTO,
   TIPOS_DOCUMENTO_DAI,
+  PORTALES,
+  RECURSOS,
   formatearFecha,
   formatearFechaHora,
   type DaiDetalle,
+  type TramoDelDai,
   type DocumentoDai,
   type TipoDocumentoDai,
 } from '@ciep/shared';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api, ErrorDeApi } from '../../../shared/api/cliente';
+import { useAuth } from '../../../shared/auth/AuthContext';
 import { Alerta, Campo, Cargando } from '../../../shared/ui/componentes';
 import { Dialogo } from '../../../shared/ui/Dialogo';
 import { leerBase64, peso } from '../../centro/pacientes/Adjuntos';
@@ -26,6 +30,7 @@ const mensajeDe = (err: unknown, otro: string) => (err instanceof ErrorDeApi ? e
 export function DaiFicha() {
   const { id = '' } = useParams();
   const { especialidades, zonas } = useCatalogosDai();
+  const { puede } = useAuth();
   const [d, setD] = useState<DaiDetalle | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [mensaje, setMensaje] = useState<string | null>(null);
@@ -187,6 +192,8 @@ export function DaiFicha() {
         />
       )}
 
+      {puede(PORTALES.DAI, RECURSOS.DAI_ASIGNACIONES, 'ver') && <Historial id={id} />}
+
       {editando && (
         <DialogoDai
           dai={d}
@@ -205,6 +212,64 @@ export function DaiFicha() {
 }
 
 /** RF-D06 · RN-D16: documentación con vencimiento. Los archivos se guardan cifrados y se descargan. */
+/**
+ * RF-D07: asignaciones del DAI por tramos. El paciente figura solo si quien mira puede ver esa
+ * asignación (RN-D10): el propio DAI no ve a los pacientes de tramos ya terminados.
+ */
+function Historial({ id }: { id: string }) {
+  const [tramos, setTramos] = useState<TramoDelDai[] | null>(null);
+  const [oculto, setOculto] = useState(false);
+  useEffect(() => {
+    api<TramoDelDai[]>('GET', `/dai/asignaciones/historial/${id}`).then(setTramos, () =>
+      setOculto(true),
+    );
+  }, [id]);
+  if (oculto) return null;
+  return (
+    <section className="tarjeta-seccion">
+      <h2>Historial de asignaciones</h2>
+      {!tramos ? (
+        <Cargando />
+      ) : tramos.length === 0 ? (
+        <p className="vacio">Todavía no tuvo asignaciones.</p>
+      ) : (
+        <div className="tabla-contenedor">
+          <table>
+            <thead>
+              <tr>
+                <th>Paciente</th>
+                <th>Institución</th>
+                <th>Desde</th>
+                <th>Hasta</th>
+                <th>Motivo de fin</th>
+              </tr>
+            </thead>
+            <tbody>
+              {tramos.map((t) => (
+                <tr key={`${t.asignacionId}-${t.desde}`}>
+                  <td>
+                    {t.paciente ? (
+                      <Link to={`/dai/asignaciones/${t.asignacionId}`}>
+                        {t.paciente.apellido}, {t.paciente.nombre}
+                      </Link>
+                    ) : (
+                      <span className="ayuda">Reservado</span>
+                    )}
+                  </td>
+                  <td>{t.institucion.nombre}</td>
+                  <td>{fechaCorta(t.desde)}</td>
+                  <td>{t.hasta ? fechaCorta(t.hasta) : 'actual'}</td>
+                  <td>{t.motivoFin ?? '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  );
+}
+
 function Documentacion({
   id,
   cargar: puedeCargar,
