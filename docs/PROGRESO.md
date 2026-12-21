@@ -1,8 +1,8 @@
 # PROGRESO
 
-**Fase activa: ninguna (Fase 1 aprobada el 2026-12-15)** · **Etapa actual: ninguna · la Fase 2 espera "activá la Fase 2" y la validación D0 con CIEP**
+**Fase activa: 2 · Portal DAI (activada el 2026-12-21)** · **Etapa actual: D-plan (plan de la fase, sin código) · esperando aprobación**
 
-Última actualización: 2026-12-15 (aprobación de la Etapa 9 y de la Fase 1)
+Última actualización: 2026-12-21 (D0 aprobada por el usuario, Fase 2 activada, plan en `docs/fase-2-plan.md`)
 
 ## Fases y etapas
 
@@ -23,11 +23,26 @@ Estados: pendiente · en curso · terminada · aprobada.
 | 8 | Equipos, organigrama y comunicación | aprobada (2026-12-14) |
 | 9 | Panel, reportes, respaldo y cierre | aprobada (2026-12-15) |
 
+### Fase 2 · Portal DAI (activa desde el 2026-12-21)
+
+Validación D0 con CIEP: **aprobada** por el usuario el 2026-12-21, sin cambios a `docs/fase-2-dai.md`. Las preguntas P1 a P12 se resolvieron con supuestos (D-054, `docs/fase-2-plan.md` §2 y §3).
+
+| Etapa | Contenido | Estado |
+| --- | --- | --- |
+| D-plan | Plan de la fase: cambios al modelo, endpoints, permisos nuevos (`docs/fase-2-plan.md`) | terminada, esperando aprobación |
+| D1 | Directorio DAI e instituciones | pendiente |
+| D2 | Solicitudes y asignaciones | pendiente |
+| D3 | Cronograma y acompañamientos | pendiente |
+| D4 | Uso desde el celular | pendiente |
+| D5 | Seguimiento e informes | pendiente |
+| D6 | Comunicación, panel y reportes de cobertura | pendiente |
+| D7 | Cierre | pendiente |
+
 ### Fases siguientes (no se trabajan hasta que el usuario escriba "activá la Fase N")
 
 | Fase | Prerrequisito | Estado de la validación previa |
 | --- | --- | --- |
-| 2 · Portal DAI (D-plan, D1 a D7) | Fase 1 aprobada + validación D0 con CIEP | D0: no aprobada |
+| 2 · Portal DAI (D-plan, D1 a D7) | Fase 1 aprobada + validación D0 con CIEP | D0: **aprobada (2026-12-21)** · fase activa |
 | 3 · WhatsApp con n8n y portal de familias (I-plan, I1 a I5) | Fase 1 aprobada + validación I0 | I0: no aprobada |
 | 4 · Pagos y facturación (F-plan, F1 a F6) | Fases 1 y 2 aprobadas + validación F0 con CIEP y su contador | F0: no aprobada |
 | 5 · Ampliaciones posibles | No se desarrolla | n/a |
@@ -181,7 +196,7 @@ Cambios de entorno: `DATABASE_URL` pasa a ser el usuario `ciep_api` de la aplica
 
 ## Decisiones tomadas
 
-`docs/DECISIONES.md`: D-001 a D-012 (Etapa 0), D-013 a D-020 (Etapa 1) y D-021 a D-029 (Etapa 2; D-021 reemplaza a D-019; D-029 es del 2026-12-01 y modifica D-025 y A1) y D-030 a D-038 (Etapa 3), D-039 a D-042 (Etapa 4) D-043 (ajuste "Adjuntar otros"), D-044 (mantenimiento), D-045 (Profesional Líder y Recepción), D-046 (respuestas para las Etapas 5 a 9), D-047 (criterios de la agenda, Etapa 5), D-048 (historial clínico, Etapa 6), D-049 (asistencia, alertas y notificaciones, Etapa 7), D-050 (equipos, jerarquía y comunicación, Etapa 8) y D-051 (panel, reportes, despliegue y respaldo, Etapa 9).
+`docs/DECISIONES.md`: D-001 a D-012 (Etapa 0), D-013 a D-020 (Etapa 1) y D-021 a D-029 (Etapa 2; D-021 reemplaza a D-019; D-029 es del 2026-12-01 y modifica D-025 y A1) y D-030 a D-038 (Etapa 3), D-039 a D-042 (Etapa 4) D-043 (ajuste "Adjuntar otros"), D-044 (mantenimiento), D-045 (Profesional Líder y Recepción), D-046 (respuestas para las Etapas 5 a 9), D-047 (criterios de la agenda, Etapa 5), D-048 (historial clínico, Etapa 6), D-049 (asistencia, alertas y notificaciones, Etapa 7), D-050 (equipos, jerarquía y comunicación, Etapa 8) D-051 (panel, reportes, despliegue y respaldo, Etapa 9), D-052 (Coolify), D-053 (Administrador sin segundo factor obligatorio) y D-054 (Fase 2: lectura de la D0 y plan).
 
 ## Pendientes y deuda técnica
 
@@ -207,7 +222,7 @@ Cambios de entorno: `DATABASE_URL` pasa a ser el usuario `ciep_api` de la aplica
 
 ## Próxima tarea concreta
 
-Fase 1 aprobada por el usuario el 2026-12-15 (A.10). No hay fase activa. **No** empezar la Fase 2: se activa solo cuando el usuario escriba "activá la Fase 2" y la validación D0 con CIEP figure aprobada en la tabla de fases siguientes; entonces se empieza por su etapa de plan (D-plan). Mientras tanto, lo que se puede hacer sin código nuevo es acompañar la instalación en producción (`docs/DESPLIEGUE.md`) y corregir errores de la Fase 1.
+Fase 2 activa (2026-12-21). El plan (`docs/fase-2-plan.md`, D-054) espera la aprobación del usuario, incluidas las ocho decisiones de su §3 (coordinación por el Profesional Líder, rol Profesional DAI, qué ve el DAI, envío de informes, ocupación compartida con la agenda, migración de la institución del paciente, documentación vencida). Con "aprobado, seguí con la etapa D1" se empieza el directorio DAI y las instituciones. Sin aprobación no se escribe código de la Fase 2; sí se puede seguir con la instalación en producción y correcciones de la Fase 1.
 
 ## Ajustes de ingreso (2026-12-16, D-053)
 

@@ -341,3 +341,22 @@ Decisión del usuario, después de avisarle que contradice A10 del prompt maestr
 - **Riesgo:** el Administrador tiene todos los permisos, también lo clínico (D-029). Queda protegido solo por la contraseña (argon2id, bloqueo tras 5 intentos, sesión de 30 minutos, auditoría). Se registra en `CUMPLIMIENTO.md` y `faltantes.md` con la recomendación de volver a exigirlo antes de cargar datos reales.
 - **Alternativas descartadas:** quitarlo solo en desarrollo (el usuario lo quiso también en producción); quitar la exigencia también a Dirección (no se pidió).
 - **Además:** botón para mostrar la contraseña en todos los campos de contraseña (pedido del usuario).
+
+### D-054 · Fase 2: lectura de la validación D0 y plan (2026-12-21)
+
+El usuario escribió "activá la Fase 2" y "D0 aprobada" sin cambios a `docs/fase-2-dai.md` ni respuestas a las preguntas P1 a P12. El prompt maestro (A.10) exige la D0 aprobada antes de planificar: se registra como aprobada el 2026-12-21 y se empieza por la etapa D-plan (`docs/fase-2-plan.md`).
+
+- **Lectura de la D0:** las propuestas de `fase-2-dai.md` se toman como validadas. Las preguntas abiertas se resuelven con la opción más simple y segura (§2 del plan). Las que tocan permisos, privacidad o modelo van como "decisiones para aprobar" (§3) dentro del mismo plan: aprobar el plan las confirma.
+- **Coordinación (contradicción con D-045):** el documento de la Fase 2 usa el rol Coordinación, que el usuario eliminó el 2026-12-11. Se mapea al **Profesional Líder** (alcance propio = DAI de los equipos que lidera) y al Administrador. No se crea un rol nuevo de coordinación.
+- **Administrador y Dirección:** rigen D-029 (el Administrador puede todo, también en el DAI) y A1 (Dirección lee lo clínico con auditoría). La matriz de `fase-2-dai.md` §11, que les niega informes y plan, queda reemplazada por esta regla, como pide el prompt ("Dirección en el portal DAI sigue la misma regla que en la Fase 1").
+- **Supuestos de mayor impacto** (ver el plan):
+  - P3: el DAI ve lo mínimo, sin el historial del Centro.
+  - P6: los informes siempre pasan por revisión.
+  - P7: sin envío automático a terceros; cada PDF que sale queda atado a un registro de envío, con consentimiento (institución) o responsable legal (familia). ⚖
+  - P11: sin formulario de postulación.
+  - Ocupación del profesional compartida entre turnos y acompañamientos, impuesta por la base.
+- **Alternativas descartadas:**
+  - esperar respuestas de CIEP para cada pregunta (el usuario dio la D0 por aprobada);
+  - un rol "Coordinación DAI" (reintroduce lo que D-045 quitó);
+  - verificar solapamientos solo en el servicio (carrera entre dos pedidos);
+  - mandar informes por correo desde el sistema (salida de datos de menores sin canal controlado hasta la Fase 3).

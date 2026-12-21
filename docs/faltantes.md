@@ -2,7 +2,7 @@
 
 Cuando el usuario pregunta **"qué falta"** o **"qué quedó pendiente"**, la respuesta es el contenido de este archivo (decisiones abiertas que conviene revisar). El detalle técnico de pendientes y deuda está en `docs/PROGRESO.md`. Se actualiza al cerrar cada etapa.
 
-Última actualización: 2026-12-16 (Administrador sin segundo factor, D-053).
+Última actualización: 2026-12-21 (Fase 2 activada, plan D-054).
 
 ## Decisiones que conviene que mires
 
@@ -35,6 +35,15 @@ Cuando el usuario pregunta **"qué falta"** o **"qué quedó pendiente"**, la re
 26. **D-051 · Tamaño de los adjuntos.** Los adjuntos (hasta 20 MB, cifrados) viven en la base y entran en cada respaldo. Con el volumen esperado no es un problema; si crece mucho, se pasan a un almacenamiento de archivos aparte (cambio de una fase futura).
 27. **D-052 · Acceso al panel de Coolify.** Quien entra a Coolify ve todas las variables (también la clave clínica) y puede abrir una terminal en el servidor: es tan sensible como ser Administrador del sistema. Conviene que lo usen solo VM Software Solutions y, si CIEP quiere, una persona de confianza, siempre con segundo factor.
 28. **D-053 · Administrador sin segundo factor.** Lo pediste y quedó así: el Administrador entra solo con correo y contraseña, aunque puede ver todo lo clínico. Es la cuenta más expuesta del sistema: si alguien consigue esa contraseña (un correo falso, una contraseña repetida), entra a todo. Recomendación: contraseña larga y única, pocas personas con ese rol, y volver a exigirlo desde **Roles** (una casilla) cuando haya datos reales. Conviene que CIEP lo sepa.
+
+### Fase 2 · Portal DAI (plan en `docs/fase-2-plan.md`, D-054)
+
+29. **D-054 · D0 sin respuestas de CIEP.** Diste la D0 por aprobada sin cambios al documento. Las preguntas P1 a P12 se resolvieron con supuestos (plan §2). Si CIEP responde algo distinto, la mayoría se cambia desde Configuración o Roles.
+30. **D-054 · Coordinación del DAI.** Coordina el **Profesional Líder** sobre los DAI de los equipos que lidera, y el Administrador sobre todo. Si una sola persona coordina a todos los DAI, se arma un equipo "DAI" que ella lidera.
+31. **D-054 · Qué ve el DAI del paciente (P3).** Ve nombre, edad, institución, cronograma, plan de acompañamiento y los contactos que reciben avisos. No ve el historial del Centro (se puede habilitar desde Roles).
+32. **D-054 · Envío de informes a instituciones y familias (P7, ⚖).** El sistema no manda correos a terceros en esta fase. Se registra el envío y se descarga el PDF de la versión aprobada en el mismo paso. Para la institución hace falta un consentimiento "INFORMES_INSTITUCION"; para la familia, un responsable legal. El **asesor legal** tiene que definir qué consentimiento y qué contenido corresponden.
+33. **D-054 · Postulación de DAI (RF-D09) e importación desde planillas (P10)** no entran en la Fase 2. La carga inicial es a mano.
+34. **D-054 · Documentación vencida** avisa, no bloquea asignaciones (se cambia en Configuración).
 
 ## Resueltas
 
