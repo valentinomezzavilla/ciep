@@ -90,3 +90,11 @@ Las medidas de las Fases 2 a 4 (cesión de datos a instituciones, WhatsApp como 
 - **Mínimo dato (RN-D14, P3):** el DAI ve al paciente mientras tiene un tramo vigente o una suplencia en curso, y solo nombre, edad, institución, cronograma y los vínculos que reciben avisos. En la agenda, una jornada cuyo paciente no se puede ver dice "Reservado".
 - Los **avisos** de suplencia, licencia y sin cobertura no llevan datos del paciente; tampoco el `detalle` de la auditoría.
 - **Integridad del registro:** el resultado no se edita; las correcciones exigen motivo y quedan en un historial de solo agregado. Nada se borra: las jornadas se cancelan con motivo (permisos de la base).
+
+## Fase 2 · D4 · Uso desde el celular (2026-12-24, D-058)
+
+- **Sin datos de pacientes en el celular (RNF-D03):** las respuestas de la API llevan `Cache-Control: no-store` y no tienen ETag; el service worker guarda solo los archivos de la aplicación y nunca respuestas de la API. La agenda del día vive solo en la memoria de la página.
+- **Lo que queda sin señal:** solo el id de la jornada, las horas de llegada y salida y el resultado "realizado", cifrados con AES-GCM en IndexedDB. La clave se genera en el navegador, no se puede exportar y queda atada al usuario. Se borra al enviarse, al salir, al entrar con otro usuario y a las 12 horas. Los motivos y las novedades, que pueden tener datos de salud, exigen conexión.
+- **Revalidación en el servidor:** cada registro enviado desde el celular se vuelve a validar (autor, plazo, horas) y se audita marcado como hecho sin conexión.
+- **Dispositivo personal:** bloqueo por inactividad también en el navegador (30 minutos), además de la sesión del servidor y el cierre remoto.
+- **A validar:** el uso de celulares personales para datos de pacientes conviene que figure en la política interna de CIEP (quién puede usarlo, qué hacer si se pierde: cerrar las sesiones desde Usuarios).

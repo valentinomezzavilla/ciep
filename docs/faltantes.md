@@ -2,7 +2,7 @@
 
 Cuando el usuario pregunta **"qué falta"** o **"qué quedó pendiente"**, la respuesta es el contenido de este archivo (decisiones abiertas que conviene revisar). El detalle técnico de pendientes y deuda está en `docs/PROGRESO.md`. Se actualiza al cerrar cada etapa.
 
-Última actualización: 2026-12-21 (Fase 2 activada, plan D-054).
+Última actualización: 2026-12-24 (cierre de la etapa D4, D-058).
 
 ## Decisiones que conviene que mires
 
@@ -55,6 +55,10 @@ Cuando el usuario pregunta **"qué falta"** o **"qué quedó pendiente"**, la re
 43. **D-057 · El DAI que deja una asignación no registra sus jornadas pendientes:** pierde el acceso al paciente el día del traspaso (RN-D14). Las completa el Líder. Si CIEP prefiere darle unos días más, se agrega un margen.
 44. **D-057 · Los acompañamientos bloquean la agenda del Centro pero no se muestran en ella.** Recepción ve el horario ocupado sin saber por qué; el motivo lo ve el portal DAI.
 45. **D-057 · Las jornadas se generan 4 semanas hacia adelante** (Configuración). Reemplazar, cerrar o cambiar el cronograma cancela las programadas desde esa fecha, y con ellas sus suplencias.
+46. **D-058 · Sin señal solo se registran llegada, salida y "realizado".** Paciente ausente, suspendido y las novedades necesitan conexión porque pueden llevar datos de salud. Si en las instituciones casi nunca hay señal, se puede revisar.
+47. **D-058 · Lo guardado sin señal vence a las 12 horas** (Configuración, de 1 a 48). Si el DAI no recupera señal en ese tiempo, tiene que cargarlo de nuevo dentro del plazo de 48 h.
+48. **D-058 · A los 30 minutos sin usar el celular se cierra la sesión, aun sin señal.** Para volver a entrar hace falta conexión; lo guardado no se pierde. Si molesta en la práctica, se puede alargar solo para el portal DAI.
+49. **D-058 · Sin "instalar como app" todavía:** falta un ícono cuadrado de CIEP. Con el ícono se agrega el manifiesto.
 
 ## Resueltas
 

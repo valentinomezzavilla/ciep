@@ -1,8 +1,8 @@
 # PROGRESO
 
-**Fase activa: 2 · Portal DAI (activada el 2026-12-21)** · **Etapa actual: D3 (cronograma y acompañamientos) terminada · esperando aprobación**
+**Fase activa: 2 · Portal DAI (activada el 2026-12-21)** · **Etapa actual: D4 (uso desde el celular) terminada · esperando aprobación**
 
-Última actualización: 2026-12-24 (D2 aprobada por el usuario con "Aprobar y seguir D3"; cierre de la etapa D3, D-057)
+Última actualización: 2026-12-24 (D3 aprobada por el usuario con "Aprobar y seguir D4"; cierre de la etapa D4, D-058)
 
 ## Fases y etapas
 
@@ -32,8 +32,8 @@ Validación D0 con CIEP: **aprobada** por el usuario el 2026-12-21, sin cambios 
 | D-plan | Plan de la fase: cambios al modelo, endpoints, permisos nuevos (`docs/fase-2-plan.md`) | **aprobada (2026-12-21)**, con las ocho decisiones de su §3 |
 | D1 | Directorio DAI e instituciones | **aprobada (2026-12-21)** |
 | D2 | Solicitudes y asignaciones | **aprobada (2026-12-24)** |
-| D3 | Cronograma y acompañamientos | terminada, esperando aprobación |
-| D4 | Uso desde el celular | pendiente |
+| D3 | Cronograma y acompañamientos | **aprobada (2026-12-24)** |
+| D4 | Uso desde el celular | terminada, esperando aprobación |
 | D5 | Seguimiento e informes | pendiente |
 | D6 | Comunicación, panel y reportes de cobertura | pendiente |
 | D7 | Cierre | pendiente |
@@ -192,6 +192,9 @@ Validación D0 con CIEP: **aprobada** por el usuario el 2026-12-21, sin cambios 
 | RF-D35 | Cubierto (D3) | Suplente por jornada entre los DAI libres del alcance; aviso en la app; quitarlo devuelve la jornada al titular |
 | RF-D36 | Cubierto (D3) | Novedades breves cifradas, de solo agregado |
 | RF-D37 | Cubierto (D3) | Sin superposiciones del mismo profesional entre acompañamientos ni con turnos del Centro (`ocupacion_profesional`) |
+| RNF-D01 | Cubierto (D4) | Vista **Hoy** para el celular: llegada, salida y "realizado" con un toque desde la jornada (dos desde el inicio) |
+| RNF-D02 | Cubierto (D4) | Sin señal, llegada, salida y "realizado" se guardan cifrados en el celular y se envían solos al volver la conexión; el servidor revalida uno por uno |
+| RNF-D03 | Cubierto (D4) | Nada clínico ni respuestas de la API en el celular (`no-store`, service worker solo con archivos de la app); cola cifrada con clave no exportable que vence a las 12 h y se borra al salir; bloqueo por inactividad |
 | RN-D02 | Cubierta (D3) | `EXCLUDE` sobre la ocupación compartida; la agenda del Centro responde `CONFLICTO_ACOMPANAMIENTO` y no ofrece esos horarios |
 | RN-D07 | Cubierta (D3) | No se generan jornadas fuera de la asignación, de un tramo ni de la vigencia del cronograma; cerrar o reemplazar cancela las posteriores |
 | RN-D08 | Cubierta (D3) | Cinco resultados posibles (check de la base); distinto de "realizado" exige motivo |
@@ -250,13 +253,14 @@ Cambios de entorno: `DATABASE_URL` pasa a ser el usuario `ciep_api` de la aplica
 
 ## Decisiones tomadas
 
-`docs/DECISIONES.md`: D-001 a D-012 (Etapa 0), D-013 a D-020 (Etapa 1) y D-021 a D-029 (Etapa 2; D-021 reemplaza a D-019; D-029 es del 2026-12-01 y modifica D-025 y A1) y D-030 a D-038 (Etapa 3), D-039 a D-042 (Etapa 4) D-043 (ajuste "Adjuntar otros"), D-044 (mantenimiento), D-045 (Profesional Líder y Recepción), D-046 (respuestas para las Etapas 5 a 9), D-047 (criterios de la agenda, Etapa 5), D-048 (historial clínico, Etapa 6), D-049 (asistencia, alertas y notificaciones, Etapa 7), D-050 (equipos, jerarquía y comunicación, Etapa 8) D-051 (panel, reportes, despliegue y respaldo, Etapa 9), D-052 (Coolify), D-053 (Administrador sin segundo factor obligatorio), D-054 (Fase 2: lectura de la D0 y plan), D-055 (criterios de la etapa D1), D-056 (criterios de la etapa D2) y D-057 (criterios de la etapa D3).
+`docs/DECISIONES.md`: D-001 a D-012 (Etapa 0), D-013 a D-020 (Etapa 1) y D-021 a D-029 (Etapa 2; D-021 reemplaza a D-019; D-029 es del 2026-12-01 y modifica D-025 y A1) y D-030 a D-038 (Etapa 3), D-039 a D-042 (Etapa 4) D-043 (ajuste "Adjuntar otros"), D-044 (mantenimiento), D-045 (Profesional Líder y Recepción), D-046 (respuestas para las Etapas 5 a 9), D-047 (criterios de la agenda, Etapa 5), D-048 (historial clínico, Etapa 6), D-049 (asistencia, alertas y notificaciones, Etapa 7), D-050 (equipos, jerarquía y comunicación, Etapa 8) D-051 (panel, reportes, despliegue y respaldo, Etapa 9), D-052 (Coolify), D-053 (Administrador sin segundo factor obligatorio), D-054 (Fase 2: lectura de la D0 y plan), D-055 (criterios de la etapa D1), D-056 (criterios de la etapa D2) y D-057 (criterios de la etapa D3), D-058 (criterios de la etapa D4).
 
 ## Pendientes y deuda técnica
 
 - **Fase 2 · D1 (D-055):** Las zonas son un catálogo plano (sin mapa ni distancias reales). La institución creada desde la ficha del paciente queda "sin clasificar" hasta que alguien del DAI la complete. Las notificaciones son de cada usuario, así que la campanita del portal DAI muestra también las del Centro. Los parámetros del DAI se editan en Configuración del Centro.
 - **Fase 2 · D2 (D-056):** los choques con turnos del Centro se miran en las próximas 4 semanas (desde D3 la base además impide superponerlos). No hay asignaciones retroactivas. Si un cambio de cronograma cruza varios tramos, las advertencias no dicen de qué DAI son. El aviso al DAI saliente no lleva enlace (ya no puede abrir la asignación).
-- **Fase 2 · D3 (D-057):** el registro sin conexión (RNF-D02) es de D4: hoy el registro necesita señal. Las jornadas se generan 4 semanas hacia adelante; cambiar la asignación cancela las programadas y sus suplencias. La agenda del Centro no muestra los acompañamientos, solo los bloquea. El DAI que deja una asignación no registra sus jornadas pendientes (las corrige el Líder). La cobertura se copia solo si hay una vigente. El plan de acompañamiento de la ficha del paciente llega en D5. Sin tests automáticos de las pantallas nuevas (typecheck, build y recorrido).
+- **Fase 2 · D3 (D-057):** Las jornadas se generan 4 semanas hacia adelante; cambiar la asignación cancela las programadas y sus suplencias. La agenda del Centro no muestra los acompañamientos, solo los bloquea. El DAI que deja una asignación no registra sus jornadas pendientes (las corrige el Líder). La cobertura se copia solo si hay una vigente. El plan de acompañamiento de la ficha del paciente llega en D5. Sin tests automáticos de las pantallas nuevas (typecheck, build y recorrido).
+- **Fase 2 · D4 (D-058):** sin señal solo se registran llegada, salida y "realizado" (lo demás puede tener datos de salud). La agenda no se ve sin señal. Sin manifiesto para instalar como app hasta tener íconos cuadrados. El bloqueo por inactividad del navegador obliga a volver a entrar (con señal) después de 30 minutos sin uso. El service worker solo corre en producción (con HTTPS); en desarrollo no se registra. Sin tests automáticos de las pantallas (recorrido con Playwright en modo celular y sin red).
 
 - **Antes de usar datos reales:** aprobar la Fase 1 e instalar con `docs/DESPLIEGUE.md` (claves propias, guardadas fuera del servidor; bucket de respaldo; monitor externo) y revisar con el asesor legal los puntos ⚖ de `CUMPLIMIENTO.md` (transferencia internacional de los respaldos, inscripción de la base, P6). La revisión de seguridad de la Etapa 9 está hecha.
 - Adjuntos (D-043): cifrados en la aplicación desde la Etapa 6; tamaño de base y respaldos con archivos de hasta 20 MB (Etapa 9).
@@ -280,7 +284,23 @@ Cambios de entorno: `DATABASE_URL` pasa a ser el usuario `ciep_api` de la aplica
 
 ## Próxima tarea concreta
 
-Etapa D3 terminada (2026-12-24), esperando aprobación. Con "aprobado, seguí con la etapa D4" se empieza el uso desde el celular (RNF-D01, RNF-D02): instalación como app, registro sin conexión con cola local y envío al recuperar señal (`sin_conexion`, `hora_dispositivo`), y ajustes de las pantallas del DAI para pantalla chica.
+Etapa D4 terminada (2026-12-24), esperando aprobación. Con "aprobado, seguí con la etapa D5" se empieza el seguimiento e informes del DAI (plan de acompañamiento en la ficha, informes periódicos con plantilla y revisión, RF-D40 en adelante según `docs/fase-2-plan.md`).
+
+## Cierre de la etapa D4 · Uso desde el celular y sin conexión (2026-12-24)
+
+- **Qué se hizo:** vista **Hoy** (`GET /dai/hoy`) con las jornadas del día y las que faltan registrar, botones grandes de llegada, salida y "realizado"; registro sin señal en una cola cifrada del celular (IndexedDB, AES-GCM con clave no exportable atada al usuario, vence a las 12 h) que se envía sola al volver la conexión por `POST /dai/acompanamientos/sincronizar` (revalida cada registro, responde uno por uno, idempotente, marca `sin_conexion` y `hora_dispositivo`); aviso de pendientes en todo el portal y confirmación al salir; `Cache-Control: no-store` y sin ETag en toda la API; service worker que guarda solo los archivos de la app; bloqueo por inactividad en el navegador y pantalla "Sin conexión" al abrir sin señal; CSP con `worker-src`.
+- **Cubre:** RNF-D01, RNF-D02, RNF-D03 (y RF-D34 desde el celular).
+- **Criterios:** D-058.
+- **Tests:** `apps/api/test/dai-sin-conexion.test.ts` (5 casos: vista Hoy y pendientes, `no-store`, sincronización con auditoría e idempotencia, rechazos por autor, plazo, resultado distinto, horas inválidas, reloj adelantado y vencimiento, validación y permisos). Suite completa: API 364/364 y shared 26/26; lint, formato, tipos y build sin errores. Recorrido con Playwright en modo celular (Pixel 7) sobre el build de producción, cortando la red: 11 chequeos (registro sin señal, IndexedDB sin nada legible y clave no exportable, la app abre sin señal con el logo, caché sin respuestas de la API, envío al volver la señal con `sin_conexion`, cola vacía, borrado al salir).
+- **Migraciones:** `20261226100000` (aditiva; clave `dai_sin_conexion_vencimiento_horas`; probada hacia atrás y adelante).
+
+### Cómo probar la etapa D4
+
+1. `npm run db:migrate`. Para ver el service worker hace falta el build: `npm run build -w @ciep/web` y `cd apps/web && npx vite preview --port 5173` con la API levantada (en desarrollo, `npm run up`, todo funciona salvo abrir la app sin señal).
+2. `profesional.dai@ciep.example` (Delfina), con el navegador en modo celular → Inicio → **Abrir Hoy**. Si hoy no tiene jornada, la de ayer aparece en "Te faltan registrar".
+3. En las herramientas del navegador, cortá la red (Network → Offline). Tocá **Realizado**: aparece "Guardado sin señal" y arriba el aviso de la jornada pendiente. En Application → IndexedDB → `ciep-sin-conexion` se ve solo texto cifrado.
+4. Recargá sin red: abre la app (pantalla "Sin conexión" si no puede confirmar la sesión). Volvé a conectar: el registro se envía solo y la jornada queda "Registrada". Como admin, la ficha de la jornada muestra el registro hecho sin conexión.
+5. Con algo pendiente y sin red, tocá **Salir**: avisa que se borra.
 
 ## Cierre de la etapa D3 · Cronograma y acompañamientos (2026-12-24)
 

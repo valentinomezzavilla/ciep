@@ -361,3 +361,7 @@ erDiagram
 - `correccion_acompanamiento` (RN-D09): resultado anterior y nuevo, motivo, quién y cuándo. Solo agregado.
 - Función `generar_acompanamientos(asignacion, desde, hasta)`: inserta las jornadas que faltan dentro de tramos y vigencias y devuelve cuántas creó.
 - Sin DELETE ni TRUNCATE para `ciep_app` en `acompanamiento`; sin UPDATE en novedades y correcciones; sin escritura en `ocupacion_profesional`. Claves nuevas en `configuracion`: `dai_plazo_registro_horas` (48) y `dai_horizonte_semanas` (4). Acciones de auditoría nuevas: `ACOMPANAMIENTO_LLEGADA`, `_SALIDA`, `_REGISTRADO`, `_CORREGIDO`, `_SUPLENTE`, `_SUPLENTE_QUITADO` y `NOVEDAD_ACOMPANAMIENTO_CREADA`.
+
+### Fase 2 · D4 · Uso desde el celular (migración `20261226100000`, D-058)
+
+- Sin tablas nuevas. Usa `acompanamiento.sin_conexion` y `hora_dispositivo` (reservados en D3) para lo registrado sin señal. Clave nueva en `configuracion`: `dai_sin_conexion_vencimiento_horas` (12).

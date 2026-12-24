@@ -423,3 +423,22 @@ El usuario aprobó la etapa D2 y pidió seguir con la D3 ("Aprobar y seguir D3")
   - Que la generación falle ante un conflicto: la jornada queda sin cobertura y coordinación decide.
   - Que el DAI edite su registro dentro del plazo: se pierde el rastro; la corrección deja historial.
   - Mostrar los acompañamientos en la agenda del Centro: mezcla portales y datos de pacientes del DAI.
+
+### D-058 · Criterios de la etapa D4: uso desde el celular y sin conexión (2026-12-24)
+
+El usuario aprobó la etapa D3 y pidió seguir con la D4 ("Aprobar y seguir D4"). Criterios que se fijaron al implementar (plan §6.4):
+
+- **Vista Hoy (RNF-D01):** `GET /dai/hoy` trae las jornadas de hoy de quien cubre (titular o suplente) y las de días anteriores que todavía están en plazo sin registrar ("Te faltan registrar"). Llegada, salida y "realizado" son un toque cada uno. Llegada y salida solo se ofrecen el mismo día, para que la hora del toque sea la real. La lista vive solo en la memoria de la página.
+- **Qué se puede hacer sin señal (RNF-D02, P9):** llegada, salida y resultado "realizado". Los otros resultados llevan un motivo y las novedades son texto libre: pueden tener datos de salud, así que necesitan conexión y no se guardan en el celular.
+- **Cola cifrada en el celular (RNF-D03):** IndexedDB `ciep-sin-conexion` guarda por jornada solo el id, las horas y el resultado, cifrados con AES-GCM. La clave se crea en el navegador con WebCrypto, **no se puede exportar** y queda atada al usuario (dato adicional del cifrado). Lo guardado vence a las 12 horas (`dai_sin_conexion_vencimiento_horas`, configurable de 1 a 48) y se borra al enviarse, al salir y al entrar con otro usuario.
+- **Sincronización:** `POST /dai/acompanamientos/sincronizar` recibe hasta 50 registros y responde **uno por uno** (aceptado o rechazado con código). Cada uno va en su propia transacción y vuelve a validar todo: que quien envía cubre la jornada, el plazo de RN-D09, que las horas caigan entre el inicio del día y ahora (con 5 minutos de tolerancia para el reloj del celular), que no esté ya registrada con otro resultado y que la hora del celular no tenga más de 12 horas. Es idempotente: reenviar lo mismo no escribe nada. Lo aceptado queda con `sin_conexion = true`, `hora_dispositivo` y auditoría con `{sinConexion: true}`. Lo rechazado sale de la cola y se le muestra al DAI.
+- **Nada de la API en el celular (RNF-D03):** todas las respuestas de la API llevan `Cache-Control: no-store` y sin ETag. El service worker (`/sw.js`, solo en producción) guarda únicamente los archivos de la app (index.html, `/assets`, imágenes y fuentes) para que abra sin señal; nunca `/api` ni `/health`. Al instalarse precarga la app, así funciona aunque el DAI haya entrado una sola vez. Con un index.html nuevo borra los archivos viejos. La CSP de Caddy suma `worker-src 'self'` y `manifest-src 'self'`.
+- **Sesión (RNF-D03):** la sesión del servidor sigue igual (30 minutos sin actividad, cierre remoto, 2FA). En el navegador se suma un bloqueo por inactividad: a los 30 minutos sin tocar la pantalla se cierra la sesión aunque no haya señal. Lo guardado sin señal **no** se borra por inactividad: se envía al volver a entrar. Al tocar **Salir** con registros pendientes se avisa que se van a borrar.
+- **Sin señal al abrir:** si la app abre sin conexión y no puede confirmar la sesión, muestra "Sin conexión" con un botón para reintentar; no muestra datos.
+- **Sin manifiesto de instalación:** el sistema no tiene íconos cuadrados (los logos son apaisados), así que no se agrega todavía el manifiesto para "instalar como app". La app ya funciona desde el navegador del celular y abre sin señal.
+- **Alternativas descartadas:**
+  - Guardar la agenda del día en el celular para verla sin señal: expone nombres de pacientes en un dispositivo personal (RNF-D03).
+  - Permitir todos los resultados sin señal: el motivo puede tener datos de salud.
+  - Rechazar todo el lote si un registro falla: un registro viejo frenaría los demás.
+  - Guardar la clave en `localStorage` o derivarla de la contraseña: se puede leer o exige pedirla de nuevo sin señal.
+  - Mantener la sesión abierta sin límite mientras no haya señal: un celular perdido quedaría con la sesión abierta.
