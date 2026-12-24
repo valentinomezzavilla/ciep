@@ -203,3 +203,57 @@ export interface PacienteDaiDetalle extends PacienteDaiListado {
   asignaciones: AsignacionDelPaciente[];
   vinculos: VinculoParaDai[];
 }
+
+// ---------------------------------------------------------------- D4 · celular y sin conexión
+
+/** RNF-D01: jornada de la vista Hoy, con lo que ya se marcó. */
+export interface JornadaHoy extends AcompanamientoAgenda {
+  llegadaEn: string | null;
+  salidaEn: string | null;
+}
+
+/** RNF-D01: lo que el DAI tiene que hacer hoy y lo que le quedó sin registrar dentro del plazo. */
+export interface HoyDai {
+  fecha: string;
+  jornadas: JornadaHoy[];
+  pendientes: JornadaHoy[];
+  /** RNF-D03: cuánto guarda el celular un registro hecho sin señal. */
+  horasSinConexion: number;
+}
+
+/** Tope de ítems por envío (una semana de jornadas sobra). */
+export const MAX_SINCRONIZACION = 50;
+
+const instante = z.iso.datetime({ offset: true, message: 'Fecha y hora inválidas' });
+
+/**
+ * RNF-D02 · RNF-D03: lo que el celular guardó sin señal. Solo el id, las horas y "realizado": un resultado
+ * con motivo, o una novedad, pueden tener datos del paciente y no se guardan en el dispositivo (D-058).
+ */
+export const itemSincronizacionSchema = z
+  .object({
+    acompanamientoId: z.uuid('Identificador inválido'),
+    llegadaEn: instante.nullish(),
+    salidaEn: instante.nullish(),
+    resultado: z.literal('REALIZADO').nullish(),
+    horaDispositivo: instante,
+  })
+  .refine((v) => v.llegadaEn || v.salidaEn || v.resultado, {
+    message: 'No hay nada para enviar',
+    path: ['resultado'],
+  });
+
+export const sincronizarSchema = z
+  .object({ items: z.array(itemSincronizacionSchema).min(1).max(MAX_SINCRONIZACION) })
+  .refine((v) => new Set(v.items.map((i) => i.acompanamientoId)).size === v.items.length, {
+    message: 'Hay jornadas repetidas en el envío',
+    path: ['items'],
+  });
+export type ItemSincronizacion = z.infer<typeof itemSincronizacionSchema>;
+
+export interface ResultadoSincronizacion {
+  acompanamientoId: string;
+  estado: 'ACEPTADO' | 'RECHAZADO';
+  codigo?: string;
+  mensaje?: string;
+}

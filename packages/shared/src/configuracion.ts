@@ -100,6 +100,13 @@ export const PARAMETROS_CONFIGURACION = {
       'Horas desde el fin de la jornada en que el DAI (o su suplente) puede registrarla. Después, solo la corrigen el Líder o el Administrador (RN-D09).',
     esquema: z.number().int().min(1, 'Mínimo 1 hora').max(720, 'Máximo 30 días'),
   },
+  dai_sin_conexion_vencimiento_horas: {
+    grupo: 'DAI',
+    etiqueta: 'Horas que el celular guarda un registro hecho sin señal',
+    ayuda:
+      'Sin señal, el celular guarda cifrados solo la llegada, la salida y el "realizado" de la jornada. Si no se envían en este plazo, se descartan y el servidor los rechaza (RNF-D02, RNF-D03).',
+    esquema: z.number().int().min(1, 'Mínimo 1 hora').max(48, 'Máximo 48 horas'),
+  },
   dai_horizonte_semanas: {
     grupo: 'DAI',
     etiqueta: 'Semanas de acompañamientos que se generan por adelantado',

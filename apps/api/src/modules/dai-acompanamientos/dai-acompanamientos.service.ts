@@ -3,6 +3,7 @@ import {
   horaDeMinutos,
   RECURSOS,
   ZONA_HORARIA,
+  type AccionAuditoria,
   type AcompanamientoAgenda,
   type AcompanamientoDetalle,
   type CandidatoSuplente,
@@ -10,11 +11,15 @@ import {
   type AsignacionDelPaciente,
   type CorregirAcompanamientoInput,
   type EstadoAcompanamiento,
+  type HoyDai,
+  type ItemSincronizacion,
+  type JornadaHoy,
   type MotivoSinCobertura,
   type PacienteDaiDetalle,
   type PacienteDaiListado,
   type RegistrarResultadoInput,
   type ResultadoAcompanamiento,
+  type ResultadoSincronizacion,
 } from '@ciep/shared';
 import { sql, type RawBuilder } from 'kysely';
 import { auditar, type Actor } from '../../core/audit/auditoria';
@@ -271,6 +276,9 @@ interface Estado {
   inicio: Date;
   fin: Date;
   llegadaEn: Date | null;
+  salidaEn: Date | null;
+  /** Comienzo del día de la jornada en Córdoba: desde ahí se puede registrar. */
+  inicioDia: Date;
   pacienteVisible: boolean;
   puedeRegistrar: boolean;
   enVentana: boolean;
@@ -298,6 +306,8 @@ async function estadoDe(
       'x.inicio',
       'x.fin',
       'x.llegada_en',
+      'x.salida_en',
+      sql<Date>`(x.fecha::timestamp AT TIME ZONE ${ZONA_HORARIA})`.as('inicio_dia'),
       visibleSql(c.ver).as('visible'),
       pacienteVisibleSql(c.ver, plazo).as('paciente_visible'),
       puedeRegistrarSql(c, plazo).as('puede_registrar'),
@@ -320,6 +330,8 @@ async function estadoDe(
     inicio: f.inicio as Date,
     fin: f.fin as Date,
     llegadaEn: f.llegada_en as Date | null,
+    salidaEn: f.salida_en as Date | null,
+    inicioDia: new Date(f.inicio_dia),
     pacienteVisible: f.paciente_visible,
     puedeRegistrar: f.puede_registrar,
     enVentana: f.en_ventana,
@@ -1072,4 +1084,166 @@ export async function obtenerPacienteDai(
       telefono: v.telefono,
     })),
   };
+}
+
+// ---------------------------------------------------------------- D4 · celular y sin conexión
+
+async function horasSinConexion(db: Db): Promise<number> {
+  return Number(await leerParametro(db, 'dai_sin_conexion_vencimiento_horas', 12)) || 12;
+}
+
+/**
+ * RNF-D01: las jornadas de hoy que cubre el usuario y las de días anteriores que todavía puede registrar.
+ * Quien no tiene ficha DAI (el Líder, el Administrador) no tiene jornadas propias.
+ */
+export async function hoyDai(db: Db, c: ContextoAcompanamientos): Promise<HoyDai> {
+  const [plazo, horas] = await Promise.all([plazoHoras(db), horasSinConexion(db)]);
+  const fecha = (await sql<{ hoy: string }>`SELECT ${hoyEnCordoba()}::text AS hoy`.execute(db))
+    .rows[0]!.hoy;
+  if (!c.propio) return { fecha, jornadas: [], pendientes: [], horasSinConexion: horas };
+  const filas = await base(db)
+    .select([...columnas(c, plazo), 'x.llegada_en', 'x.salida_en'])
+    .where('x.estado', '<>', 'CANCELADO')
+    .where(sql<boolean>`${ocupanteSql} = ${c.propio}`)
+    .where(
+      sql<boolean>`(x.fecha = ${hoyEnCordoba()} OR (x.estado = 'PROGRAMADO' AND x.fecha < ${hoyEnCordoba()}
+        AND now() <= x.fin + make_interval(hours => ${plazo})))`,
+    )
+    .orderBy('x.inicio')
+    .orderBy('x.id')
+    .limit(100)
+    .execute();
+  const items = filas.map((f): JornadaHoy => ({
+    ...aAgenda(f as FilaAgenda),
+    llegadaEn: f.llegada_en ? new Date(f.llegada_en).toISOString() : null,
+    salidaEn: f.salida_en ? new Date(f.salida_en).toISOString() : null,
+  }));
+  return {
+    fecha,
+    jornadas: items.filter((j) => j.fecha === fecha),
+    pendientes: items.filter((j) => j.fecha < fecha),
+    horasSinConexion: horas,
+  };
+}
+
+/** Margen para relojes de celular un poco adelantados. */
+const TOLERANCIA_RELOJ_MS = 5 * 60_000;
+
+const rechazo = (acompanamientoId: string, codigo: string, mensaje: string) =>
+  ({ acompanamientoId, estado: 'RECHAZADO', codigo, mensaje }) as const;
+
+/**
+ * RNF-D02 · plan §6.4: aplica lo que el DAI registró sin señal. Cada ítem va en su propia transacción y
+ * se responde por ítem. El servidor revalida quién registra y el plazo con su propia hora; las horas del
+ * celular se aceptan si caen entre el comienzo del día de la jornada y ahora. Repetir un envío no
+ * cambia nada (idempotente por jornada): lo ya registrado igual se da por aceptado.
+ */
+export async function sincronizar(
+  db: Db,
+  items: ItemSincronizacion[],
+  c: ContextoAcompanamientos,
+  actor: Actor,
+): Promise<ResultadoSincronizacion[]> {
+  const [plazo, horas] = await Promise.all([plazoHoras(db), horasSinConexion(db)]);
+  const resultados: ResultadoSincronizacion[] = [];
+  for (const item of items) {
+    try {
+      resultados.push(await sincronizarItem(db, item, c, actor, plazo, horas));
+    } catch (err) {
+      if (!(err instanceof ErrorApp)) throw err;
+      resultados.push(
+        rechazo(
+          item.acompanamientoId,
+          err.estado === 403 ? 'NO_AUTORIZADO' : err.codigo,
+          err.estado === 403 ? 'No podés registrar esta jornada' : err.message,
+        ),
+      );
+    }
+  }
+  return resultados;
+}
+
+async function sincronizarItem(
+  db: Db,
+  item: ItemSincronizacion,
+  c: ContextoAcompanamientos,
+  actor: Actor,
+  plazo: number,
+  horas: number,
+): Promise<ResultadoSincronizacion> {
+  const id = item.acompanamientoId;
+  const ahora = Date.now();
+  const dispositivo = new Date(item.horaDispositivo);
+  if (ahora - dispositivo.getTime() > horas * 3_600_000)
+    return rechazo(id, 'VENCIDO', `Pasaron más de ${horas} horas desde que se guardó sin señal`);
+  if (dispositivo.getTime() > ahora + TOLERANCIA_RELOJ_MS)
+    return rechazo(id, 'HORA_INVALIDA', 'La hora del celular está adelantada');
+
+  return db.transaction().execute(async (trx) => {
+    const e = await estadoDe(trx, id, c, plazo, true);
+    exigirRegistrar(e);
+    const valida = (iso: string | null | undefined) => {
+      if (!iso) return null;
+      const t = new Date(iso);
+      if (t < e.inicioDia || t.getTime() > ahora + TOLERANCIA_RELOJ_MS) return undefined;
+      return t;
+    };
+    const llegada = valida(item.llegadaEn);
+    const salida = valida(item.salidaEn);
+    if (llegada === undefined || salida === undefined)
+      return rechazo(
+        id,
+        'HORA_INVALIDA',
+        'La hora de llegada o salida no corresponde a la jornada',
+      );
+    if (item.resultado && e.estado === 'REGISTRADO' && e.resultado !== item.resultado)
+      return rechazo(
+        id,
+        'YA_REGISTRADO',
+        'La jornada ya tenía otro resultado: para cambiarlo, pedile al Líder que la corrija',
+      );
+
+    const nuevaLlegada = llegada && !e.llegadaEn ? llegada : null;
+    const nuevaSalida = salida && !e.salidaEn ? salida : null;
+    const registrar = item.resultado && e.estado === 'PROGRAMADO';
+    const llegadaFinal = nuevaLlegada ?? e.llegadaEn;
+    if (nuevaSalida && llegadaFinal && nuevaSalida < llegadaFinal)
+      return rechazo(id, 'HORA_INVALIDA', 'La salida es anterior a la llegada');
+    if (!nuevaLlegada && !nuevaSalida && !registrar)
+      return { acompanamientoId: id, estado: 'ACEPTADO' };
+
+    await trx
+      .updateTable('acompanamiento')
+      .set({
+        ...(nuevaLlegada ? { llegada_en: nuevaLlegada } : {}),
+        ...(nuevaSalida ? { salida_en: nuevaSalida } : {}),
+        ...(registrar
+          ? {
+              estado: 'REGISTRADO',
+              resultado: item.resultado!,
+              registrado_por: usuarioDe_(actor),
+              registrado_en: sql<Date>`now()`,
+              ...(await copiaDeCobertura(trx, e.pacienteId, e.inicio)),
+            }
+          : {}),
+        sin_conexion: true,
+        hora_dispositivo: dispositivo,
+      })
+      .where('id', '=', id)
+      .execute();
+    const auditoria = (accion: AccionAuditoria, detalle: Record<string, unknown> = {}) =>
+      auditar(trx, {
+        accion,
+        actor,
+        recurso: RECURSOS.DAI_ACOMPANAMIENTOS,
+        recursoId: id,
+        pacienteId: e.pacienteId,
+        detalle: { ...detalle, sinConexion: true },
+      });
+    if (nuevaLlegada) await auditoria('ACOMPANAMIENTO_LLEGADA');
+    if (nuevaSalida) await auditoria('ACOMPANAMIENTO_SALIDA');
+    if (registrar)
+      await auditoria('ACOMPANAMIENTO_REGISTRADO', { resultado: item.resultado, campos: [] });
+    return { acompanamientoId: id, estado: 'ACEPTADO' };
+  });
 }

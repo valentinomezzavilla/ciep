@@ -1,6 +1,7 @@
 import {
   rutasAcompanamientosDai,
   rutasAgendaDai,
+  rutasHoyDai,
   rutasPacientesDai,
 } from './modules/dai-acompanamientos/dai-acompanamientos.routes';
 import {
@@ -80,7 +81,13 @@ export function crearApp(deps: Deps): Express {
   app.use(cookieParser());
   app.use(guardaOrigen(deps));
 
+  // RNF-D03: ninguna respuesta de la API se guarda en el navegador (ni en la caché del celular).
+  app.set('etag', false);
   const api = Router();
+  api.use((_req, res, next) => {
+    res.set('Cache-Control', 'no-store');
+    next();
+  });
   api.get('/health', salud(deps));
   api.use('/auth', rutasAuth(deps));
   api.use('/usuarios', rutasUsuarios(deps));
@@ -113,6 +120,7 @@ export function crearApp(deps: Deps): Express {
   api.use('/dai/solicitudes', rutasSolicitudesDai(deps));
   api.use('/dai/asignaciones', rutasAsignacionesDai(deps));
   api.use('/dai/agenda', rutasAgendaDai(deps));
+  api.use('/dai/hoy', rutasHoyDai(deps));
   api.use('/dai/acompanamientos', rutasAcompanamientosDai(deps));
   api.use('/dai/pacientes', rutasPacientesDai(deps));
   api.use('/', rutasCatalogos(deps));

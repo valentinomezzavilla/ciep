@@ -5,6 +5,7 @@ import {
   PORTALES,
   RECURSOS,
   registrarResultadoSchema,
+  sincronizarSchema,
   suplenteSchema,
   type Accion,
 } from '@ciep/shared';
@@ -30,6 +31,7 @@ import {
   asignarSuplente,
   candidatosSuplente,
   corregirAcompanamiento,
+  hoyDai,
   lecturaClinica,
   listarPacientesDai,
   obtenerAcompanamiento,
@@ -39,6 +41,7 @@ import {
   registrarResultado,
   registrarSalida,
   sinCobertura,
+  sincronizar,
   type ContextoAcompanamientos,
 } from './dai-acompanamientos.service';
 
@@ -81,6 +84,20 @@ export function rutasAgendaDai(deps: Deps): Router {
   return router;
 }
 
+/** Fase 2 · D4. RNF-D01: la vista Hoy del DAI en el celular. */
+export function rutasHoyDai(deps: Deps): Router {
+  const router = Router();
+  router.use(autenticar(deps), exigirCsrf, sinCache);
+  router.get(
+    '/',
+    exigirPermiso(deps, PORTALES.DAI, RECURSOS.DAI_ACOMPANAMIENTOS, 'ver'),
+    async (req, res) => {
+      res.json(await hoyDai(deps.db, await contexto(deps, req)));
+    },
+  );
+  return router;
+}
+
 /** Fase 2 · D3. Registro de la jornada, suplencias, novedades y correcciones (RF-D33 a RF-D36). */
 export function rutasAcompanamientosDai(deps: Deps): Router {
   const router = Router();
@@ -110,6 +127,13 @@ export function rutasAcompanamientosDai(deps: Deps): Router {
         detalle: { metodo: req.method },
       });
     res.json(await obtenerAcompanamiento(deps.db, cifrador, id(req), c));
+  });
+
+  /** RNF-D02 · plan §6.4: lo registrado sin señal, en lote. Responde por ítem. */
+  router.post('/sincronizar', puede('crear'), async (req, res) => {
+    const { items } = validar(sincronizarSchema, req.body);
+    const resultados = await sincronizar(deps.db, items, await contexto(deps, req), actor(req));
+    res.json({ resultados });
   });
 
   router.post('/:id/llegada', puede('crear'), async (req, res) => {
