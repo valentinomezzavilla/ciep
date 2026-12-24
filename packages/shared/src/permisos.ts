@@ -473,6 +473,19 @@ export const ACCIONES_AUDITORIA = {
     categoria: 'CAMBIO',
     etiqueta: 'Cronograma de una asignación cambiado',
   },
+  ACOMPANAMIENTO_LLEGADA: { categoria: 'CAMBIO', etiqueta: 'Llegada del DAI registrada' },
+  ACOMPANAMIENTO_SALIDA: { categoria: 'CAMBIO', etiqueta: 'Salida del DAI registrada' },
+  ACOMPANAMIENTO_REGISTRADO: { categoria: 'CAMBIO', etiqueta: 'Acompañamiento registrado' },
+  ACOMPANAMIENTO_CORREGIDO: { categoria: 'CAMBIO', etiqueta: 'Acompañamiento corregido' },
+  ACOMPANAMIENTO_SUPLENTE: {
+    categoria: 'CAMBIO',
+    etiqueta: 'Suplente asignado a un acompañamiento',
+  },
+  ACOMPANAMIENTO_SUPLENTE_QUITADO: {
+    categoria: 'CAMBIO',
+    etiqueta: 'Suplente quitado de un acompañamiento',
+  },
+  NOVEDAD_ACOMPANAMIENTO_CREADA: { categoria: 'CAMBIO', etiqueta: 'Novedad de un acompañamiento' },
 } as const satisfies Record<string, { categoria: CategoriaAuditoria; etiqueta: string }>;
 export type AccionAuditoria = keyof typeof ACCIONES_AUDITORIA;
 

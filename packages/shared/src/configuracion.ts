@@ -93,6 +93,20 @@ export const PARAMETROS_CONFIGURACION = {
       'Si está activo, un DAI con algún documento vencido no recibe asignaciones nuevas (RN-D16). Si no, solo se advierte.',
     esquema: z.boolean(),
   },
+  dai_plazo_registro_horas: {
+    grupo: 'DAI',
+    etiqueta: 'Plazo para registrar un acompañamiento (horas)',
+    ayuda:
+      'Horas desde el fin de la jornada en que el DAI (o su suplente) puede registrarla. Después, solo la corrigen el Líder o el Administrador (RN-D09).',
+    esquema: z.number().int().min(1, 'Mínimo 1 hora').max(720, 'Máximo 30 días'),
+  },
+  dai_horizonte_semanas: {
+    grupo: 'DAI',
+    etiqueta: 'Semanas de acompañamientos que se generan por adelantado',
+    ayuda:
+      'El cronograma genera las jornadas hasta esta cantidad de semanas adelante; la tarea diaria va extendiendo el horizonte (RF-D31).',
+    esquema: z.number().int().min(1, 'Mínimo 1 semana').max(12, 'Máximo 12 semanas'),
+  },
 } as const;
 
 export type ClaveConfiguracion = keyof typeof PARAMETROS_CONFIGURACION;

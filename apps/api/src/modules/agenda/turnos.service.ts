@@ -55,6 +55,15 @@ async function conCarrera<T>(fn: () => Promise<T>): Promise<T> {
   try {
     return await fn();
   } catch (err) {
+    // Fase 2 · D3 (RN-D02): el choque es con un acompañamiento DAI del profesional.
+    if ((err as { constraint?: string })?.constraint === 'ocupacion_sin_superposicion')
+      throw new ErrorApp(
+        409,
+        'CONFLICTO_ACOMPANAMIENTO',
+        'El profesional tiene un acompañamiento DAI en ese horario',
+        undefined,
+        { conflictos: [], sugerencia: null },
+      );
     if ((err as { code?: string })?.code === '23P01')
       throw new ErrorApp(
         409,

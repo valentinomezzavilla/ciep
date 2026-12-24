@@ -50,6 +50,43 @@ export interface AccionEquipo {
   permitida: boolean;
 }
 
+export interface Acompanamiento {
+  asignacion_id: string;
+  cancelado_en: Timestamp | null;
+  cancelado_por: string | null;
+  cobertura_financiador_id: string | null;
+  cobertura_financiador_nombre: string | null;
+  cobertura_numero_afiliado: string | null;
+  cobertura_paciente_id: string | null;
+  cobertura_plan: string | null;
+  cobertura_registrada_en: Timestamp | null;
+  cronograma_id: string;
+  estado: Generated<string>;
+  fecha: Timestamp;
+  fin: Timestamp;
+  generado_en: Generated<Timestamp>;
+  hora_dispositivo: Timestamp | null;
+  id: Generated<string>;
+  inicio: Timestamp;
+  llegada_en: Timestamp | null;
+  motivo_cancelacion: string | null;
+  motivo_resultado_cifrado: Buffer | null;
+  profesional_id: string;
+  registrado_en: Timestamp | null;
+  registrado_por: string | null;
+  registro_automatico: Generated<boolean>;
+  resultado: string | null;
+  salida_en: Timestamp | null;
+  sede_id: string | null;
+  sin_cobertura_motivo: string | null;
+  sin_conexion: Generated<boolean>;
+  suplente_en: Timestamp | null;
+  suplente_id: string | null;
+  suplente_por: string | null;
+  tipo_prestacion: string | null;
+  tramo_id: string;
+}
+
 export interface Adjunto {
   archivado_en: Timestamp | null;
   archivado_por: string | null;
@@ -225,6 +262,16 @@ export interface Conversacion {
   ultimo_mensaje_en: Timestamp | null;
   usuario_a: string | null;
   usuario_b: string | null;
+}
+
+export interface CorreccionAcompanamiento {
+  acompanamiento_id: string;
+  corregido_en: Generated<Timestamp>;
+  corregido_por: string;
+  id: Generated<string>;
+  motivo: string;
+  resultado_anterior: string | null;
+  resultado_nuevo: string;
 }
 
 export interface CronogramaAsignacion {
@@ -434,6 +481,22 @@ export interface Notificacion {
   titulo: string;
   ultimo_error: string | null;
   usuario_id: string | null;
+}
+
+export interface NovedadAcompanamiento {
+  acompanamiento_id: string;
+  autor_id: string;
+  creada_en: Generated<Timestamp>;
+  id: Generated<string>;
+  texto_cifrado: Buffer;
+}
+
+export interface OcupacionProfesional {
+  id: Generated<string>;
+  origen: string;
+  origen_id: string;
+  profesional_id: string;
+  rango: string;
 }
 
 export interface Paciente {
@@ -799,6 +862,7 @@ export interface DB {
   acceso_emergencia: AccesoEmergencia;
   acceso_usuario: AccesoUsuario;
   accion_equipo: AccionEquipo;
+  acompanamiento: Acompanamiento;
   adjunto: Adjunto;
   admision: Admision;
   alerta: Alerta;
@@ -814,6 +878,7 @@ export interface DB {
   consultorio: Consultorio;
   contacto_institucion: ContactoInstitucion;
   conversacion: Conversacion;
+  correccion_acompanamiento: CorreccionAcompanamiento;
   cronograma_asignacion: CronogramaAsignacion;
   disponibilidad: Disponibilidad;
   documento_dai: DocumentoDai;
@@ -830,6 +895,8 @@ export interface DB {
   lugar: Lugar;
   mensaje: Mensaje;
   notificacion: Notificacion;
+  novedad_acompanamiento: NovedadAcompanamiento;
+  ocupacion_profesional: OcupacionProfesional;
   paciente: Paciente;
   perfil_dai: PerfilDai;
   permiso: Permiso;

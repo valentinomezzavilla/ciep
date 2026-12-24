@@ -1,11 +1,18 @@
 import { sql } from 'kysely';
 import type { Db } from '../../core/db';
 import { hoyCordoba } from '../../core/time';
+import {
+  extenderHorizonte,
+  reevaluarCobertura,
+  registrarSinCubrirTerminadas,
+} from '../dai-acompanamientos/generacion';
 import { avisarDocumentosPorVencer } from './dai-directorio.service';
 
 /**
  * Tarea diaria del portal DAI. Corre una vez por día de Córdoba aunque haya varias instancias
- * (`tarea_diaria`, como la evaluación de alertas). Etapa D1: avisos de documentación por vencer (RN-D16).
+ * (`tarea_diaria`, como la evaluación de alertas). D1: avisos de documentación por vencer (RN-D16).
+ * D3: extiende el horizonte de los acompañamientos (RF-D31), vuelve a cubrir las jornadas que ya pueden
+ * cubrirse y registra como "DAI ausente con aviso" las que terminaron sin cubrir (plan §4.3).
  * Devuelve solo cantidades, para el log.
  */
 export async function tareaDiariaDai(db: Db, hoy = hoyCordoba()) {
@@ -23,11 +30,14 @@ export async function tareaDiariaDai(db: Db, hoy = hoyCordoba()) {
     .executeTakeFirst();
   if (!turno) return null;
   const avisosDocumentos = await avisarDocumentosPorVencer(db);
+  const sinCubrirRegistradas = await registrarSinCubrirTerminadas(db);
+  const recubiertas = await reevaluarCobertura(db);
+  const horizonte = await extenderHorizonte(db, hoy);
   await db
     .updateTable('tarea_diaria')
     .set({ terminada_en: sql<Date>`now()` })
     .where('tarea', '=', 'dai_diaria')
     .where(sql<boolean>`fecha = ${hoy}::date`)
     .execute();
-  return { avisosDocumentos };
+  return { avisosDocumentos, sinCubrirRegistradas, recubiertas, ...horizonte };
 }

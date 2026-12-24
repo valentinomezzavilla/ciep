@@ -39,6 +39,7 @@ import { ErrorApp, noEncontrado, prohibido } from '../../core/http/errores';
 import { aFechaIso, hoyCordoba, hoyEnCordoba, sumarDias } from '../../core/time';
 import { ESTADOS_QUE_OCUPAN } from '../agenda/reglas.service';
 import { leerParametro } from '../configuracion/configuracion.service';
+import { cancelarProgramadosDesde, generarDesde } from '../dai-acompanamientos/generacion';
 import { candidatosDai, type CandidatoDai } from '../dai-directorio/dai-directorio.service';
 import { exigirInstitucionActiva } from '../instituciones/instituciones.service';
 import { notificar } from '../notificaciones/notificaciones.service';
@@ -94,8 +95,8 @@ const profesionalesDelAlcanceDe = (alc: Exclude<AlcanceAsignaciones, 'todos'>) =
 const tramoVigenteSql = sql<boolean>`(t.desde <= ${hoyEnCordoba()}
   AND (t.hasta IS NULL OR t.hasta >= ${hoyEnCordoba()}))`;
 
-/** Condición SQL sobre `a` (asignacion_dai). */
-function visibleSql(alc: AlcanceAsignaciones): RawBuilder<boolean> {
+/** Condición SQL sobre `a` (asignacion_dai). La usan también los acompañamientos y los pacientes (D3). */
+export function visibleSql(alc: AlcanceAsignaciones): RawBuilder<boolean> {
   if (alc === 'todos') return sql<boolean>`true`;
   const condiciones = [];
   if (alc.propio) condiciones.push(sql`(t.profesional_id = ${alc.propio} AND ${tramoVigenteSql})`);
@@ -601,7 +602,7 @@ async function bloquearDocVencida(db: Db) {
 }
 
 /** El DAI tiene que estar activo (RN-D05) y, si la configuración lo pide, con la documentación al día. */
-async function exigirDaiAsignable(db: Db, profesionalId: string): Promise<CandidatoDai> {
+export async function exigirDaiAsignable(db: Db, profesionalId: string): Promise<CandidatoDai> {
   const [dai] = await candidatosDai(db, [profesionalId]);
   if (!dai)
     throw new ErrorApp(400, 'DAI_INVALIDO', 'El DAI no existe o no está activo', {
@@ -722,6 +723,20 @@ async function avisar(
 
 // ---------------------------------------------------------------- asignaciones (RF-D22 a RF-D25, RF-D30)
 
+/**
+ * D3: la base impide dos ocupaciones superpuestas (RN-D02). Si otra operación ocupó un horario entre la
+ * generación y el alta, se avisa en vez de fallar con un error genérico.
+ */
+async function conOcupacion<T>(fn: () => Promise<T>): Promise<T> {
+  try {
+    return await fn();
+  } catch (err) {
+    if ((err as { code?: string }).code === '23P01')
+      throw conflicto('OCUPADO', 'Otro cambio ocupó un horario recién. Probá de nuevo.');
+    throw err;
+  }
+}
+
 function exigirDesdeHoy(campo: string, fecha: string) {
   if (fecha < hoyCordoba()) throw campoInvalido(campo, 'Elegí hoy o una fecha posterior');
 }
@@ -741,73 +756,77 @@ export async function crearAsignacion(
 
   const id = randomUUID();
   const tramoId = randomUUID();
-  await db.transaction().execute(async (trx) => {
-    const s = await trx
-      .selectFrom('solicitud_acompanamiento')
-      .select(['estado', 'paciente_id', 'institucion_id'])
-      .where('id', '=', datos.solicitudId)
-      .forUpdate()
-      .executeTakeFirst();
-    if (!s) throw noEncontrado('No se encontró la solicitud');
-    if (s.estado !== 'ABIERTA')
-      throw conflicto('SOLICITUD_NO_ABIERTA', 'La solicitud ya fue cubierta o cancelada');
-    await trx
-      .insertInto('asignacion_dai')
-      .values({
-        id,
-        solicitud_id: datos.solicitudId,
-        paciente_id: s.paciente_id,
-        institucion_id: s.institucion_id,
-        desde: datos.desde,
-        creada_por: actor.usuarioId,
-      })
-      .execute();
-    await trx
-      .insertInto('tramo_asignacion')
-      .values({
-        id: tramoId,
-        asignacion_id: id,
-        profesional_id: datos.profesionalId,
-        desde: datos.desde,
-        motivo_inicio: 'Asignación inicial',
-        advertencias: codigos(advertencias),
-        justificacion: advertencias.length ? datos.justificacion! : null,
-        creado_por: actor.usuarioId,
-      })
-      .execute();
-    await trx
-      .insertInto('cronograma_asignacion')
-      .values(
-        datos.franjas.map((f) => ({
+  await conOcupacion(() =>
+    db.transaction().execute(async (trx) => {
+      const s = await trx
+        .selectFrom('solicitud_acompanamiento')
+        .select(['estado', 'paciente_id', 'institucion_id'])
+        .where('id', '=', datos.solicitudId)
+        .forUpdate()
+        .executeTakeFirst();
+      if (!s) throw noEncontrado('No se encontró la solicitud');
+      if (s.estado !== 'ABIERTA')
+        throw conflicto('SOLICITUD_NO_ABIERTA', 'La solicitud ya fue cubierta o cancelada');
+      await trx
+        .insertInto('asignacion_dai')
+        .values({
+          id,
+          solicitud_id: datos.solicitudId,
+          paciente_id: s.paciente_id,
+          institucion_id: s.institucion_id,
+          desde: datos.desde,
+          creada_por: actor.usuarioId,
+        })
+        .execute();
+      await trx
+        .insertInto('tramo_asignacion')
+        .values({
+          id: tramoId,
           asignacion_id: id,
-          dia_semana: f.diaSemana,
-          minuto_desde: minutosDeHora(f.desde),
-          minuto_hasta: minutosDeHora(f.hasta),
-          vigente_desde: datos.desde,
+          profesional_id: datos.profesionalId,
+          desde: datos.desde,
+          motivo_inicio: 'Asignación inicial',
+          advertencias: codigos(advertencias),
+          justificacion: advertencias.length ? datos.justificacion! : null,
           creado_por: actor.usuarioId,
-        })),
-      )
-      .execute();
-    await trx
-      .updateTable('solicitud_acompanamiento')
-      .set({ estado: 'CUBIERTA', actualizada_en: sql`now()` })
-      .where('id', '=', datos.solicitudId)
-      .execute();
-    await auditar(trx, {
-      accion: 'ASIGNACION_DAI_CREADA',
-      actor,
-      recurso: RECURSOS.DAI_ASIGNACIONES,
-      recursoId: id,
-      pacienteId: s.paciente_id,
-      detalle: {
-        solicitudId: datos.solicitudId,
-        tramoId,
-        profesionalId: datos.profesionalId,
-        advertencias: codigos(advertencias),
-      },
-    });
-    await avisar(trx, datos.profesionalId, 'DAI_ASIGNACION', id, `dai-asignacion:${tramoId}`);
-  });
+        })
+        .execute();
+      await trx
+        .insertInto('cronograma_asignacion')
+        .values(
+          datos.franjas.map((f) => ({
+            asignacion_id: id,
+            dia_semana: f.diaSemana,
+            minuto_desde: minutosDeHora(f.desde),
+            minuto_hasta: minutosDeHora(f.hasta),
+            vigente_desde: datos.desde,
+            creado_por: actor.usuarioId,
+          })),
+        )
+        .execute();
+      await trx
+        .updateTable('solicitud_acompanamiento')
+        .set({ estado: 'CUBIERTA', actualizada_en: sql`now()` })
+        .where('id', '=', datos.solicitudId)
+        .execute();
+      await auditar(trx, {
+        accion: 'ASIGNACION_DAI_CREADA',
+        actor,
+        recurso: RECURSOS.DAI_ASIGNACIONES,
+        recursoId: id,
+        pacienteId: s.paciente_id,
+        detalle: {
+          solicitudId: datos.solicitudId,
+          tramoId,
+          profesionalId: datos.profesionalId,
+          advertencias: codigos(advertencias),
+        },
+      });
+      // RF-D31: las jornadas hasta el horizonte.
+      await generarDesde(trx, id, datos.desde);
+      await avisar(trx, datos.profesionalId, 'DAI_ASIGNACION', id, `dai-asignacion:${tramoId}`);
+    }),
+  );
   return id;
 }
 
@@ -872,95 +891,100 @@ export async function reemplazarDai(
     exigirJustificacion(advertencias, datos.justificacion);
   }
 
-  await db.transaction().execute(async (trx) => {
-    const a = await asignacionParaCambiar(trx, id);
-    const abierto = a.tramos.find((t) => t.hasta === null);
-    const ultimoFin = a.tramos.reduce<string | null>(
-      (m, t) => (t.hasta && (!m || t.hasta > m) ? t.hasta : m),
-      null,
-    );
-    if (abierto) {
-      if (datos.fecha <= abierto.desde)
-        throw conflicto(
-          'FECHA_DE_TRASPASO',
-          `El tramo actual empieza el ${fechaAr(abierto.desde)}: el traspaso tiene que ser después`,
-        );
-      if (abierto.profesional_id === datos.profesionalId)
-        throw campoInvalido('profesionalId', 'Elegí un DAI distinto del actual');
-    } else {
-      if (!datos.profesionalId)
-        throw conflicto('SIN_COBERTURA', 'La asignación ya está sin cobertura');
-      if (ultimoFin && datos.fecha <= ultimoFin)
-        throw conflicto(
-          'FECHA_DE_TRASPASO',
-          `El último tramo termina el ${fechaAr(ultimoFin)}: elegí una fecha posterior`,
-        );
-    }
+  await conOcupacion(() =>
+    db.transaction().execute(async (trx) => {
+      const a = await asignacionParaCambiar(trx, id);
+      const abierto = a.tramos.find((t) => t.hasta === null);
+      const ultimoFin = a.tramos.reduce<string | null>(
+        (m, t) => (t.hasta && (!m || t.hasta > m) ? t.hasta : m),
+        null,
+      );
+      if (abierto) {
+        if (datos.fecha <= abierto.desde)
+          throw conflicto(
+            'FECHA_DE_TRASPASO',
+            `El tramo actual empieza el ${fechaAr(abierto.desde)}: el traspaso tiene que ser después`,
+          );
+        if (abierto.profesional_id === datos.profesionalId)
+          throw campoInvalido('profesionalId', 'Elegí un DAI distinto del actual');
+      } else {
+        if (!datos.profesionalId)
+          throw conflicto('SIN_COBERTURA', 'La asignación ya está sin cobertura');
+        if (ultimoFin && datos.fecha <= ultimoFin)
+          throw conflicto(
+            'FECHA_DE_TRASPASO',
+            `El último tramo termina el ${fechaAr(ultimoFin)}: elegí una fecha posterior`,
+          );
+      }
 
-    if (abierto)
-      await trx
-        .updateTable('tramo_asignacion')
-        .set({
-          hasta: sumarDias(datos.fecha, -1),
-          motivo_fin: datos.motivo,
-          cerrado_por: actor.usuarioId,
-        })
-        .where('id', '=', abierto.id)
-        .execute();
-    let tramoNuevoId: string | null = null;
-    if (datos.profesionalId) {
-      tramoNuevoId = randomUUID();
-      await trx
-        .insertInto('tramo_asignacion')
-        .values({
-          id: tramoNuevoId,
-          asignacion_id: id,
-          profesional_id: datos.profesionalId,
-          desde: datos.fecha,
-          motivo_inicio: datos.motivo,
+      if (abierto)
+        await trx
+          .updateTable('tramo_asignacion')
+          .set({
+            hasta: sumarDias(datos.fecha, -1),
+            motivo_fin: datos.motivo,
+            cerrado_por: actor.usuarioId,
+          })
+          .where('id', '=', abierto.id)
+          .execute();
+      let tramoNuevoId: string | null = null;
+      if (datos.profesionalId) {
+        tramoNuevoId = randomUUID();
+        await trx
+          .insertInto('tramo_asignacion')
+          .values({
+            id: tramoNuevoId,
+            asignacion_id: id,
+            profesional_id: datos.profesionalId,
+            desde: datos.fecha,
+            motivo_inicio: datos.motivo,
+            advertencias: codigos(advertencias),
+            justificacion: advertencias.length ? datos.justificacion! : null,
+            creado_por: actor.usuarioId,
+          })
+          .execute();
+      }
+      const estado: EstadoAsignacion = datos.profesionalId ? 'ACTIVA' : 'SIN_COBERTURA';
+      if (estado !== a.estado)
+        await trx.updateTable('asignacion_dai').set({ estado }).where('id', '=', id).execute();
+      // RN-D10 · D3: lo programado desde el traspaso pasa al DAI nuevo (o se cancela si no hay).
+      await cancelarProgramadosDesde(trx, id, datos.fecha, 'Reemplazo del DAI', actor.usuarioId);
+      if (datos.profesionalId) await generarDesde(trx, id, datos.fecha);
+
+      await auditar(trx, {
+        accion: 'ASIGNACION_DAI_REEMPLAZADA',
+        actor,
+        recurso: RECURSOS.DAI_ASIGNACIONES,
+        recursoId: id,
+        pacienteId: a.paciente_id,
+        detalle: {
+          tramoAnteriorId: abierto?.id ?? null,
+          profesionalAnteriorId: abierto?.profesional_id ?? null,
+          tramoNuevoId,
+          profesionalNuevoId: datos.profesionalId,
           advertencias: codigos(advertencias),
-          justificacion: advertencias.length ? datos.justificacion! : null,
-          creado_por: actor.usuarioId,
-        })
-        .execute();
-    }
-    const estado: EstadoAsignacion = datos.profesionalId ? 'ACTIVA' : 'SIN_COBERTURA';
-    if (estado !== a.estado)
-      await trx.updateTable('asignacion_dai').set({ estado }).where('id', '=', id).execute();
-
-    await auditar(trx, {
-      accion: 'ASIGNACION_DAI_REEMPLAZADA',
-      actor,
-      recurso: RECURSOS.DAI_ASIGNACIONES,
-      recursoId: id,
-      pacienteId: a.paciente_id,
-      detalle: {
-        tramoAnteriorId: abierto?.id ?? null,
-        profesionalAnteriorId: abierto?.profesional_id ?? null,
-        tramoNuevoId,
-        profesionalNuevoId: datos.profesionalId,
-        advertencias: codigos(advertencias),
-      },
-    });
-    // El saliente recibe el aviso sin enlace: desde el traspaso ya no ve la asignación.
-    if (abierto)
-      await avisar(
-        trx,
-        abierto.profesional_id,
-        'DAI_REEMPLAZO',
-        id,
-        `dai-reemplazo:${abierto.id}`,
-        false,
-      );
-    if (datos.profesionalId && tramoNuevoId)
-      await avisar(
-        trx,
-        datos.profesionalId,
-        'DAI_ASIGNACION',
-        id,
-        `dai-asignacion:${tramoNuevoId}`,
-      );
-  });
+        },
+      });
+      // El saliente recibe el aviso sin enlace: desde el traspaso ya no ve la asignación.
+      if (abierto)
+        await avisar(
+          trx,
+          abierto.profesional_id,
+          'DAI_REEMPLAZO',
+          id,
+          `dai-reemplazo:${abierto.id}`,
+          false,
+        );
+      if (datos.profesionalId && tramoNuevoId)
+        await avisar(
+          trx,
+          datos.profesionalId,
+          'DAI_ASIGNACION',
+          id,
+          `dai-asignacion:${tramoNuevoId}`,
+        );
+    }),
+  );
 }
 
 /** RF-D25 · RN-D11: se cierra con fecha (último día) y motivo; nada se borra. */
@@ -991,6 +1015,14 @@ export async function cerrarAsignacion(
         .where('id', '=', abierto.id)
         .execute();
     await cerrarCronogramaDesde(trx, id, sumarDias(datos.fecha, 1));
+    // RN-D07: después del cierre no queda nada programado.
+    await cancelarProgramadosDesde(
+      trx,
+      id,
+      sumarDias(datos.fecha, 1),
+      'Cierre de la asignación',
+      actor.usuarioId,
+    );
     await trx
       .updateTable('asignacion_dai')
       .set({
@@ -1063,35 +1095,39 @@ export async function cambiarCronograma(
   }
   exigirJustificacion(advertencias, datos.justificacion);
 
-  await db.transaction().execute(async (trx) => {
-    const a = await asignacionParaCambiar(trx, id);
-    await cerrarCronogramaDesde(trx, id, datos.desde);
-    await trx
-      .insertInto('cronograma_asignacion')
-      .values(
-        datos.franjas.map((f) => ({
-          asignacion_id: id,
-          dia_semana: f.diaSemana,
-          minuto_desde: minutosDeHora(f.desde),
-          minuto_hasta: minutosDeHora(f.hasta),
-          vigente_desde: datos.desde,
-          advertencias: codigos(advertencias),
-          justificacion: advertencias.length ? datos.justificacion! : null,
-          creado_por: actor.usuarioId,
-        })),
-      )
-      .execute();
-    await auditar(trx, {
-      accion: 'CRONOGRAMA_DAI_CAMBIADO',
-      actor,
-      recurso: RECURSOS.DAI_CRONOGRAMA,
-      recursoId: id,
-      pacienteId: a.paciente_id,
-      detalle: { franjas: datos.franjas.length, advertencias: codigos(advertencias) },
-    });
-    const clave = `dai-cronograma:${id}:${randomUUID()}`;
-    for (const t of afectados) await avisar(trx, t.profesional_id, 'DAI_CRONOGRAMA', id, clave);
-  });
+  await conOcupacion(() =>
+    db.transaction().execute(async (trx) => {
+      const a = await asignacionParaCambiar(trx, id);
+      await cancelarProgramadosDesde(trx, id, datos.desde, 'Cambio de cronograma', actor.usuarioId);
+      await cerrarCronogramaDesde(trx, id, datos.desde);
+      await trx
+        .insertInto('cronograma_asignacion')
+        .values(
+          datos.franjas.map((f) => ({
+            asignacion_id: id,
+            dia_semana: f.diaSemana,
+            minuto_desde: minutosDeHora(f.desde),
+            minuto_hasta: minutosDeHora(f.hasta),
+            vigente_desde: datos.desde,
+            advertencias: codigos(advertencias),
+            justificacion: advertencias.length ? datos.justificacion! : null,
+            creado_por: actor.usuarioId,
+          })),
+        )
+        .execute();
+      await auditar(trx, {
+        accion: 'CRONOGRAMA_DAI_CAMBIADO',
+        actor,
+        recurso: RECURSOS.DAI_CRONOGRAMA,
+        recursoId: id,
+        pacienteId: a.paciente_id,
+        detalle: { franjas: datos.franjas.length, advertencias: codigos(advertencias) },
+      });
+      if (a.estado === 'ACTIVA') await generarDesde(trx, id, datos.desde);
+      const clave = `dai-cronograma:${id}:${randomUUID()}`;
+      for (const t of afectados) await avisar(trx, t.profesional_id, 'DAI_CRONOGRAMA', id, clave);
+    }),
+  );
 }
 
 // ---------------------------------------------------------------- consultas (RF-D27)

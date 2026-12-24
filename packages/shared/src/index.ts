@@ -6,6 +6,7 @@ export * from './admisiones';
 export * from './configuracion';
 export * from './dai';
 export * from './dai-asignaciones';
+export * from './dai-acompanamientos';
 export * from './fechas';
 export * from './financiadores';
 export * from './historial';

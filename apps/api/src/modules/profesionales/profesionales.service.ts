@@ -1,3 +1,4 @@
+import { alRegistrarLicencia, reevaluarCobertura } from '../dai-acompanamientos/generacion';
 import {
   CAMPOS_DE_CONTACTO,
   horaDeMinutos,
@@ -625,6 +626,8 @@ export async function crearLicencia(
       })
       .returning(['id', 'tipo', 'desde', 'hasta', 'motivo'])
       .executeTakeFirstOrThrow();
+    // Fase 2 · D3: las jornadas DAI de esos días quedan sin cobertura y se avisa al Líder.
+    await alRegistrarLicencia(trx, profesionalId, f.id, datos.desde, datos.hasta);
     await auditar(trx, {
       accion: 'LICENCIA_REGISTRADA',
       actor,
@@ -658,6 +661,8 @@ export async function anularLicencia(
       .where('anulada_en', 'is', null)
       .executeTakeFirst();
     if (Number(r.numUpdatedRows) === 0) throw noEncontrado('No se encontró la licencia');
+    // Fase 2 · D3: si ya puede, el titular vuelve a cubrir sus jornadas DAI.
+    await reevaluarCobertura(trx, profesionalId);
     await auditar(trx, {
       accion: 'LICENCIA_ANULADA',
       actor,

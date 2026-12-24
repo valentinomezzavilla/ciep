@@ -115,6 +115,15 @@ export async function verificarOcupacion(db: Db, c: Candidato): Promise<string |
     .where(sql<boolean>`tstzrange(inicio, fin) && ${rango(c.inicio, c.fin)}`)
     .executeTakeFirst();
   if (profesional) return 'El profesional ya tiene un turno en ese horario';
+  // Fase 2 · D3 (RN-D02, AD-D09): si también trabaja en el DAI, sus acompañamientos ocupan el horario.
+  const acompanamiento = await db
+    .selectFrom('ocupacion_profesional')
+    .select('id')
+    .where('profesional_id', '=', c.profesionalId)
+    .where('origen', '=', 'ACOMPANAMIENTO')
+    .where(sql<boolean>`rango && ${rango(c.inicio, c.fin)}`)
+    .executeTakeFirst();
+  if (acompanamiento) return 'El profesional tiene un acompañamiento DAI en ese horario';
   if (c.consultorioId) {
     const consultorio = await db
       .selectFrom('turno')
@@ -223,6 +232,16 @@ export async function horariosLibres(db: Db, q: ConsultaLibres): Promise<Horario
         .execute()
     : [];
 
+  // Fase 2 · D3: los acompañamientos DAI del profesional también ocupan (AD-D09).
+  const acompanamientos = await db
+    .selectFrom('ocupacion_profesional')
+    .select(sql<Date>`lower(rango)`.as('inicio'))
+    .select(sql<Date>`upper(rango)`.as('fin'))
+    .where('profesional_id', '=', q.profesionalId)
+    .where('origen', '=', 'ACOMPANAMIENTO')
+    .where(sql<boolean>`rango && ${rango(inicioDia, finDia)}`)
+    .execute();
+
   const solapa = (a: { inicio: Date; fin: Date }, ini: Date, fin: Date) =>
     a.inicio < fin && ini < a.fin;
   const ahora = Date.now();
@@ -240,6 +259,7 @@ export async function horariosLibres(db: Db, q: ConsultaLibres): Promise<Horario
       if (ocupados.some((t) => t.profesional_id === q.profesionalId && solapa(t, ini, fin)))
         continue;
       if (pacientes.some((t) => solapa(t, ini, fin))) continue;
+      if (acompanamientos.some((t) => solapa(t, ini, fin))) continue;
       const base = { ...q, inicio: ini, fin, excluir: q.excluir };
       if (q.modalidad === 'VIRTUAL') {
         if (verificarCalendario(ctx, { ...base, consultorioId: null })) continue;
