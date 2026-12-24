@@ -23,7 +23,10 @@ import { ProfesionalesPage } from '../portals/centro/profesionales/Profesionales
 import { RolesPage } from '../portals/centro/roles/RolesPage';
 import { UsuariosPage } from '../portals/centro/usuarios/UsuariosPage';
 import { DaiLayout } from '../portals/dai/DaiLayout';
+import { AcompanamientoFicha } from '../portals/dai/acompanamientos/AcompanamientoFicha';
+import { AgendaDai } from '../portals/dai/acompanamientos/AgendaDai';
 import { AsignacionFicha } from '../portals/dai/asignaciones/AsignacionFicha';
+import { PacienteDaiFicha, PacientesDaiPage } from '../portals/dai/pacientes/PacientesDai';
 import { AsignacionesPage } from '../portals/dai/asignaciones/AsignacionesPage';
 import { SolicitudFicha } from '../portals/dai/solicitudes/SolicitudFicha';
 import { SolicitudesPage } from '../portals/dai/solicitudes/SolicitudesPage';
@@ -345,6 +348,38 @@ export function App() {
               element={
                 <Dai recurso={RECURSOS.DAI_ASIGNACIONES}>
                   <AsignacionFicha />
+                </Dai>
+              }
+            />
+            <Route
+              path="agenda"
+              element={
+                <Dai recurso={RECURSOS.DAI_ACOMPANAMIENTOS}>
+                  <AgendaDai />
+                </Dai>
+              }
+            />
+            <Route
+              path="acompanamientos/:id"
+              element={
+                <Dai recurso={RECURSOS.DAI_ACOMPANAMIENTOS}>
+                  <AcompanamientoFicha />
+                </Dai>
+              }
+            />
+            <Route
+              path="pacientes"
+              element={
+                <Dai recurso={RECURSOS.DAI_PACIENTES}>
+                  <PacientesDaiPage />
+                </Dai>
+              }
+            />
+            <Route
+              path="pacientes/:id"
+              element={
+                <Dai recurso={RECURSOS.DAI_PACIENTES}>
+                  <PacienteDaiFicha />
                 </Dai>
               }
             />

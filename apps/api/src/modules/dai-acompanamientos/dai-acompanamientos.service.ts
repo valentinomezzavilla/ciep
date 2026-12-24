@@ -5,6 +5,7 @@ import {
   ZONA_HORARIA,
   type AcompanamientoAgenda,
   type AcompanamientoDetalle,
+  type CandidatoSuplente,
   type AgendaDaiQuery,
   type AsignacionDelPaciente,
   type CorregirAcompanamientoInput,
@@ -22,7 +23,9 @@ import type { Db } from '../../core/db';
 import { ErrorApp, noEncontrado, prohibido } from '../../core/http/errores';
 import { aFechaIso, enCordoba, hoyEnCordoba } from '../../core/time';
 import { leerParametro } from '../configuracion/configuracion.service';
+import { candidatosDai } from '../dai-directorio/dai-directorio.service';
 import {
+  bloquearDocVencida,
   exigirDaiAsignable,
   profesionalEnAlcance,
   visibleSql as asignacionVisibleSql,
@@ -716,6 +719,58 @@ async function usuarioDe(db: Db, profesionalId: string) {
 
 const errorSuplenteOcupado = () =>
   conflicto('SUPLENTE_OCUPADO', 'El suplente tiene un turno o un acompañamiento en ese horario');
+
+/**
+ * CU-D09: DAI que pueden cubrir la jornada: dentro del alcance de quien asigna, activos, sin licencia ese
+ * día y libres en ese horario (ni turnos ni otro acompañamiento). La asignación vuelve a verificarlo todo.
+ */
+export async function candidatosSuplente(
+  db: Db,
+  id: string,
+  c: ContextoAcompanamientos,
+): Promise<CandidatoSuplente[]> {
+  const plazo = await plazoHoras(db);
+  const e = await estadoDe(db, id, c, plazo);
+  if (!puedeEditar(c, e)) throw prohibido();
+  if (!puedeSuplenteE(c, e, Date.now())) return [];
+  const alcance =
+    c.editar === 'todos' || !c.editar
+      ? undefined
+      : [...new Set([c.editar.propio, ...c.editar.equipo].filter((x): x is string => !!x))];
+  let candidatos = (await candidatosDai(db, alcance)).filter(
+    (d) => d.id !== e.titular && d.id !== e.suplente && d.id !== c.propio,
+  );
+  if (await bloquearDocVencida(db)) candidatos = candidatos.filter((d) => !d.documentacionVencida);
+  if (!candidatos.length) return [];
+  const ids = candidatos.map((d) => d.id);
+  const fecha = enCordoba(e.inicio).fecha;
+  const [conLicencia, ocupados] = await Promise.all([
+    db
+      .selectFrom('licencia')
+      .select('profesional_id')
+      .where('profesional_id', 'in', ids)
+      .where('anulada_en', 'is', null)
+      .where(sql<boolean>`${fecha}::date BETWEEN desde AND hasta`)
+      .execute(),
+    db
+      .selectFrom('ocupacion_profesional')
+      .select('profesional_id')
+      .where('profesional_id', 'in', ids)
+      .where(
+        sql<boolean>`rango && tstzrange(${e.inicio.toISOString()}::timestamptz, ${e.fin.toISOString()}::timestamptz)`,
+      )
+      .execute(),
+  ]);
+  const fuera = new Set([...conLicencia, ...ocupados].map((x) => x.profesional_id));
+  return candidatos
+    .filter((d) => !fuera.has(d.id))
+    .map((d) => ({
+      id: d.id,
+      nombre: `${d.apellido}, ${d.nombre}`,
+      documentacionVencida: d.documentacionVencida,
+    }))
+    .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+}
 
 export async function asignarSuplente(
   db: Db,

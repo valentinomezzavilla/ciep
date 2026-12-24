@@ -343,8 +343,18 @@ describe('Plan §6.3 · licencias y suplencias (RF-D35, CU-D09)', () => {
     expect(sinCob.body.map((x: { id: string }) => x.id)).toEqual([filas[0]!.id, filas[1]!.id]);
     expect(sinCob.body[0].sinCobertura).toBe('LICENCIA');
 
-    // Un suplente ocupado en ese horario no se puede asignar.
+    // CU-D09: el suplente libre figura entre los candidatos; ocupado, no figura y no se puede asignar.
+    const libres = await admin.get(`${API}/acompanamientos/${filas[0]!.id}/suplentes`);
+    expect(libres.status).toBe(200);
+    const ids = (r: { body: { id: string }[] }) => r.body.map((x) => x.id);
+    expect(ids(libres)).toContain(suplente);
+    expect(ids(libres)).not.toContain(titular);
     const otra = await asignarPorApi(suplente);
+    const ocupados = await admin.get(`${API}/acompanamientos/${filas[0]!.id}/suplentes`);
+    expect(ids(ocupados)).not.toContain(suplente);
+    expect(
+      (await clienteSuplente.get(`${API}/acompanamientos/${filas[0]!.id}/suplentes`)).status,
+    ).toBe(403);
     const r1 = await admin.post(`${API}/acompanamientos/${filas[0]!.id}/suplente`, {
       profesionalId: suplente,
     });

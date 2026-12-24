@@ -6,7 +6,7 @@ import { useAuth } from '../../shared/auth/AuthContext';
 
 /**
  * Inicio del portal DAI. El panel de cobertura llega en la Etapa D6 (RF-D60); por ahora, accesos a lo
- * que el rol puede usar, lo que espera un DAI (RN-D17) y, para el DAI, su ficha y sus asignaciones.
+ * que el rol puede usar, lo que espera un DAI (RN-D17) y, para el DAI, su agenda, ficha y asignaciones.
  */
 export function InicioDai() {
   const { sesion, puede } = useAuth();
@@ -32,6 +32,17 @@ export function InicioDai() {
       <h1>Hola, {sesion?.usuario.nombre}</h1>
       <p className="ayuda">Portal DAI: acompañamiento en la institución del paciente.</p>
       <div className="panel-rol">
+        {p(RECURSOS.DAI_ACOMPANAMIENTOS) && (
+          <section className="tarjeta-seccion">
+            <h2>{miFicha ? 'Mi agenda' : 'Agenda'}</h2>
+            <p className="ayuda">
+              {miFicha
+                ? 'Tus jornadas: registrá llegada, salida y cómo terminó cada una.'
+                : 'Las jornadas de los DAI, con las que no tienen cobertura.'}
+            </p>
+            <Link to={miFicha ? '/dai/agenda?vista=dia' : '/dai/agenda'}>Abrir la agenda</Link>
+          </section>
+        )}
         {miFicha && (
           <section className="tarjeta-seccion">
             <h2>Mi ficha</h2>

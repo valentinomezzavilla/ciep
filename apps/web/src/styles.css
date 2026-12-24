@@ -2522,3 +2522,201 @@ tfoot .barra-ocupacion {
 .lista-resultados small {
   color: var(--suave);
 }
+
+/* Fase 2 · D3: agenda y registro de acompañamientos */
+.etiqueta.jornada-realizada {
+  background: var(--ok-fondo);
+  color: var(--ok);
+}
+.etiqueta.jornada-ausencia,
+.etiqueta.jornada-vencida {
+  background: var(--aviso-fondo);
+  color: var(--aviso);
+}
+.etiqueta.jornada-sin-cobertura {
+  background: var(--error-fondo);
+  color: var(--error);
+}
+.etiqueta.jornada-cancelada {
+  background: var(--superficie-2);
+  color: var(--suave);
+}
+.etiqueta.jornada-suplente {
+  background: var(--info-fondo);
+  color: var(--info);
+}
+.etiqueta.jornada-programada {
+  background: var(--violeta-tinte);
+  color: var(--violeta-oscuro);
+}
+h1 .etiqueta {
+  vertical-align: middle;
+  margin-top: 0;
+}
+.agenda-filtros {
+  align-items: center;
+}
+.navegacion-agenda {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  margin-right: auto;
+}
+.navegacion-agenda strong {
+  margin-left: 0.4rem;
+}
+.agenda-semana {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.dia-agenda {
+  background: var(--blanco);
+  border: 1px solid var(--borde);
+  border-radius: 0.6rem;
+  padding: 0.5rem;
+  min-height: 8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.dia-agenda.hoy,
+.celda-mes.hoy {
+  border-color: var(--violeta);
+  box-shadow: inset 0 0 0 1px var(--violeta);
+}
+.dia-agenda h2 {
+  font-size: 0.9rem;
+  margin: 0;
+  text-transform: capitalize;
+}
+.tarjeta-jornada {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.45rem 0.55rem;
+  border-radius: 0.5rem;
+  background: var(--superficie-2);
+  color: var(--texto);
+  text-decoration: none;
+  font-size: 0.85rem;
+}
+.tarjeta-jornada:hover,
+.tarjeta-jornada:focus-visible {
+  background: var(--violeta-tinte);
+}
+.tarjeta-jornada small {
+  color: var(--suave);
+}
+.lista-jornadas {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+.lista-jornadas li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.lista-jornadas .tarjeta-jornada {
+  flex: 1;
+  font-size: 0.95rem;
+  background: var(--blanco);
+  border: 1px solid var(--borde);
+}
+.agenda-mes {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.3rem;
+}
+.cabecera-mes {
+  font-size: 0.8rem;
+  color: var(--suave);
+  text-align: center;
+}
+.celda-mes {
+  background: var(--blanco);
+  border: 1px solid var(--borde);
+  border-radius: 0.45rem;
+  min-height: 5.5rem;
+  padding: 0.3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  overflow: hidden;
+}
+.celda-mes.fuera {
+  background: var(--superficie-2);
+  opacity: 0.7;
+}
+.chip-jornada {
+  font-size: 0.75rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: var(--violeta-tinte);
+  color: var(--violeta-oscuro);
+  border-radius: 0.3rem;
+  padding: 0.05rem 0.3rem;
+  text-decoration: none;
+}
+/* RNF-D01: botones grandes para registrar desde el celular */
+.botones-grandes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.6rem;
+  margin-bottom: 0.75rem;
+}
+.boton.grande {
+  min-height: 3.25rem;
+  font-size: 1.05rem;
+}
+.boton.grande[aria-pressed='true'] {
+  outline: 2px solid var(--violeta);
+}
+.form-en-linea {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+.form-en-linea .campo {
+  flex: 1;
+  min-width: 14rem;
+}
+.lista-novedades {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+.lista-novedades li {
+  border-left: 3px solid var(--violeta-logo);
+  padding-left: 0.6rem;
+}
+.lista-novedades p {
+  margin: 0 0 0.2rem;
+  white-space: pre-wrap;
+}
+.lista-novedades small {
+  color: var(--suave);
+}
+@media (max-width: 860px) {
+  .agenda-semana {
+    grid-template-columns: 1fr;
+  }
+  .dia-agenda {
+    min-height: 0;
+  }
+  .celda-mes {
+    min-height: 3.5rem;
+  }
+  .chip-jornada {
+    display: none;
+  }
+  .lista-jornadas li {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

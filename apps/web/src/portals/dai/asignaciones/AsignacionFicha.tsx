@@ -81,6 +81,11 @@ export function AsignacionFicha() {
           {a.paciente.apellido}, {a.paciente.nombre} <EtiquetaAsignacion estado={a.estado} />
         </h1>
         <div className="acciones-inicio">
+          {puede(PORTALES.DAI, RECURSOS.DAI_ACOMPANAMIENTOS, 'ver') && (
+            <Link className="boton" to={`/dai/agenda?vista=mes&paciente=${a.paciente.id}`}>
+              Ver jornadas
+            </Link>
+          )}
           {a.puedeEditar && (
             <button className="boton" onClick={() => setDialogo('reemplazar')}>
               {a.estado === 'SIN_COBERTURA' ? 'Asignar DAI' : 'Reemplazar DAI'}

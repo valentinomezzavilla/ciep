@@ -168,6 +168,13 @@ export interface AcompanamientoDetalle extends AcompanamientoAgenda {
 }
 
 /** P3: lo mínimo del paciente que ve el DAI. */
+/** CU-D09: DAI libre para cubrir una jornada puntual. */
+export interface CandidatoSuplente {
+  id: string;
+  nombre: string;
+  documentacionVencida: boolean;
+}
+
 export interface PacienteDaiListado {
   id: string;
   nombre: string;

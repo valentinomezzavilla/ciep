@@ -28,6 +28,7 @@ import {
   agenda,
   agregarNovedad,
   asignarSuplente,
+  candidatosSuplente,
   corregirAcompanamiento,
   lecturaClinica,
   listarPacientesDai,
@@ -153,6 +154,10 @@ export function rutasAcompanamientosDai(deps: Deps): Router {
       res.status(201).json({ id: novedadId });
     },
   );
+
+  router.get('/:id/suplentes', puede('editar'), async (req, res) => {
+    res.json(await candidatosSuplente(deps.db, id(req), await contexto(deps, req)));
+  });
 
   router.post('/:id/suplente', puede('editar'), async (req, res) => {
     const { profesionalId } = validar(suplenteSchema, req.body);

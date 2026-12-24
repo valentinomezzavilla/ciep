@@ -597,7 +597,7 @@ function exigirJustificacion(advertencias: Advertencia[], justificacion?: string
     );
 }
 
-async function bloquearDocVencida(db: Db) {
+export async function bloquearDocVencida(db: Db) {
   return (await leerParametro(db, 'dai_bloquear_doc_vencida', false)) === true;
 }
 
