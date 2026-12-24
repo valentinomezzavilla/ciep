@@ -25,6 +25,7 @@ import { UsuariosPage } from '../portals/centro/usuarios/UsuariosPage';
 import { DaiLayout } from '../portals/dai/DaiLayout';
 import { AcompanamientoFicha } from '../portals/dai/acompanamientos/AcompanamientoFicha';
 import { AgendaDai } from '../portals/dai/acompanamientos/AgendaDai';
+import { HoyDai } from '../portals/dai/acompanamientos/HoyDai';
 import { AsignacionFicha } from '../portals/dai/asignaciones/AsignacionFicha';
 import { PacienteDaiFicha, PacientesDaiPage } from '../portals/dai/pacientes/PacientesDai';
 import { AsignacionesPage } from '../portals/dai/asignaciones/AsignacionesPage';
@@ -42,7 +43,7 @@ import { Restablecer } from '../portals/selector/Restablecer';
 import { SegundoFactor } from '../portals/selector/SegundoFactor';
 import { SelectorPortal } from '../portals/selector/SelectorPortal';
 import { AuthProvider, useAuth } from '../shared/auth/AuthContext';
-import { Cargando } from '../shared/ui/componentes';
+import { Cargando, TarjetaCentrada } from '../shared/ui/componentes';
 
 function RequiereSesion({ children }: { children: React.ReactNode }) {
   const { estado } = useAuth();
@@ -51,7 +52,24 @@ function RequiereSesion({ children }: { children: React.ReactNode }) {
   if (estado === 'anonimo')
     return <Navigate to="/login" replace state={{ desde: ubicacion.pathname }} />;
   if (estado === 'segundo-factor') return <Navigate to="/segundo-factor" replace />;
+  if (estado === 'sin-conexion') return <SinConexion />;
   return <>{children}</>;
+}
+
+/** D4: se abrió la app sin señal. Lo guardado en el celular se envía solo cuando vuelve la conexión. */
+function SinConexion() {
+  return (
+    <TarjetaCentrada titulo="Sin conexión">
+      <p>No hay señal para abrir la sesión.</p>
+      <p className="ayuda">
+        Lo que registraste sin señal sigue guardado en el celular y se envía solo cuando vuelve la
+        conexión, después de entrar.
+      </p>
+      <button className="boton primario" onClick={() => window.location.reload()}>
+        Reintentar
+      </button>
+    </TarjetaCentrada>
+  );
 }
 
 /** El frontend solo oculta opciones; el servidor valida cada petición (AD-04). Alcanza con uno de los permisos. */
@@ -348,6 +366,14 @@ export function App() {
               element={
                 <Dai recurso={RECURSOS.DAI_ASIGNACIONES}>
                   <AsignacionFicha />
+                </Dai>
+              }
+            />
+            <Route
+              path="hoy"
+              element={
+                <Dai recurso={RECURSOS.DAI_ACOMPANAMIENTOS}>
+                  <HoyDai />
                 </Dai>
               }
             />

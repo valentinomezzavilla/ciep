@@ -32,15 +32,26 @@ export function InicioDai() {
       <h1>Hola, {sesion?.usuario.nombre}</h1>
       <p className="ayuda">Portal DAI: acompañamiento en la institución del paciente.</p>
       <div className="panel-rol">
+        {miFicha && p(RECURSOS.DAI_ACOMPANAMIENTOS, 'crear') && (
+          <section className="tarjeta-seccion destacada">
+            <h2>Hoy</h2>
+            <p className="ayuda">
+              Tus jornadas de hoy: llegada, salida y "realizado" con un toque, aun sin señal.
+            </p>
+            <Link className="boton primario" to="/dai/hoy">
+              Abrir Hoy
+            </Link>
+          </section>
+        )}
         {p(RECURSOS.DAI_ACOMPANAMIENTOS) && (
           <section className="tarjeta-seccion">
             <h2>{miFicha ? 'Mi agenda' : 'Agenda'}</h2>
             <p className="ayuda">
               {miFicha
-                ? 'Tus jornadas: registrá llegada, salida y cómo terminó cada una.'
+                ? 'Tus jornadas por día, semana y mes.'
                 : 'Las jornadas de los DAI, con las que no tienen cobertura.'}
             </p>
-            <Link to={miFicha ? '/dai/agenda?vista=dia' : '/dai/agenda'}>Abrir la agenda</Link>
+            <Link to="/dai/agenda">Abrir la agenda</Link>
           </section>
         )}
         {miFicha && (

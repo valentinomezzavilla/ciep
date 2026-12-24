@@ -2720,3 +2720,63 @@ h1 .etiqueta {
     align-items: stretch;
   }
 }
+
+/* Fase 2 · D4: vista Hoy y sin conexión (RNF-D01, RNF-D02) */
+.boton.peligro {
+  background: var(--error);
+  border-color: var(--error);
+  color: var(--blanco);
+}
+.tarjeta-seccion.destacada {
+  border-color: var(--violeta);
+  box-shadow: inset 0 0 0 1px var(--violeta);
+}
+.aviso-sin-conexion {
+  background: var(--aviso-fondo);
+  color: var(--aviso);
+  padding: 0.55rem 1rem;
+  text-align: center;
+  font-size: 0.95rem;
+  border-bottom: 1px solid var(--borde);
+}
+.jornadas-hoy {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  gap: 0.9rem;
+  margin-bottom: 1.25rem;
+}
+.jornada-hoy {
+  background: var(--blanco);
+  border: 1px solid var(--borde);
+  border-radius: 0.8rem;
+  padding: 1rem;
+  box-shadow: var(--sombra);
+}
+.jornada-hoy header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.1rem;
+}
+.jornada-hoy header .etiqueta {
+  margin-top: 0;
+}
+.paciente-hoy {
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin: 0.5rem 0 0.1rem;
+}
+.jornada-hoy .ayuda {
+  margin: 0 0 0.25rem;
+}
+.jornada-hoy .botones-grandes {
+  margin: 0.75rem 0 0.5rem;
+}
+.etiqueta.jornada-guardada {
+  background: var(--info-fondo);
+  color: var(--info);
+}
+.enlace-otro {
+  font-size: 0.95rem;
+}

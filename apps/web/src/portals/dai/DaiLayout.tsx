@@ -3,7 +3,13 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, NavLink, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { api } from '../../shared/api/cliente';
 import { useAuth } from '../../shared/auth/AuthContext';
+import { prepararCola } from '../../shared/sin-conexion/cola';
+import {
+  sincronizarPendientes,
+  useColaSinConexion,
+} from '../../shared/sin-conexion/sincronizacion';
 import { Cargando } from '../../shared/ui/componentes';
+import { Dialogo } from '../../shared/ui/Dialogo';
 import { Campanita } from '../centro/notificaciones/NotificacionesPage';
 
 /**
@@ -11,16 +17,27 @@ import { Campanita } from '../centro/notificaciones/NotificacionesPage';
  * El menú solo oculta opciones: cada pedido se valida en el servidor con el rol del portal DAI.
  */
 export function DaiLayout() {
-  const { sesion, portal, puede, cerrarSesion } = useAuth();
+  const { sesion, portal, puede, alcance, cerrarSesion } = useAuth();
   const { pathname } = useLocation();
   const nav = useRef<HTMLElement>(null);
   const [verificado, setVerificado] = useState<'pendiente' | 'ok' | 'denegado'>('pendiente');
+  const [confirmarSalida, setConfirmarSalida] = useState(false);
+  const { pendientes, enLinea } = useColaSinConexion();
+  const usuarioId = sesion?.usuario.id;
 
   useEffect(() => {
     api('GET', `/portales/${PORTALES.DAI}/acceso`)
       .then(() => setVerificado('ok'))
       .catch(() => setVerificado('denegado'));
   }, []);
+
+  // D4 · RNF-D02: la cola sin señal es de este usuario; lo que haya quedado de antes se envía al entrar.
+  useEffect(() => {
+    if (verificado !== 'ok' || !usuarioId) return;
+    void prepararCola(usuarioId)
+      .then(() => sincronizarPendientes())
+      .catch(() => undefined);
+  }, [verificado, usuarioId]);
 
   // Igual que en el Centro: un solo indicador se desliza hasta el enlace activo.
   useLayoutEffect(() => {
@@ -60,6 +77,9 @@ export function DaiLayout() {
           <NavLink to="/dai" end>
             Inicio
           </NavLink>
+          {alcance(PORTALES.DAI, RECURSOS.DAI_ACOMPANAMIENTOS, 'crear') === 'propio' && (
+            <NavLink to="/dai/hoy">Hoy</NavLink>
+          )}
           {p(RECURSOS.DAI_ACOMPANAMIENTOS) && <NavLink to="/dai/agenda">Agenda</NavLink>}
           {p(RECURSOS.DAI_PACIENTES) && <NavLink to="/dai/pacientes">Pacientes</NavLink>}
           {p(RECURSOS.DAI_SOLICITUDES) && <NavLink to="/dai/solicitudes">Solicitudes</NavLink>}
@@ -74,14 +94,47 @@ export function DaiLayout() {
             {sesion?.usuario.nombre} {sesion?.usuario.apellido} · {rol}
           </span>
           <Link to="/portales">Cambiar de portal</Link>
-          <button className="enlace" onClick={() => void cerrarSesion()}>
+          <button
+            className="enlace"
+            onClick={() => (pendientes.length ? setConfirmarSalida(true) : void cerrarSesion())}
+          >
             Salir
           </button>
         </div>
       </header>
+      {(!enLinea || pendientes.length > 0) && (
+        <div className="aviso-sin-conexion" role="status">
+          {!enLinea && <strong>Sin señal.</strong>}{' '}
+          {pendientes.length > 0
+            ? `${pendientes.length} ${pendientes.length === 1 ? 'jornada guardada espera' : 'jornadas guardadas esperan'} conexión para enviarse.`
+            : 'Lo que marques en Hoy se guarda en el celular y se envía al volver la conexión.'}
+        </div>
+      )}
       <main id="contenido" className="contenido" key={pathname}>
         <Outlet />
       </main>
+      {confirmarSalida && (
+        <Dialogo titulo="¿Salir sin enviar?" alCerrar={() => setConfirmarSalida(false)}>
+          {(cerrar) => (
+            <>
+              <p>
+                Hay {pendientes.length}{' '}
+                {pendientes.length === 1 ? 'jornada guardada' : 'jornadas guardadas'} sin señal que
+                todavía no se enviaron. Si salís, se borran del celular y vas a tener que
+                registrarlas de nuevo con conexión.
+              </p>
+              <div className="botones-dialogo">
+                <button type="button" className="boton" onClick={cerrar}>
+                  Quedarme
+                </button>
+                <button type="button" className="boton peligro" onClick={() => void cerrarSesion()}>
+                  Salir y borrar
+                </button>
+              </div>
+            </>
+          )}
+        </Dialogo>
+      )}
     </div>
   );
 }
