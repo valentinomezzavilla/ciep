@@ -50,6 +50,11 @@ Cuando el usuario pregunta **"qué falta"** o **"qué quedó pendiente"**, la re
 38. **D-056 · El DAI ve al paciente solo durante su tramo.** Ni antes de que empiece (aunque recibe el aviso), ni desde el día del traspaso o el día siguiente al cierre. Si CIEP quiere que el DAI pueda prepararse unos días antes, se agrega un margen configurable.
 39. **D-056 · Sin asignaciones retroactivas.** Asignar, reemplazar y cambiar el cronograma rigen desde hoy. Para registrar algo que ya empezó hay que cargarlo con fecha de hoy (o lo hace VM Software Solutions con una carga de datos).
 40. **D-056 · Advertencias que se miran.** Choques con turnos del Centro y licencias se revisan en las próximas 4 semanas. Los choques con otras asignaciones y la disponibilidad, sin límite. Ninguna bloquea: se confirma con justificación, que queda registrada.
+41. **D-057 · Plazo para registrar una jornada: 48 horas** desde que termina (se cambia en Configuración). Después la registra o corrige el Líder o el Administrador, con motivo.
+42. **D-057 · El DAI no se registra a sí mismo como ausente.** Si no puede ir, avisa y coordinación asigna un suplente o registra "DAI ausente con aviso o sin aviso". Una jornada sin cobertura que pasa sin suplente se registra sola como "DAI ausente con aviso". Conviene confirmar con CIEP (P5).
+43. **D-057 · El DAI que deja una asignación no registra sus jornadas pendientes:** pierde el acceso al paciente el día del traspaso (RN-D14). Las completa el Líder. Si CIEP prefiere darle unos días más, se agrega un margen.
+44. **D-057 · Los acompañamientos bloquean la agenda del Centro pero no se muestran en ella.** Recepción ve el horario ocupado sin saber por qué; el motivo lo ve el portal DAI.
+45. **D-057 · Las jornadas se generan 4 semanas hacia adelante** (Configuración). Reemplazar, cerrar o cambiar el cronograma cancela las programadas desde esa fecha, y con ellas sus suplencias.
 
 ## Resueltas
 

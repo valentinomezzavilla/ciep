@@ -401,3 +401,25 @@ El usuario aprobó la etapa D1 y pidió seguir con la D2 ("Aprobar y seguir D2")
   - Que el DAI vea también la asignación por empezar: lo contradice RN-D14, "asignación vigente".
   - Bloquear la asignación ante una advertencia: el documento pide confirmar con justificación.
   - Permitir asignaciones retroactivas: darían acceso a datos sobre fechas pasadas sin necesidad.
+
+### D-057 · Criterios de la etapa D3: cronograma y acompañamientos (2026-12-24)
+
+El usuario aprobó la etapa D2 y pidió seguir con la D3 ("Aprobar y seguir D3"). Criterios que se fijaron al implementar:
+
+- **Ocupación compartida (RN-D02, RF-D37, AD-D09):** `ocupacion_profesional` guarda el rango ocupado de cada profesional, venga de un turno del Centro o de un acompañamiento, con un `EXCLUDE` que impide superponer dos. Triggers mantienen la tabla desde `turno` y `acompanamiento`; la aplicación no escribe en ella. La agenda del Centro responde 409 `CONFLICTO_ACOMPANAMIENTO` y sus horarios libres descuentan los acompañamientos, pero **no los muestra** (no son del Centro).
+- **Generación (RF-D31, RN-D07):** una función de la base (`generar_acompanamientos`) crea las jornadas de una asignación entre dos fechas, solo dentro de un tramo y de la vigencia del cronograma, y sin duplicar. Se genera hasta un horizonte configurable (`dai_horizonte_semanas`, 4) al asignar, reemplazar o cambiar el cronograma; la tarea diaria lo extiende. El titular es el DAI del tramo.
+- **Sin cobertura:** si el titular tiene licencia, un turno o otro acompañamiento a esa hora, la jornada nace (o queda) **sin cobertura**, sin ocupar su agenda, y figura en la vista "Sin cobertura". Una franja fuera de la disponibilidad no la deja sin cobertura: ya se justificó al asignar (RN-D03). Cargar una licencia avisa en la app a los Líderes del DAI; anularla y la tarea diaria vuelven a cubrir lo que se pueda.
+- **Cambios en la asignación:** reemplazar, cerrar o cambiar el cronograma cancelan con motivo las jornadas programadas desde la fecha que rige (se pierden sus suplencias) y generan las nuevas. Nada se borra.
+- **Registro (RF-D33, RF-D34, RN-D08, RN-D09):** registra quien cubre la jornada (el suplente si hay; si no, el titular), desde el inicio del día de la jornada hasta su fin más el plazo (`dai_plazo_registro_horas`, 48). Antes del fin responde "todavía no"; vencido el plazo, "fuera de plazo". Llegada y salida son opcionales. El DAI elige entre **realizado, paciente ausente y suspendido por la institución**; un resultado distinto de "realizado" lleva motivo, que se cifra. Las ausencias del DAI las registra coordinación (no tiene sentido que se las cargue el ausente).
+- **Un solo registro y correcciones:** el resultado no se edita. El Líder o el Administrador **corrigen** (o registran una jornada que nadie cargó) con motivo, desde el inicio de la jornada; cada corrección queda en `correccion_acompanamiento`. Nadie corrige una jornada propia.
+- **Sin cubrir al terminar:** una jornada sin cobertura que terminó sin suplente se registra sola como "DAI ausente con aviso" (registro automático, sin usuario), para que los reportes de D6 la cuenten.
+- **Acceso (RN-D14 estricto):** registrar exige ver al paciente: tramo vigente hoy o suplencia en curso (desde el día de la jornada hasta que vence su plazo). Si un DAI deja la asignación, sus jornadas pendientes las corrige el Líder. En la agenda, una jornada cuyo paciente no se puede ver figura como "Reservado".
+- **Suplente (RF-D35, CU-D09):** el Líder elige entre los DAI de sus equipos y el Administrador entre todos, sin el titular ni uno mismo. Se rechaza un suplente con licencia ese día u ocupado a esa hora; la pantalla ofrece solo los libres. El suplente recibe un aviso en la app, sin datos del paciente; quitarlo devuelve la jornada al titular si puede.
+- **Novedades (RF-D36):** breves (hasta 1000 caracteres), cifradas y de solo agregado; las cargan quien cubre y coordinación.
+- **Cobertura del paciente (P12, A6):** al registrar se copia la cobertura vigente solo si hay exactamente una; si hay varias o ninguna, queda vacía para la Fase 4.
+- **Pacientes del DAI (P3):** lista y ficha con nombre, edad, institución, asignaciones con su cronograma y los vínculos que reciben avisos (nombre, relación y teléfono). Ver la ficha se audita. El plan de acompañamiento queda para D5.
+- **Alternativas descartadas:**
+  - Generar desde la aplicación: la función de la base es idempotente y no deja huecos si se corta a mitad.
+  - Que la generación falle ante un conflicto: la jornada queda sin cobertura y coordinación decide.
+  - Que el DAI edite su registro dentro del plazo: se pierde el rastro; la corrección deja historial.
+  - Mostrar los acompañamientos en la agenda del Centro: mezcla portales y datos de pacientes del DAI.

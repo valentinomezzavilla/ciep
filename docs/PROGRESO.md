@@ -1,8 +1,8 @@
 # PROGRESO
 
-**Fase activa: 2 · Portal DAI (activada el 2026-12-21)** · **Etapa actual: D2 (solicitudes y asignaciones) terminada · esperando aprobación**
+**Fase activa: 2 · Portal DAI (activada el 2026-12-21)** · **Etapa actual: D3 (cronograma y acompañamientos) terminada · esperando aprobación**
 
-Última actualización: 2026-12-21 (D1 aprobada por el usuario con "Aprobar y seguir D2"; cierre de la etapa D2, D-056)
+Última actualización: 2026-12-24 (D2 aprobada por el usuario con "Aprobar y seguir D3"; cierre de la etapa D3, D-057)
 
 ## Fases y etapas
 
@@ -31,8 +31,8 @@ Validación D0 con CIEP: **aprobada** por el usuario el 2026-12-21, sin cambios 
 | --- | --- | --- |
 | D-plan | Plan de la fase: cambios al modelo, endpoints, permisos nuevos (`docs/fase-2-plan.md`) | **aprobada (2026-12-21)**, con las ocho decisiones de su §3 |
 | D1 | Directorio DAI e instituciones | **aprobada (2026-12-21)** |
-| D2 | Solicitudes y asignaciones | terminada, esperando aprobación |
-| D3 | Cronograma y acompañamientos | pendiente |
+| D2 | Solicitudes y asignaciones | **aprobada (2026-12-24)** |
+| D3 | Cronograma y acompañamientos | terminada, esperando aprobación |
 | D4 | Uso desde el celular | pendiente |
 | D5 | Seguimiento e informes | pendiente |
 | D6 | Comunicación, panel y reportes de cobertura | pendiente |
@@ -185,6 +185,17 @@ Validación D0 con CIEP: **aprobada** por el usuario el 2026-12-21, sin cambios 
 | RN-D11 | Cubierta (D2) | Reemplazar y cerrar exigen motivo; nada se borra (permisos de la base) |
 | RN-D14 | Cubierta (D2) | El DAI ve solo pacientes con un tramo suyo vigente hoy; el Líder, los de los DAI de sus equipos |
 | RN-D17 | Cubierta (D2) | Solicitud abierta sin DAI activo en la lista de sin cubrir, por prioridad y antigüedad |
+| RF-D31 | Cubierto (D3) | Jornadas generadas desde el cronograma (función de la base) hasta un horizonte configurable, dentro de tramos y vigencias; la tarea diaria lo extiende |
+| RF-D32 | Cubierto (D3) | Agenda por día, semana y mes con filtros por DAI, institución y paciente; vista "Sin cobertura" para coordinación |
+| RF-D33 | Cubierto (D3) | Resultado con motivo cifrado: el DAI carga realizado, paciente ausente o suspendido; las ausencias del DAI, coordinación o el registro automático |
+| RF-D34 | Cubierto (D3) | Llegada y salida con un toque, opcionales |
+| RF-D35 | Cubierto (D3) | Suplente por jornada entre los DAI libres del alcance; aviso en la app; quitarlo devuelve la jornada al titular |
+| RF-D36 | Cubierto (D3) | Novedades breves cifradas, de solo agregado |
+| RF-D37 | Cubierto (D3) | Sin superposiciones del mismo profesional entre acompañamientos ni con turnos del Centro (`ocupacion_profesional`) |
+| RN-D02 | Cubierta (D3) | `EXCLUDE` sobre la ocupación compartida; la agenda del Centro responde `CONFLICTO_ACOMPANAMIENTO` y no ofrece esos horarios |
+| RN-D07 | Cubierta (D3) | No se generan jornadas fuera de la asignación, de un tramo ni de la vigencia del cronograma; cerrar o reemplazar cancela las posteriores |
+| RN-D08 | Cubierta (D3) | Cinco resultados posibles (check de la base); distinto de "realizado" exige motivo |
+| RN-D09 | Cubierta (D3) | Registra quien cubre la jornada dentro de su plazo (48 h, configurable); fuera de plazo, solo la corrección con motivo y su historial |
 
 ## Cómo probarlo
 
@@ -239,12 +250,13 @@ Cambios de entorno: `DATABASE_URL` pasa a ser el usuario `ciep_api` de la aplica
 
 ## Decisiones tomadas
 
-`docs/DECISIONES.md`: D-001 a D-012 (Etapa 0), D-013 a D-020 (Etapa 1) y D-021 a D-029 (Etapa 2; D-021 reemplaza a D-019; D-029 es del 2026-12-01 y modifica D-025 y A1) y D-030 a D-038 (Etapa 3), D-039 a D-042 (Etapa 4) D-043 (ajuste "Adjuntar otros"), D-044 (mantenimiento), D-045 (Profesional Líder y Recepción), D-046 (respuestas para las Etapas 5 a 9), D-047 (criterios de la agenda, Etapa 5), D-048 (historial clínico, Etapa 6), D-049 (asistencia, alertas y notificaciones, Etapa 7), D-050 (equipos, jerarquía y comunicación, Etapa 8) D-051 (panel, reportes, despliegue y respaldo, Etapa 9), D-052 (Coolify), D-053 (Administrador sin segundo factor obligatorio), D-054 (Fase 2: lectura de la D0 y plan), D-055 (criterios de la etapa D1) y D-056 (criterios de la etapa D2).
+`docs/DECISIONES.md`: D-001 a D-012 (Etapa 0), D-013 a D-020 (Etapa 1) y D-021 a D-029 (Etapa 2; D-021 reemplaza a D-019; D-029 es del 2026-12-01 y modifica D-025 y A1) y D-030 a D-038 (Etapa 3), D-039 a D-042 (Etapa 4) D-043 (ajuste "Adjuntar otros"), D-044 (mantenimiento), D-045 (Profesional Líder y Recepción), D-046 (respuestas para las Etapas 5 a 9), D-047 (criterios de la agenda, Etapa 5), D-048 (historial clínico, Etapa 6), D-049 (asistencia, alertas y notificaciones, Etapa 7), D-050 (equipos, jerarquía y comunicación, Etapa 8) D-051 (panel, reportes, despliegue y respaldo, Etapa 9), D-052 (Coolify), D-053 (Administrador sin segundo factor obligatorio), D-054 (Fase 2: lectura de la D0 y plan), D-055 (criterios de la etapa D1), D-056 (criterios de la etapa D2) y D-057 (criterios de la etapa D3).
 
 ## Pendientes y deuda técnica
 
 - **Fase 2 · D1 (D-055):** Las zonas son un catálogo plano (sin mapa ni distancias reales). La institución creada desde la ficha del paciente queda "sin clasificar" hasta que alguien del DAI la complete. Las notificaciones son de cada usuario, así que la campanita del portal DAI muestra también las del Centro. Los parámetros del DAI se editan en Configuración del Centro.
-- **Fase 2 · D2 (D-056):** los choques con turnos del Centro se miran en las próximas 4 semanas; la ocupación compartida con la agenda (que la agenda del Centro vea los acompañamientos, RN-D02) llega en D3. No hay asignaciones retroactivas. Si un cambio de cronograma cruza varios tramos, las advertencias no dicen de qué DAI son. El aviso al DAI saliente no lleva enlace (ya no puede abrir la asignación).
+- **Fase 2 · D2 (D-056):** los choques con turnos del Centro se miran en las próximas 4 semanas (desde D3 la base además impide superponerlos). No hay asignaciones retroactivas. Si un cambio de cronograma cruza varios tramos, las advertencias no dicen de qué DAI son. El aviso al DAI saliente no lleva enlace (ya no puede abrir la asignación).
+- **Fase 2 · D3 (D-057):** el registro sin conexión (RNF-D02) es de D4: hoy el registro necesita señal. Las jornadas se generan 4 semanas hacia adelante; cambiar la asignación cancela las programadas y sus suplencias. La agenda del Centro no muestra los acompañamientos, solo los bloquea. El DAI que deja una asignación no registra sus jornadas pendientes (las corrige el Líder). La cobertura se copia solo si hay una vigente. El plan de acompañamiento de la ficha del paciente llega en D5. Sin tests automáticos de las pantallas nuevas (typecheck, build y recorrido).
 
 - **Antes de usar datos reales:** aprobar la Fase 1 e instalar con `docs/DESPLIEGUE.md` (claves propias, guardadas fuera del servidor; bucket de respaldo; monitor externo) y revisar con el asesor legal los puntos ⚖ de `CUMPLIMIENTO.md` (transferencia internacional de los respaldos, inscripción de la base, P6). La revisión de seguridad de la Etapa 9 está hecha.
 - Adjuntos (D-043): cifrados en la aplicación desde la Etapa 6; tamaño de base y respaldos con archivos de hasta 20 MB (Etapa 9).
@@ -268,7 +280,22 @@ Cambios de entorno: `DATABASE_URL` pasa a ser el usuario `ciep_api` de la aplica
 
 ## Próxima tarea concreta
 
-Etapa D2 terminada (2026-12-21), esperando aprobación. Con "aprobado, seguí con la etapa D3" se empieza el cronograma y los acompañamientos (RF-D31 en adelante): generación de acompañamientos desde el cronograma, registro con resultado (RN-D08, RN-D09) y la agenda que considera los acompañamientos (RN-D02).
+Etapa D3 terminada (2026-12-24), esperando aprobación. Con "aprobado, seguí con la etapa D4" se empieza el uso desde el celular (RNF-D01, RNF-D02): instalación como app, registro sin conexión con cola local y envío al recuperar señal (`sin_conexion`, `hora_dispositivo`), y ajustes de las pantallas del DAI para pantalla chica.
+
+## Cierre de la etapa D3 · Cronograma y acompañamientos (2026-12-24)
+
+- **Qué se hizo:** ocupación compartida entre turnos y acompañamientos (`ocupacion_profesional` con `EXCLUDE` y triggers); módulo `dai-acompanamientos` con generación de jornadas desde el cronograma (función de la base, horizonte configurable que la tarea diaria extiende), jornadas sin cobertura por licencia o choque con aviso al Líder, agenda por día, semana y mes, registro de llegada, salida y resultado con motivo cifrado dentro del plazo, novedades cifradas, suplentes, correcciones con historial, registro automático de las jornadas sin cubrir y los pacientes del DAI con lo mínimo (P3). Asignar, reemplazar, cerrar y cambiar el cronograma ya generan o cancelan jornadas; la agenda del Centro rechaza un turno encima de un acompañamiento. En la web: **Agenda** (día, semana, mes y "Sin cobertura"), ficha de la jornada con botones grandes, **Pacientes** y accesos desde Inicio y la asignación. Cubre RF-D31 a RF-D37; RN-D02, RN-D07, RN-D08 y RN-D09; CU-D07 a CU-D09.
+- **Criterios:** D-057.
+- **Tests:** `apps/api/test/dai-acompanamientos.test.ts` (10 casos: generación y horizonte, cierre y cambio de cronograma, RN-D02 en la base y en la agenda del Centro, licencia, suplente y candidatos, registro automático, registro del DAI con cifrado y auditoría, fuera de plazo y correcciones, "todavía no", traspaso, ficha del paciente) y `packages/shared/src/dai-acompanamientos.test.ts`. Suite completa: API 359/359 (incluidas la Fase 1, D1 y D2), shared 26/26; lint, typecheck, formato y build sin errores. Recorrido en el navegador (celular y escritorio) sin errores de consola.
+- **Migraciones:** `20261224100000` (aditiva; probada hacia atrás y adelante; copia los turnos existentes a la ocupación).
+
+### Cómo probar la etapa D3
+
+1. `npm run db:migrate` y `npm run db:seed` (genera las jornadas de las asignaciones ficticias de D2, con registros pasados, una novedad, una corrección, una licencia de Diego que deja jornadas sin cobertura y una suplencia de Agustina).
+2. `profesional.dai@ciep.example` (Delfina), mejor desde el celular → **Agenda** → Día de ayer → **Registrar**: "Llegué", "Me voy" y "Paciente ausente" con motivo; agregá una novedad. Probá abrir una jornada de la semana próxima: todavía no se puede registrar.
+3. `lider@ciep.example` → Agenda → **Sin cobertura**: la jornada de Sofía con licencia. Abrila y **Asignar suplente**: solo ofrece DAI de su equipo libres a esa hora. Mirá la vista Mes y una jornada corregida (historial de correcciones).
+4. `admin@ciep.example` → Asignaciones → una asignación → **Ver jornadas**. Cerrá una asignación: las jornadas posteriores quedan canceladas. El choque con la agenda del Centro (RN-D02) se da con un profesional que trabaja en los dos portales; en el seed todos los DAI son solo DAI, así que lo cubren los tests.
+5. **Pacientes** (como Delfina): ve a Lucas con edad, institución, cronograma y los contactos que reciben avisos.
 
 ## Cierre de la etapa D2 · Solicitudes y asignaciones (2026-12-21)
 

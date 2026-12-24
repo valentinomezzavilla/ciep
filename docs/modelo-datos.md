@@ -340,3 +340,24 @@ erDiagram
 - `cronograma_asignacion` (RF-D30): día, minutos desde y hasta, `vigente_desde`, `vigente_hasta`, `anulada_en` (lo que nunca rigió), `advertencias` y `justificacion`. `EXCLUDE` sobre día, horario y vigencia dentro de la asignación (sin contar las anuladas).
 - Sin DELETE ni TRUNCATE para `ciep_app` en las cuatro tablas. Acciones de auditoría nuevas: `SOLICITUD_DAI_CREADA`, `_EDITADA`, `_CANCELADA`, `ASIGNACION_DAI_CREADA`, `_REEMPLAZADA`, `_CERRADA` y `CRONOGRAMA_DAI_CAMBIADO`.
 - El estado del directorio (RN-D05) ahora cuenta los minutos del cronograma vigente hoy en los tramos vigentes del DAI.
+### Fase 2 · D3 · Cronograma y acompañamientos (migración `20261224100000`, D-057)
+
+```mermaid
+erDiagram
+  asignacion_dai ||--o{ acompanamiento : "jornadas"
+  tramo_asignacion ||--o{ acompanamiento : "titular"
+  cronograma_asignacion ||--o{ acompanamiento : "franja"
+  perfil_dai ||--o{ acompanamiento : "titular o suplente"
+  acompanamiento ||--o{ novedad_acompanamiento : "novedades"
+  acompanamiento ||--o{ correccion_acompanamiento : "correcciones"
+  profesional ||--o{ ocupacion_profesional : "ocupa"
+  turno ||--o| ocupacion_profesional : "origen TURNO"
+  acompanamiento ||--o| ocupacion_profesional : "origen ACOMPANAMIENTO"
+```
+
+- `ocupacion_profesional` (RN-D02, AD-D09): profesional, `rango` (tstzrange), `origen` TURNO o ACOMPANAMIENTO y `origen_id` (único por origen). `EXCLUDE` por profesional y rango. La mantienen triggers `SECURITY DEFINER` desde `turno` (estados que ocupan) y `acompanamiento` (ocupa el suplente, o el titular si está cubierta; una cancelada no ocupa). La migración copió los turnos existentes. La aplicación solo lee.
+- `acompanamiento` (RF-D31, RF-D33, RF-D34): asignación, tramo, franja del cronograma, titular, `fecha`, `inicio`, `fin`, estado PROGRAMADO, REGISTRADO o CANCELADO; `sin_cobertura_motivo` (LICENCIA, CONFLICTO_TURNO, CONFLICTO_ACOMPANAMIENTO); suplente con quién y cuándo; `resultado` (RN-D08) y `motivo_resultado_cifrado` (contexto `acompanamiento:<id>`); llegada y salida; quién y cuándo registró y `registro_automatico`; `sin_conexion` y `hora_dispositivo` reservados para D4; copia de la cobertura (P12); cancelación con motivo; `sede_id`. Checks de coherencia (registro, motivo, cancelación, suplente distinto del titular, salida posterior a la llegada). Índice único parcial por franja y fecha sin contar las canceladas. Trigger que impide cambiar lo que define la jornada, tocar una cancelada o volver atrás una registrada.
+- `novedad_acompanamiento` (RF-D36): texto cifrado (contexto `novedad_acompanamiento:<id>`), autor y fecha. Solo agregado.
+- `correccion_acompanamiento` (RN-D09): resultado anterior y nuevo, motivo, quién y cuándo. Solo agregado.
+- Función `generar_acompanamientos(asignacion, desde, hasta)`: inserta las jornadas que faltan dentro de tramos y vigencias y devuelve cuántas creó.
+- Sin DELETE ni TRUNCATE para `ciep_app` en `acompanamiento`; sin UPDATE en novedades y correcciones; sin escritura en `ocupacion_profesional`. Claves nuevas en `configuracion`: `dai_plazo_registro_horas` (48) y `dai_horizonte_semanas` (4). Acciones de auditoría nuevas: `ACOMPANAMIENTO_LLEGADA`, `_SALIDA`, `_REGISTRADO`, `_CORREGIDO`, `_SUPLENTE`, `_SUPLENTE_QUITADO` y `NOVEDAD_ACOMPANAMIENTO_CREADA`.

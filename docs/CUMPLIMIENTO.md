@@ -84,3 +84,9 @@ Las medidas de las Fases 2 a 4 (cesión de datos a instituciones, WhatsApp como 
 - Las **justificaciones** de una asignación con advertencias quedan registradas con quién las cargó (RN-D03).
 - Nada se borra: las solicitudes se cancelan, las asignaciones se cierran y los tramos y cronogramas cierran su vigencia (RN-D11, permisos de la base).
 
+## Fase 2 · D3 · Cronograma y acompañamientos (2026-12-24, D-057)
+
+- El **motivo** de un resultado y las **novedades** de la jornada pueden tener datos de salud: se cifran en la aplicación. Leer la ficha de un acompañamiento con el paciente visible se audita como lectura clínica; ver la ficha mínima del paciente en el portal DAI, como consulta de ficha.
+- **Mínimo dato (RN-D14, P3):** el DAI ve al paciente mientras tiene un tramo vigente o una suplencia en curso, y solo nombre, edad, institución, cronograma y los vínculos que reciben avisos. En la agenda, una jornada cuyo paciente no se puede ver dice "Reservado".
+- Los **avisos** de suplencia, licencia y sin cobertura no llevan datos del paciente; tampoco el `detalle` de la auditoría.
+- **Integridad del registro:** el resultado no se edita; las correcciones exigen motivo y quedan en un historial de solo agregado. Nada se borra: las jornadas se cancelan con motivo (permisos de la base).
