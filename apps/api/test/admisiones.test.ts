@@ -37,17 +37,27 @@ beforeEach(async () => {
 });
 const estado = (s: string, extra = {}) =>
   admin.post(`${base}/${admisionId}/estado`, { estado: s, motivo: 'Cambio de prueba', ...extra });
-const consentimiento = (extra = {}) =>
-  admin.post(`${base}/${admisionId}/consentimientos`, {
-    firmanteId: pacienteId,
-    tipo: 'Tratamiento',
-    desde: '2020-01-01',
-    adjunto: {
+// D-043: el consentimiento se registra como adjunto del paciente de categoría CONSENTIMIENTO.
+const consentimiento = (
+  extra: {
+    firmanteId?: string;
+    hasta?: string;
+    archivo?: { nombre: string; contenido: string };
+  } = {},
+) =>
+  admin.post(`/api/v1/pacientes/${pacienteId}/adjuntos`, {
+    categoria: 'CONSENTIMIENTO',
+    titulo: 'Consentimiento de tratamiento',
+    archivo: extra.archivo ?? {
       nombre: 'consentimiento.pdf',
-      mime: 'application/pdf',
       contenido: Buffer.from('%PDF-1.4\nDocumento ficticio').toString('base64'),
     },
-    ...extra,
+    consentimiento: {
+      tipo: 'Tratamiento',
+      firmanteId: extra.firmanteId ?? pacienteId,
+      desde: '2020-01-01',
+      hasta: extra.hasta,
+    },
   });
 describe('Etapa 4 · RF-23 a RF-27, RF-14 y RN-10 a RN-12, RN-15, RN-22', () => {
   it('RF-27: asigna un equipo completo de forma atómica y activa el caseload', async () => {
@@ -103,7 +113,7 @@ describe('Etapa 4 · RF-23 a RF-27, RF-14 y RN-10 a RN-12, RN-15, RN-22', () => 
       desde: '2020-01-01',
     });
     expect(v.status).toBe(201);
-    const firmantes = await admin.get(`${base}/${admisionId}/firmantes`);
+    const firmantes = await admin.get(`/api/v1/pacientes/${pacienteId}/firmantes`);
     expect(firmantes.body).toHaveLength(2);
     expect(
       (
@@ -123,9 +133,8 @@ describe('Etapa 4 · RF-23 a RF-27, RF-14 y RN-10 a RN-12, RN-15, RN-22', () => 
     expect(
       (
         await consentimiento({
-          adjunto: {
+          archivo: {
             nombre: 'falso.pdf',
-            mime: 'application/pdf',
             contenido: Buffer.from('No es PDF').toString('base64'),
           },
         })
@@ -134,12 +143,9 @@ describe('Etapa 4 · RF-23 a RF-27, RF-14 y RN-10 a RN-12, RN-15, RN-22', () => 
     const c = await consentimiento();
     expect(c.status).toBe(201);
     const p = await admin.post('/api/v1/pacientes', { nombre: 'Otra', apellido: 'Ficticia' });
-    const segunda = await admin.post(base, {
-      pacienteId: p.body.datos.id,
-      motivo: 'Consulta ficticia',
-    });
     expect(
-      (await admin.get(`${base}/${segunda.body.id}/consentimientos/${c.body.id}/adjunto`)).status,
+      (await admin.get(`/api/v1/pacientes/${p.body.datos.id}/adjuntos/${c.body.id}/archivo`))
+        .status,
     ).toBe(404);
   });
   it('los cambios concurrentes no duplican consultas abiertas ni estados', async () => {
@@ -236,13 +242,16 @@ describe('Etapa 4 · RF-23 a RF-27, RF-14 y RN-10 a RN-12, RN-15, RN-22', () => 
     const c = await consentimiento();
     expect(c.status).toBe(201);
     expect(
-      (await admin.get(`${base}/${admisionId}/consentimientos/${c.body.id}/adjunto`)).status,
+      (await admin.get(`/api/v1/pacientes/${pacienteId}/adjuntos/${c.body.id}/archivo`)).status,
     ).toBe(200);
     expect(
       (
-        await admin.post(`${base}/${admisionId}/consentimientos/${c.body.id}/revocar`, {
-          motivo: 'Revocación de prueba',
-        })
+        await admin.post(
+          `/api/v1/pacientes/${pacienteId}/consentimientos/${c.body.consentimientoId}/revocar`,
+          {
+            motivo: 'Revocación de prueba',
+          },
+        )
       ).status,
     ).toBe(204);
     await estado('EVALUACION');

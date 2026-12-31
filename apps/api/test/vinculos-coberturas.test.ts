@@ -279,14 +279,14 @@ describe('A2 · RF-21 · vínculos persona–paciente', () => {
     ]);
     expect((await recep.get('/api/v1/pacientes/personas/buscar?q=ma')).status).toBe(400);
     expect((await recep.get('/api/v1/pacientes/personas/buscar?q=25.111')).body).toHaveLength(1);
-    const dir = await entrarComo(ctx, 'DIRECCION');
-    expect((await dir.get('/api/v1/pacientes/personas/buscar?q=maría')).status).toBe(403);
+    const prof = await entrarComo(ctx, 'PROFESIONAL');
+    expect((await prof.get('/api/v1/pacientes/personas/buscar?q=maría')).status).toBe(403);
   });
 
-  it('Dirección ve los vínculos pero no los modifica', async () => {
+  it('Dirección ve y carga los vínculos (D-061)', async () => {
     const dir = await entrarComo(ctx, 'DIRECCION');
     expect((await dir.get(base())).body.vinculos).toEqual([]);
-    expect((await dir.post(`${base()}/vinculos`, madre())).status).toBe(403);
+    expect((await dir.post(`${base()}/vinculos`, madre())).status).toBe(201);
   });
 });
 
@@ -351,17 +351,15 @@ describe('A5 · financiadores', () => {
     );
   });
 
-  it('Recepción ve el catálogo pero no lo modifica; Coordinación crea y edita pero no desactiva', async () => {
+  it('Recepción y Profesional Líder ven el catálogo pero no lo modifican (D-045)', async () => {
     expect(
       (await recep.post('/api/v1/financiadores', { nombre: 'X Salud', tipo: 'PREPAGA' })).status,
     ).toBe(403);
-    const coord = await entrarComo(ctx, 'COORDINACION');
-    const f = await coord.post('/api/v1/financiadores', { nombre: 'X Salud', tipo: 'PREPAGA' });
-    expect(f.status).toBe(201);
+    const lider = await entrarComo(ctx, 'PROFESIONAL_LIDER');
+    expect((await lider.get('/api/v1/financiadores')).status).toBe(200);
     expect(
-      (await coord.patch(`/api/v1/financiadores/${f.body.id}`, { cuit: '30712345678' })).status,
-    ).toBe(200);
-    expect((await coord.post(`/api/v1/financiadores/${f.body.id}/desactivar`)).status).toBe(403);
+      (await lider.post('/api/v1/financiadores', { nombre: 'X Salud', tipo: 'PREPAGA' })).status,
+    ).toBe(403);
   });
 });
 

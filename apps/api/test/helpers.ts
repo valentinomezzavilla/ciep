@@ -5,6 +5,7 @@ import { crearApp } from '../src/app';
 import { cargarConfig, type Config } from '../src/config/env';
 import { crearDb, type Db } from '../src/core/db';
 import { crearLogger } from '../src/core/http/logger';
+import type { Geocodificador, PuntoEncontrado } from '../src/core/geo/geocodificador';
 import type { Mailer, MensajeCorreo } from '../src/core/mail/mailer';
 import { hashearPassword } from '../src/core/auth/passwords';
 import { generateSecret, generateSync } from 'otplib';
@@ -18,6 +19,10 @@ export const CLAVE_TOTP_DE_PRUEBA = Buffer.from('clave-totp-solo-para-pruebas-32
   'base64',
 );
 export const SECRETO_TOTP_DE_PRUEBA = generateSecret();
+/** Clave ficticia del contenido clínico (Etapa 6). */
+export const CLAVE_CLINICA_DE_PRUEBA = Buffer.from('test-clave-clinica-ciep-32bytes!').toString(
+  'base64',
+);
 
 /**
  * Reloj de los tests para el segundo factor: cada código se usa una sola vez, así que antes de
@@ -55,6 +60,18 @@ export class MailerDePrueba implements Mailer {
   }
 }
 
+/** Reemplaza a OpenStreetMap: los tests nunca salen a internet. */
+export class GeocodificadorDePrueba implements Geocodificador {
+  consultas: string[] = [];
+  puntos: Record<string, PuntoEncontrado> = {};
+  fallar = false;
+  async buscar(direccion: string) {
+    if (this.fallar) throw new Error('servicio caído');
+    this.consultas.push(direccion);
+    return this.puntos[direccion] ?? null;
+  }
+}
+
 export interface Contexto {
   app: Express;
   /** Conexión del dueño de la base, para preparar y comprobar datos. La API usa otra, de menos permisos. */
@@ -63,6 +80,7 @@ export interface Contexto {
   dbApp: Db;
   config: Config;
   mailer: MailerDePrueba;
+  geocodificador: GeocodificadorDePrueba;
   /** Cierra las dos conexiones. */
   cerrar: () => Promise<void>;
 }
@@ -73,15 +91,18 @@ export function crearContexto(entorno: Record<string, string> = {}): Contexto {
     DATABASE_URL: URL_APP_DE_PRUEBA,
     APP_URL: 'http://localhost:5173',
     TOTP_ENCRYPTION_KEY: CLAVE_TOTP_DE_PRUEBA,
+    CLINICAL_ENCRYPTION_KEY: CLAVE_CLINICA_DE_PRUEBA,
     ...entorno,
   });
   const dbApp = crearDb(config.databaseUrl);
   const db = crearDb(URL_BASE_DE_PRUEBA);
   const mailer = new MailerDePrueba();
+  const geocodificador = new GeocodificadorDePrueba();
   const app = crearApp({
     db: dbApp,
     config,
     mailer,
+    geocodificador,
     logger: crearLogger(config),
     reloj: relojDePrueba.ahora,
   });
@@ -91,6 +112,7 @@ export function crearContexto(entorno: Record<string, string> = {}): Contexto {
     dbApp,
     config,
     mailer,
+    geocodificador,
     cerrar: async () => {
       await Promise.all([db.destroy(), dbApp.destroy()]);
     },
@@ -105,6 +127,13 @@ export async function limpiarUsuarios(db: Db) {
   await sql`TRUNCATE usuario CASCADE`.execute(db);
   // Etapa 3: personas y todo lo que cuelga de ellas; los catálogos propios de los tests se borran, "Particular" queda.
   await sql`TRUNCATE persona CASCADE`.execute(db);
+  // Fase 2 (D1): zonas e instituciones de los tests (las instituciones también caen con los usuarios).
+  await sql`TRUNCATE zona, institucion CASCADE`.execute(db);
+  // Etapa 5: los turnos y series caen con las personas y usuarios; lugares y tipos propios se borran.
+  await sql`TRUNCATE turno, serie_turnos CASCADE`.execute(db);
+  await sql`DELETE FROM consultorio`.execute(db);
+  await sql`DELETE FROM lugar`.execute(db);
+  await sql`DELETE FROM tipo_turno WHERE NOT es_sistema`.execute(db);
   await sql`DELETE FROM especialidad`.execute(db);
   await sql`DELETE FROM financiador WHERE NOT es_sistema`.execute(db);
   await sql`DELETE FROM rol_permiso WHERE rol_id IN (SELECT id FROM rol WHERE NOT es_sistema)`.execute(

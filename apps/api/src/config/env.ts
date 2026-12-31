@@ -26,6 +26,13 @@ const esquemaEntorno = z.object({
       'TOTP_ENCRYPTION_KEY debe ser de 32 bytes en base64',
     ),
   TOTP_ISSUER: z.string().min(1).max(40).default('CIEP'),
+  /** Etapa 6 (D-048): clave AES-256-GCM del contenido clínico, 32 bytes en base64. Sin valor por defecto. */
+  CLINICAL_ENCRYPTION_KEY: z
+    .string({ error: 'CLINICAL_ENCRYPTION_KEY es obligatoria' })
+    .refine(
+      (v) => Buffer.from(v, 'base64').length === 32,
+      'CLINICAL_ENCRYPTION_KEY debe ser de 32 bytes en base64',
+    ),
 });
 
 export interface Config {
@@ -38,12 +45,16 @@ export interface Config {
   login: { maxIntentos: number; bloqueoMin: number };
   smtp: { host: string; port: number; user?: string; password?: string; from: string };
   totp: { claveCifrado: Buffer; emisor: string };
+  /** Clave del contenido clínico (historial, plan y adjuntos). Distinta de la de TOTP. */
+  clinico: { claveCifrado: Buffer };
   /** Limitador de intentos por IP. Se desactiva solo en los tests de integración. */
   limitarIntentos: boolean;
 }
 
 export function cargarConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const e = esquemaEntorno.parse(env);
+  if (e.CLINICAL_ENCRYPTION_KEY === e.TOTP_ENCRYPTION_KEY)
+    throw new Error('CLINICAL_ENCRYPTION_KEY tiene que ser distinta de TOTP_ENCRYPTION_KEY');
   return {
     entorno: e.NODE_ENV,
     puerto: e.API_PORT,
@@ -60,6 +71,7 @@ export function cargarConfig(env: NodeJS.ProcessEnv = process.env): Config {
       from: e.MAIL_FROM,
     },
     totp: { claveCifrado: Buffer.from(e.TOTP_ENCRYPTION_KEY, 'base64'), emisor: e.TOTP_ISSUER },
+    clinico: { claveCifrado: Buffer.from(e.CLINICAL_ENCRYPTION_KEY, 'base64') },
     limitarIntentos: e.NODE_ENV !== 'test',
   };
 }

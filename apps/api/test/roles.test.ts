@@ -49,11 +49,18 @@ const cuerpoDe = (r: {
 });
 
 describe('RF-06 · consultar roles y permisos', () => {
-  it('lista los cinco roles del sistema con sus permisos y cantidad de usuarios', async () => {
+  it('lista los seis roles del sistema (Fase 2 suma Profesional DAI) con sus permisos y cantidad de usuarios', async () => {
     const res = await admin.get('/api/v1/roles');
     expect(res.status).toBe(200);
     expect(res.body.map((r: { codigo: string }) => r.codigo).sort()).toEqual(
-      ['ADMINISTRADOR', 'ADMINISTRATIVO', 'COORDINACION', 'DIRECCION', 'PROFESIONAL'].sort(),
+      [
+        'ADMINISTRADOR',
+        'ADMINISTRATIVO',
+        'PROFESIONAL_LIDER',
+        'DIRECCION',
+        'PROFESIONAL',
+        'PROFESIONAL_DAI',
+      ].sort(),
     );
     const administrador = await rol('ADMINISTRADOR');
     expect(administrador.cantidadUsuarios).toBe(1);
@@ -72,16 +79,23 @@ describe('RF-06 · consultar roles y permisos', () => {
     expect(historial).toMatchObject({ clinico: true, acciones: ['ver', 'crear', 'editar'] });
   });
 
-  it('Dirección puede ver los roles pero no modificarlos', async () => {
+  it('Dirección ve y modifica los roles (D-061); Recepción ni los ve', async () => {
     await crearUsuarioDePrueba(ctx.db, {
       correo: 'dir@ciep.example',
       accesos: [{ portal: 'CENTRO', rol: 'DIRECCION' }],
     });
     const dir = await entrar(ctx.app, 'dir@ciep.example');
     expect((await dir.get('/api/v1/roles')).status).toBe(200);
-    const r = await rol('COORDINACION');
-    expect((await dir.put(`/api/v1/roles/${r.id}`, cuerpoDe(r))).status).toBe(403);
-    expect((await dir.post('/api/v1/roles', { nombre: 'X', permisos: [] })).status).toBe(403);
+    const r = await rol('PROFESIONAL_LIDER');
+    expect((await dir.put(`/api/v1/roles/${r.id}`, cuerpoDe(r))).status).toBe(200);
+    await crearUsuarioDePrueba(ctx.db, {
+      correo: 'recep@ciep.example',
+      accesos: [{ portal: 'CENTRO', rol: 'ADMINISTRATIVO' }],
+    });
+    const recep = await entrar(ctx.app, 'recep@ciep.example');
+    expect((await recep.get('/api/v1/roles')).status).toBe(403);
+    expect((await recep.put(`/api/v1/roles/${r.id}`, cuerpoDe(r))).status).toBe(403);
+    expect((await recep.post('/api/v1/roles', { nombre: 'X', permisos: [] })).status).toBe(403);
   });
 
   it('el personal sin permiso sobre usuarios y roles no los ve', async () => {
@@ -179,10 +193,10 @@ describe('RF-06 · crear y editar roles', () => {
   });
 
   it('A1: el Administrador puede otorgar lectura clínica a un rol y queda marcado como cambio clínico', async () => {
-    const coord = await rol('COORDINACION');
+    const coord = await rol('ADMINISTRATIVO');
     const permisos = [
       ...coord.permisos,
-      { recurso: 'historial_clinico', accion: 'crear', alcance: 'propio' },
+      { recurso: 'historial_clinico', accion: 'ver', alcance: 'propio' },
     ];
     const res = await admin.put(`/api/v1/roles/${coord.id}`, { ...cuerpoDe(coord), permisos });
     expect(res.status).toBe(200);
@@ -194,7 +208,7 @@ describe('RF-06 · crear y editar roles', () => {
       .orderBy('id', 'desc')
       .executeTakeFirstOrThrow();
     expect(evento.detalle).toMatchObject({
-      agregados: ['historial_clinico.crear:propio'],
+      agregados: ['historial_clinico.ver:propio'],
       quitados: [],
       cambioClinico: true,
     });
@@ -212,7 +226,7 @@ describe('RF-06 · crear y editar roles', () => {
     );
   });
 
-  it('el rol Administrador no puede perder la gestión de usuarios ni el segundo factor', async () => {
+  it('el rol Administrador no puede perder la gestión de usuarios; el segundo factor es opcional (D-053)', async () => {
     const otro = admin;
     const adm = await rol('ADMINISTRADOR');
     const sinGestion = await otro.put(`/api/v1/roles/${adm.id}`, {
@@ -225,17 +239,18 @@ describe('RF-06 · crear y editar roles', () => {
       ...cuerpoDe(adm),
       requiere2fa: false,
     });
-    expect(sin2fa.status).toBe(400);
-    expect(sin2fa.body.error.code).toBe('SEGUNDO_FACTOR_OBLIGATORIO');
+    expect(sin2fa.status).toBe(200);
+    expect(sin2fa.body.requiere2fa).toBe(false);
   });
 
-  it('Dirección tampoco puede dejar de exigir el segundo factor', async () => {
+  it('Dirección también puede dejar de exigir el segundo factor (D-059)', async () => {
     const dir = await rol('DIRECCION');
     const res = await admin.put(`/api/v1/roles/${dir.id}`, {
       ...cuerpoDe(dir),
       requiere2fa: false,
     });
-    expect(res.status).toBe(400);
+    expect(res.status).toBe(200);
+    expect(res.body.requiere2fa).toBe(false);
   });
 
   it('un rol que pasa a exigir el segundo factor corta las sesiones de quienes lo tienen', async () => {

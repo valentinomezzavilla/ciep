@@ -60,6 +60,15 @@ export function manejarErrores(logger: Logger): ErrorRequestHandler {
       });
       return;
     }
+    if (err?.type === 'entity.too.large') {
+      res.status(413).json({
+        error: {
+          code: 'CUERPO_DEMASIADO_GRANDE',
+          message: 'Lo enviado supera el tamaño permitido',
+        },
+      });
+      return;
+    }
     if (err instanceof SyntaxError && 'body' in err) {
       res
         .status(400)

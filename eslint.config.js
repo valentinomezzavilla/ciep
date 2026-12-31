@@ -29,6 +29,18 @@ export default tseslint.config(
     rules: reactHooks.configs.recommended.rules,
   },
   {
+    // D4: el service worker corre en su propio entorno.
+    files: ['apps/web/public/sw.js'],
+    languageOptions: {
+      globals: Object.fromEntries(
+        ['self', 'caches', 'clients', 'fetch', 'URL', 'Response', 'Promise'].map((g) => [
+          g,
+          'readonly',
+        ]),
+      ),
+    },
+  },
+  {
     files: [
       'db/seeds/**/*.ts',
       'db/scripts/**/*.ts',

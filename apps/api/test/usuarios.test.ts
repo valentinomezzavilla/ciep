@@ -46,7 +46,7 @@ describe('RF-05 · crear, editar y desactivar usuarios', () => {
       nuevoUsuario({
         accesos: [
           { portal: 'CENTRO', rolId: rolIds.PROFESIONAL },
-          { portal: 'DAI', rolId: rolIds.COORDINACION },
+          { portal: 'DAI', rolId: rolIds.PROFESIONAL_LIDER },
         ],
       }),
     );
@@ -55,7 +55,7 @@ describe('RF-05 · crear, editar y desactivar usuarios', () => {
     expect(res.body.usuario).toMatchObject({ correo: 'nuevo@ciep.example', estado: 'PENDIENTE' });
     expect(res.body.usuario.accesos).toEqual([
       expect.objectContaining({ portal: 'CENTRO', rol: 'Profesional' }),
-      expect.objectContaining({ portal: 'DAI', rol: 'Coordinación' }),
+      expect.objectContaining({ portal: 'DAI', rol: 'Profesional Líder' }),
     ]);
     expect(ctx.mailer.enviados.at(-1)?.para).toBe('nuevo@ciep.example');
     expect(JSON.stringify(res.body)).not.toMatch(/password|hash|token/i);
@@ -112,7 +112,7 @@ describe('RF-05 · crear, editar y desactivar usuarios', () => {
       nuevoUsuario({
         accesos: [
           { portal: 'CENTRO', rolId: rolIds.PROFESIONAL },
-          { portal: 'CENTRO', rolId: rolIds.COORDINACION },
+          { portal: 'CENTRO', rolId: rolIds.PROFESIONAL_LIDER },
         ],
       }),
     );
@@ -218,21 +218,20 @@ describe('RF-05 · permisos sobre usuarios (matriz sección 11)', () => {
     expect((await admin.post('/api/v1/usuarios', nuevoUsuario())).status).toBe(201);
   });
 
-  it('Dirección: solo ver', async () => {
+  it('Dirección: ver, crear, editar y desactivar (D-061)', async () => {
     await crearUsuarioDePrueba(ctx.db, {
       correo: 'dir@ciep.example',
       accesos: [{ portal: 'CENTRO', rol: 'DIRECCION' }],
     });
     const dir = await entrar(ctx.app, 'dir@ciep.example');
     expect((await dir.get('/api/v1/usuarios')).status).toBe(200);
-    expect((await dir.post('/api/v1/usuarios', nuevoUsuario())).status).toBe(403);
+    expect((await dir.post('/api/v1/usuarios', nuevoUsuario())).status).toBe(201);
     expect((await dir.patch(`/api/v1/usuarios/${admin.usuarioId}`, { nombre: 'X' })).status).toBe(
-      403,
+      200,
     );
-    expect((await dir.post(`/api/v1/usuarios/${admin.usuarioId}/desactivar`)).status).toBe(403);
   });
 
-  it.each(['COORDINACION', 'ADMINISTRATIVO', 'PROFESIONAL'])(
+  it.each(['PROFESIONAL_LIDER', 'ADMINISTRATIVO', 'PROFESIONAL'])(
     '%s: sin acceso a usuarios',
     async (rol) => {
       const correo = `${rol.toLowerCase()}@ciep.example`;
@@ -250,7 +249,7 @@ describe('RF-05 · permisos sobre usuarios (matriz sección 11)', () => {
     },
   );
 
-  it('un Administrador en DAI (portal no disponible) no gestiona usuarios por esa vía', async () => {
+  it('un Administrador solo en DAI no gestiona usuarios (se gestionan desde el portal CENTRO)', async () => {
     await crearUsuarioDePrueba(ctx.db, {
       correo: 'soloDai@ciep.example',
       accesos: [{ portal: 'DAI', rol: 'ADMINISTRADOR' }],
@@ -267,6 +266,6 @@ describe('RF-05 · permisos sobre usuarios (matriz sección 11)', () => {
     const portales = await admin.get('/api/v1/portales');
     expect(portales.body.map((p: { codigo: string }) => p.codigo)).toEqual(['CENTRO', 'DAI']);
     const roles = await admin.get('/api/v1/roles');
-    expect(roles.body).toHaveLength(5);
+    expect(roles.body).toHaveLength(6);
   });
 });

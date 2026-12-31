@@ -3,9 +3,8 @@ import { z } from 'zod';
 import {
   asignarPacienteSchema,
   cambiarAdmisionSchema,
-  consentimientoSchema,
   crearAdmisionSchema,
-  motivoAdmisionSchema,
+  crearEquipoSchema,
   PORTALES,
 } from '@ciep/shared';
 import { sql } from 'kysely';
@@ -19,19 +18,21 @@ import {
   portalesDelRequest,
 } from '../../core/http/middleware';
 import { alcanceDe } from '../../core/permissions/permisos';
+import { crearCifradorClinico } from '../../core/crypto/clinico';
+import { agregarVersionPlan, planInicialDeAdmision } from '../historial/historial.service';
+import { crearEquipo } from '../equipos/equipos.service';
 import { idsDePacientesPropios } from '../pacientes/alcance';
 import {
   bloquearPaciente,
   cambiarEstado,
-  consentimientosDe,
   crearAdmision,
   detalleAdmision,
   listarAdmisiones,
-  registrarConsentimiento,
 } from './admisiones.service';
 
 export function rutasAdmisiones(deps: Deps) {
   const r = Router();
+  const cifrador = crearCifradorClinico(deps.config.clinico.claveCifrado);
   const id = (v: unknown) => validar(z.uuid(), v);
   const actor = (req: Request) => actorDe(req, PORTALES.CENTRO);
   const puede = (recurso: string, accion: 'ver' | 'crear' | 'editar') =>
@@ -91,11 +92,17 @@ export function rutasAdmisiones(deps: Deps) {
   });
   r.get('/equipos', puede('admisiones', 'ver'), async (_req, res) => {
     res.json(
-      await deps.db.selectFrom('equipo').select(['id', 'nombre']).orderBy('nombre').execute(),
+      await deps.db
+        .selectFrom('equipo')
+        .select(['id', 'nombre'])
+        .where('estado', '=', 'ACTIVO')
+        .orderBy('nombre')
+        .execute(),
     );
   });
   r.post('/equipos', puede('equipos', 'crear'), async (req, res) => {
-    // RF-27: composición inicial; la administración completa del equipo queda para la Etapa 8.
+    // RF-27 con la Etapa 8: alta rápida desde Admisiones (nombre, integrantes y Líder); la
+    // administración completa está en /equipos (RF-60 a RF-62).
     const d = validar(
       z.object({
         nombre: z.string().trim().min(2).max(100),
@@ -104,42 +111,16 @@ export function rutasAdmisiones(deps: Deps) {
           .min(1)
           .max(50)
           .refine((ids) => new Set(ids).size === ids.length),
+        liderId: z.uuid().optional(),
       }),
       req.body,
     );
-    const equipo = await deps.db.transaction().execute(async (trx) => {
-      const profesionales = await trx
-        .selectFrom('profesional')
-        .select('persona_id')
-        .where('persona_id', 'in', d.profesionalIds)
-        .where('estado', '=', 'ACTIVO')
-        .where('tipo', '!=', 'DAI')
-        .execute();
-      if (profesionales.length !== d.profesionalIds.length)
-        throw new ErrorApp(
-          409,
-          'EQUIPO_INVALIDO',
-          'Todos los integrantes deben ser profesionales activos de Centro',
-        );
-      const e = await trx
-        .insertInto('equipo')
-        .values({ nombre: d.nombre, creado_por: actor(req).usuarioId! })
-        .returning('id')
-        .executeTakeFirstOrThrow();
-      await trx
-        .insertInto('integrante_equipo')
-        .values(d.profesionalIds.map((profesional_id) => ({ equipo_id: e.id, profesional_id })))
-        .execute();
-      await auditar(trx, {
-        accion: 'ASIGNACION_CREADA',
-        actor: actor(req),
-        recurso: 'equipos',
-        recursoId: e.id,
-        detalle: { profesionalIds: d.profesionalIds },
-      });
-      return e;
+    const datos = validar(crearEquipoSchema, {
+      nombre: d.nombre,
+      liderId: d.liderId ?? null,
+      integrantes: d.profesionalIds.map((profesionalId) => ({ profesionalId })),
     });
-    res.status(201).json(equipo);
+    res.status(201).json(await crearEquipo(deps.db, datos, actor(req)));
   });
   r.get('/', puede('admisiones', 'ver'), async (req, res) => {
     const { espera } = validar(z.object({ espera: z.enum(['0', '1']).default('0') }), req.query);
@@ -265,8 +246,11 @@ export function rutasAdmisiones(deps: Deps) {
       const miembros = await trx
         .selectFrom('integrante_equipo as i')
         .innerJoin('profesional as p', 'p.persona_id', 'i.profesional_id')
+        .innerJoin('equipo as e', 'e.id', 'i.equipo_id')
         .select(['i.profesional_id', 'p.estado', 'p.tipo'])
         .where('i.equipo_id', '=', equipoId)
+        .where('i.hasta', 'is', null)
+        .where('e.estado', '=', 'ACTIVO')
         .execute();
       if (!miembros.length || miembros.some((p) => p.estado !== 'ACTIVO' || p.tipo === 'DAI'))
         throw new ErrorApp(
@@ -339,13 +323,14 @@ export function rutasAdmisiones(deps: Deps) {
       res.status(204).end();
     },
   );
+  // Etapa 4 (A7) con D-048: el plan inicial es la versión del plan terapéutico que registra la admisión.
   r.post('/:id/plan-inicial', puede('plan_terapeutico', 'crear'), async (req, res) => {
     const a = await admision(req, 'crear', 'plan_terapeutico');
     const d = validar(z.object({ contenido: z.string().trim().min(3).max(4000) }), req.body);
     await deps.db.transaction().execute(async (trx) => {
       await bloquearPaciente(trx, a.pacienteId);
       const existe = await trx
-        .selectFrom('plan_inicial_admision')
+        .selectFrom('version_plan')
         .select('admision_id')
         .where('admision_id', '=', a.admisionId)
         .executeTakeFirst();
@@ -353,16 +338,16 @@ export function rutasAdmisiones(deps: Deps) {
         throw new ErrorApp(
           409,
           'PLAN_EXISTENTE',
-          'El plan inicial ya está registrado; las evoluciones se gestionan en la etapa clínica',
+          'El plan inicial ya está registrado: los cambios se hacen en el plan terapéutico del historial',
         );
-      await trx
-        .insertInto('plan_inicial_admision')
-        .values({
-          admision_id: a.admisionId,
-          contenido: d.contenido,
-          registrado_por: actor(req).usuarioId!,
-        })
-        .execute();
+      await agregarVersionPlan(trx, cifrador, {
+        pacienteId: a.pacienteId,
+        contenido: { resumen: d.contenido, objetivos: [] },
+        fechaRevision: null,
+        motivo: 'Plan inicial de la admisión',
+        admisionId: a.admisionId,
+        actor: actor(req),
+      });
       await auditar(trx, {
         accion: 'PLAN_INICIAL_CREADO',
         actor: actor(req),
@@ -375,11 +360,7 @@ export function rutasAdmisiones(deps: Deps) {
   });
   r.get('/:id/plan-inicial', puede('plan_terapeutico', 'ver'), async (req, res) => {
     const a = await admision(req, 'ver', 'plan_terapeutico');
-    const plan = await deps.db
-      .selectFrom('plan_inicial_admision')
-      .select(['contenido', 'registrado_en', 'registrado_por'])
-      .where('admision_id', '=', a.admisionId)
-      .executeTakeFirst();
+    const plan = await planInicialDeAdmision(deps.db, cifrador, a.admisionId);
     await auditar(deps.db, {
       accion: 'LECTURA_CLINICA',
       actor: actor(req),
@@ -387,105 +368,7 @@ export function rutasAdmisiones(deps: Deps) {
       recursoId: a.admisionId,
       pacienteId: a.pacienteId,
     });
-    res.json(plan ?? null);
+    res.json(plan);
   });
-  r.get('/:id/consentimientos', puede('consentimientos', 'ver'), async (req, res) => {
-    const a = await admision(req, 'ver', 'consentimientos');
-    await auditar(deps.db, {
-      accion: 'CONSENTIMIENTO_CONSULTADO',
-      actor: actor(req),
-      recurso: 'consentimientos',
-      pacienteId: a.pacienteId,
-    });
-    res.json(await consentimientosDe(deps.db, a.pacienteId));
-  });
-  r.get('/:id/firmantes', puede('consentimientos', 'crear'), async (req, res) => {
-    const a = await admision(req, 'crear', 'consentimientos');
-    const paciente = await deps.db
-      .selectFrom('persona')
-      .select(['id', 'nombre', 'apellido'])
-      .where('id', '=', a.pacienteId)
-      .executeTakeFirstOrThrow();
-    const responsables = await deps.db
-      .selectFrom('vinculo_paciente as v')
-      .innerJoin('persona as p', 'p.id', 'v.persona_id')
-      .select(['p.id', 'p.nombre', 'p.apellido'])
-      .where('v.paciente_id', '=', a.pacienteId)
-      .where('v.es_responsable_legal', '=', true)
-      .where(
-        sql<boolean>`v.desde <= (now() at time zone 'America/Argentina/Cordoba')::date AND (v.hasta IS NULL OR v.hasta >= (now() at time zone 'America/Argentina/Cordoba')::date)`,
-      )
-      .execute();
-    res.json([paciente, ...responsables]);
-  });
-  r.post('/:id/consentimientos', puede('consentimientos', 'crear'), async (req, res) => {
-    const a = await admision(req, 'crear', 'consentimientos');
-    res
-      .status(201)
-      .json(
-        await registrarConsentimiento(
-          deps.db,
-          a.pacienteId,
-          validar(consentimientoSchema, req.body),
-          actor(req),
-        ),
-      );
-  });
-  r.get(
-    '/:id/consentimientos/:consentimientoId/adjunto',
-    puede('consentimientos', 'ver'),
-    async (req, res) => {
-      const a = await admision(req, 'ver', 'consentimientos');
-      const c = await deps.db
-        .selectFrom('consentimiento')
-        .select(['contenido', 'mime'])
-        .where('id', '=', id(req.params.consentimientoId))
-        .where('paciente_id', '=', a.pacienteId)
-        .executeTakeFirst();
-      if (!c) throw noEncontrado('No se encontró el consentimiento');
-      await auditar(deps.db, {
-        accion: 'CONSENTIMIENTO_CONSULTADO',
-        actor: actor(req),
-        recurso: 'consentimientos',
-        pacienteId: a.pacienteId,
-      });
-      res
-        .set({
-          'Content-Type': c.mime,
-          'Content-Disposition': 'attachment; filename="consentimiento"',
-          'Cache-Control': 'no-store',
-        })
-        .send(c.contenido);
-    },
-  );
-  r.post(
-    '/:id/consentimientos/:consentimientoId/revocar',
-    puede('consentimientos', 'editar'),
-    async (req, res) => {
-      const a = await admision(req, 'editar', 'consentimientos');
-      const { motivo } = validar(z.object({ motivo: motivoAdmisionSchema }), req.body);
-      const cid = id(req.params.consentimientoId);
-      await deps.db.transaction().execute(async (trx) => {
-        await bloquearPaciente(trx, a.pacienteId);
-        const c = await trx
-          .updateTable('consentimiento')
-          .set({ revocado_en: sql<Date>`now()`, motivo_revocacion: motivo })
-          .where('id', '=', cid)
-          .where('paciente_id', '=', a.pacienteId)
-          .where('revocado_en', 'is', null)
-          .returning('id')
-          .executeTakeFirst();
-        if (!c) throw noEncontrado('No se encontró el consentimiento vigente');
-        await auditar(trx, {
-          accion: 'CONSENTIMIENTO_REVOCADO',
-          actor: actor(req),
-          recurso: 'consentimientos',
-          recursoId: cid,
-          pacienteId: a.pacienteId,
-        });
-      });
-      res.status(204).end();
-    },
-  );
   return r;
 }

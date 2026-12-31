@@ -1,24 +1,31 @@
 import { PORTALES, RECURSOS } from '@ciep/shared';
+import { lazy } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { CentroLayout } from '../portals/centro/CentroLayout';
-import { AdmisionesPage, AdmisionFicha } from '../portals/centro/admisiones/AdmisionesPage';
-import { Inicio } from '../portals/centro/Inicio';
-import { AuditoriaPage } from '../portals/centro/auditoria/AuditoriaPage';
-import { FinanciadoresPage } from '../portals/centro/financiadores/FinanciadoresPage';
-import { PacienteFicha } from '../portals/centro/pacientes/PacienteFicha';
-import { PacientesPage } from '../portals/centro/pacientes/PacientesPage';
-import { ProfesionalFicha } from '../portals/centro/profesionales/ProfesionalFicha';
-import { ProfesionalesPage } from '../portals/centro/profesionales/ProfesionalesPage';
-import { RolesPage } from '../portals/centro/roles/RolesPage';
-import { UsuariosPage } from '../portals/centro/usuarios/UsuariosPage';
-import { ProximamenteDai } from '../portals/dai/ProximamenteDai';
+import { NotificacionesPage } from '../portals/centro/notificaciones/NotificacionesPage';
+import { DaiLayout } from '../portals/dai/DaiLayout';
+import { AcompanamientoFicha } from '../portals/dai/acompanamientos/AcompanamientoFicha';
+import { AgendaDai } from '../portals/dai/acompanamientos/AgendaDai';
+import { HoyDai } from '../portals/dai/acompanamientos/HoyDai';
+import { AsignacionFicha } from '../portals/dai/asignaciones/AsignacionFicha';
+import { PacienteDaiFicha, PacientesDaiPage } from '../portals/dai/pacientes/PacientesDai';
+import { AsignacionesPage } from '../portals/dai/asignaciones/AsignacionesPage';
+import { SolicitudFicha } from '../portals/dai/solicitudes/SolicitudFicha';
+import { SolicitudesPage } from '../portals/dai/solicitudes/SolicitudesPage';
+import { InicioDai } from '../portals/dai/InicioDai';
+import { DaiFicha } from '../portals/dai/directorio/DaiFicha';
+import { DirectorioPage } from '../portals/dai/directorio/DirectorioPage';
+import { InstitucionFicha } from '../portals/dai/instituciones/InstitucionFicha';
+import { InstitucionesPage } from '../portals/dai/instituciones/InstitucionesPage';
+import { ZonasPage } from '../portals/dai/zonas/ZonasPage';
 import { Login } from '../portals/selector/Login';
 import { Recuperar } from '../portals/selector/Recuperar';
 import { Restablecer } from '../portals/selector/Restablecer';
 import { SegundoFactor } from '../portals/selector/SegundoFactor';
 import { SelectorPortal } from '../portals/selector/SelectorPortal';
 import { AuthProvider, useAuth } from '../shared/auth/AuthContext';
-import { Cargando } from '../shared/ui/componentes';
+import { RequierePermiso } from '../shared/auth/RequierePermiso';
+import { Diferido } from '../shared/ui/Diferido';
+import { Cargando, TarjetaCentrada } from '../shared/ui/componentes';
 
 function RequiereSesion({ children }: { children: React.ReactNode }) {
   const { estado } = useAuth();
@@ -27,38 +34,48 @@ function RequiereSesion({ children }: { children: React.ReactNode }) {
   if (estado === 'anonimo')
     return <Navigate to="/login" replace state={{ desde: ubicacion.pathname }} />;
   if (estado === 'segundo-factor') return <Navigate to="/segundo-factor" replace />;
+  if (estado === 'sin-conexion') return <SinConexion />;
   return <>{children}</>;
 }
 
-/** El frontend solo oculta opciones; el servidor valida cada petición (AD-04). Alcanza con uno de los permisos. */
-function RequierePermiso({
-  recurso,
-  accion,
-  o,
-  children,
-}: {
-  recurso: string;
-  accion: string;
-  /** Alternativa: otro [recurso, acción] que también habilita la pantalla. */
-  o?: [string, string];
-  children: React.ReactNode;
-}) {
-  const { puede } = useAuth();
-  const permitido =
-    puede(PORTALES.CENTRO, recurso, accion) || (o ? puede(PORTALES.CENTRO, o[0], o[1]) : false);
-  return permitido ? <>{children}</> : <Navigate to="/centro" replace />;
+// Aparte del resto: trae la librería del mapa, que solo usa Dirección (los DAI entran desde el celular).
+const MapaPage = lazy(() =>
+  import('../portals/dai/mapa/MapaPage').then((m) => ({ default: m.MapaPage })),
+);
+
+// El portal DAI queda en el archivo principal: es el que tiene que abrir sin señal (D4).
+const RutasCentro = lazy(() =>
+  import('../portals/centro/RutasCentro').then((m) => ({ default: m.RutasCentro })),
+);
+
+/** D4: se abrió la app sin señal. Lo guardado en el celular se envía solo cuando vuelve la conexión. */
+function SinConexion() {
+  return (
+    <TarjetaCentrada titulo="Sin conexión">
+      <p>No hay señal para abrir la sesión.</p>
+      <p className="ayuda">
+        Lo que registraste sin señal sigue guardado en el celular y se envía solo cuando vuelve la
+        conexión, después de entrar.
+      </p>
+      <button className="boton primario" onClick={() => window.location.reload()}>
+        Reintentar
+      </button>
+    </TarjetaCentrada>
+  );
 }
+
+/** Pantalla del portal DAI que exige un permiso del rol DAI. */
+const Dai = ({ recurso, children }: { recurso: string; children: React.ReactNode }) => (
+  <RequierePermiso portal={PORTALES.DAI} recurso={recurso} accion="ver">
+    {children}
+  </RequierePermiso>
+);
 
 function Raiz() {
   const { estado } = useAuth();
   if (estado === 'cargando') return <Cargando />;
   if (estado === 'segundo-factor') return <Navigate to="/segundo-factor" replace />;
   return <Navigate to={estado === 'autenticado' ? '/portales' : '/login'} replace />;
-}
-
-function RequiereSesionDai() {
-  const { portal } = useAuth();
-  return portal(PORTALES.DAI) ? <ProximamenteDai /> : <Navigate to="/portales" replace />;
 }
 
 export function App() {
@@ -80,111 +97,149 @@ export function App() {
             }
           />
           <Route
-            path="/centro"
+            path="/centro/*"
             element={
               <RequiereSesion>
-                <CentroLayout />
+                <Diferido>
+                  <RutasCentro />
+                </Diferido>
+              </RequiereSesion>
+            }
+          />
+          <Route
+            path="/dai"
+            element={
+              <RequiereSesion>
+                <DaiLayout />
               </RequiereSesion>
             }
           >
-            <Route index element={<Inicio />} />
+            <Route index element={<InicioDai />} />
             <Route
-              path="admisiones"
+              path="solicitudes"
               element={
-                <RequierePermiso recurso="admisiones" accion="ver">
-                  <AdmisionesPage />
-                </RequierePermiso>
+                <Dai recurso={RECURSOS.DAI_SOLICITUDES}>
+                  <SolicitudesPage />
+                </Dai>
               }
             />
             <Route
-              path="admisiones/:id"
+              path="solicitudes/:id"
               element={
-                <RequierePermiso recurso="admisiones" accion="ver">
-                  <AdmisionFicha />
-                </RequierePermiso>
+                <Dai recurso={RECURSOS.DAI_SOLICITUDES}>
+                  <SolicitudFicha />
+                </Dai>
               }
             />
             <Route
-              path="usuarios"
+              path="asignaciones"
               element={
-                <RequierePermiso recurso={RECURSOS.USUARIOS} accion="ver">
-                  <UsuariosPage />
-                </RequierePermiso>
+                <Dai recurso={RECURSOS.DAI_ASIGNACIONES}>
+                  <AsignacionesPage />
+                </Dai>
               }
             />
             <Route
-              path="roles"
+              path="asignaciones/:id"
               element={
-                <RequierePermiso recurso={RECURSOS.USUARIOS} accion="ver">
-                  <RolesPage />
-                </RequierePermiso>
+                <Dai recurso={RECURSOS.DAI_ASIGNACIONES}>
+                  <AsignacionFicha />
+                </Dai>
+              }
+            />
+            <Route
+              path="hoy"
+              element={
+                <Dai recurso={RECURSOS.DAI_ACOMPANAMIENTOS}>
+                  <HoyDai />
+                </Dai>
+              }
+            />
+            <Route
+              path="agenda"
+              element={
+                <Dai recurso={RECURSOS.DAI_ACOMPANAMIENTOS}>
+                  <AgendaDai />
+                </Dai>
+              }
+            />
+            <Route
+              path="acompanamientos/:id"
+              element={
+                <Dai recurso={RECURSOS.DAI_ACOMPANAMIENTOS}>
+                  <AcompanamientoFicha />
+                </Dai>
               }
             />
             <Route
               path="pacientes"
               element={
-                <RequierePermiso recurso={RECURSOS.PACIENTES} accion="ver">
-                  <PacientesPage />
-                </RequierePermiso>
+                <Dai recurso={RECURSOS.DAI_PACIENTES}>
+                  <PacientesDaiPage />
+                </Dai>
               }
             />
             <Route
               path="pacientes/:id"
               element={
-                <RequierePermiso recurso={RECURSOS.PACIENTES} accion="ver">
-                  <PacienteFicha />
-                </RequierePermiso>
+                <Dai recurso={RECURSOS.DAI_PACIENTES}>
+                  <PacienteDaiFicha />
+                </Dai>
               }
             />
             <Route
-              path="profesionales"
+              path="directorio"
               element={
-                <RequierePermiso
-                  recurso={RECURSOS.PROFESIONALES}
-                  accion="ver"
-                  o={[RECURSOS.PROFESIONALES_DATOS_BASICOS, 'ver']}
-                >
-                  <ProfesionalesPage />
-                </RequierePermiso>
+                <Dai recurso={RECURSOS.DAI_DIRECTORIO}>
+                  <DirectorioPage />
+                </Dai>
               }
             />
             <Route
-              path="profesionales/:id"
+              path="directorio/:id"
               element={
-                <RequierePermiso
-                  recurso={RECURSOS.PROFESIONALES}
-                  accion="ver"
-                  o={[RECURSOS.PROFESIONALES_DATOS_BASICOS, 'ver']}
-                >
-                  <ProfesionalFicha />
-                </RequierePermiso>
+                <Dai recurso={RECURSOS.DAI_DIRECTORIO}>
+                  <DaiFicha />
+                </Dai>
               }
             />
             <Route
-              path="financiadores"
+              path="instituciones"
               element={
-                <RequierePermiso recurso={RECURSOS.FINANCIADORES} accion="ver">
-                  <FinanciadoresPage />
-                </RequierePermiso>
+                <Dai recurso={RECURSOS.INSTITUCIONES}>
+                  <InstitucionesPage />
+                </Dai>
               }
             />
             <Route
-              path="auditoria"
+              path="instituciones/:id"
               element={
-                <RequierePermiso recurso={RECURSOS.AUDITORIA} accion="ver">
-                  <AuditoriaPage />
-                </RequierePermiso>
+                <Dai recurso={RECURSOS.INSTITUCIONES}>
+                  <InstitucionFicha />
+                </Dai>
               }
             />
+            <Route
+              path="mapa"
+              element={
+                <Dai recurso={RECURSOS.DAI_MAPA}>
+                  <Diferido>
+                    <MapaPage />
+                  </Diferido>
+                </Dai>
+              }
+            />
+            <Route
+              path="zonas"
+              element={
+                <Dai recurso={RECURSOS.CONFIGURACION}>
+                  <ZonasPage />
+                </Dai>
+              }
+            />
+            <Route path="notificaciones" element={<NotificacionesPage />} />
+            <Route path="*" element={<Navigate to="/dai" replace />} />
           </Route>
-          <Route
-            path="/dai/*"
-            element={
-              <RequiereSesion>
-                <RequiereSesionDai />
-              </RequiereSesion>
-            }
-          />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>

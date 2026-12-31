@@ -232,6 +232,7 @@ describe('RN-17 · lectura clínica auditada antes de responder', () => {
       db: ctx.dbApp,
       config: ctx.config,
       mailer: ctx.mailer,
+      geocodificador: ctx.geocodificador,
       logger: crearLogger(ctx.config),
       reloj: relojDePrueba.ahora,
     };
@@ -428,7 +429,7 @@ describe('RF-08 · CU-20 · consultar la auditoría', () => {
     expect(
       (await (await entrar(ctx.app, 'dir@ciep.example')).get('/api/v1/auditoria')).status,
     ).toBe(200);
-    for (const rol of ['COORDINACION', 'ADMINISTRATIVO', 'PROFESIONAL']) {
+    for (const rol of ['PROFESIONAL_LIDER', 'ADMINISTRATIVO', 'PROFESIONAL']) {
       const correo = `${rol.toLowerCase()}@ciep.example`;
       const u = await crearUsuarioDePrueba(ctx.db, {
         correo,

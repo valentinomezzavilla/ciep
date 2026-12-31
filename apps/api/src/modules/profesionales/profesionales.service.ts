@@ -1,3 +1,4 @@
+import { alRegistrarLicencia, reevaluarCobertura } from '../dai-acompanamientos/generacion';
 import {
   CAMPOS_DE_CONTACTO,
   horaDeMinutos,
@@ -108,7 +109,7 @@ export async function actualizarEspecialidad(
   }
 }
 
-async function validarEspecialidades(db: Db, ids: string[]) {
+export async function validarEspecialidades(db: Db, ids: string[]) {
   if (ids.length === 0) return;
   const filas = await db
     .selectFrom('especialidad')
@@ -472,15 +473,35 @@ export async function cambiarEstadoProfesional(
   return obtenerProfesional(db, id, true);
 }
 
-/** ¿Es esta la ficha del usuario? Lo usa el alcance "propio". */
-export async function esFichaDelUsuario(db: Db, profesionalId: string, usuarioId: string) {
-  const fila = await db
+/**
+ * Alcance "propio" sobre profesionales (D-045): la ficha vinculada al usuario y, si lidera equipos
+ * (`integrante_equipo.es_lider`), las de los integrantes vigentes de esos equipos activos. Solo líderes
+ * activos (los quitados del equipo pierden la marca de Líder, D-050).
+ */
+export async function profesionalesDelAlcance(
+  db: Db,
+  usuarioId: string,
+): Promise<{ propio: string | null; equipo: string[] }> {
+  const propio = await db
     .selectFrom('profesional')
     .select('persona_id')
-    .where('persona_id', '=', profesionalId)
     .where('usuario_id', '=', usuarioId)
     .executeTakeFirst();
-  return Boolean(fila);
+  const equipo = await db
+    .selectFrom('integrante_equipo as lider')
+    .innerJoin('profesional as pl', 'pl.persona_id', 'lider.profesional_id')
+    .innerJoin('integrante_equipo as i', 'i.equipo_id', 'lider.equipo_id')
+    .innerJoin('equipo as e', 'e.id', 'lider.equipo_id')
+    .select('i.profesional_id')
+    .distinct()
+    .where('pl.usuario_id', '=', usuarioId)
+    .where('pl.estado', '=', 'ACTIVO')
+    .where('lider.es_lider', '=', true)
+    .where('e.estado', '=', 'ACTIVO')
+    .where('i.hasta', 'is', null)
+    .whereRef('i.profesional_id', '!=', 'lider.profesional_id')
+    .execute();
+  return { propio: propio?.persona_id ?? null, equipo: equipo.map((f) => f.profesional_id) };
 }
 
 // ---------------------------------------------------------------- disponibilidad (RF-11)
@@ -605,6 +626,8 @@ export async function crearLicencia(
       })
       .returning(['id', 'tipo', 'desde', 'hasta', 'motivo'])
       .executeTakeFirstOrThrow();
+    // Fase 2 · D3: las jornadas DAI de esos días quedan sin cobertura y se avisa al Líder.
+    await alRegistrarLicencia(trx, profesionalId, f.id, datos.desde, datos.hasta);
     await auditar(trx, {
       accion: 'LICENCIA_REGISTRADA',
       actor,
@@ -638,6 +661,8 @@ export async function anularLicencia(
       .where('anulada_en', 'is', null)
       .executeTakeFirst();
     if (Number(r.numUpdatedRows) === 0) throw noEncontrado('No se encontró la licencia');
+    // Fase 2 · D3: si ya puede, el titular vuelve a cubrir sus jornadas DAI.
+    await reevaluarCobertura(trx, profesionalId);
     await auditar(trx, {
       accion: 'LICENCIA_ANULADA',
       actor,

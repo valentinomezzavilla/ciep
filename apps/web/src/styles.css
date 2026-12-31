@@ -47,6 +47,11 @@
   --info-fondo: #e2f3f6;
   --aviso: #6a4f00;
   --aviso-fondo: #fff1bf;
+  /* Esquinas: etiquetas y celdas, controles, tarjetas, diálogos. Las píldoras van con 999px. */
+  --radio-chico: 6px;
+  --radio: 10px;
+  --radio-grande: 12px;
+  --radio-dialogo: 16px;
   --sombra: 0 1px 2px rgb(58 30 74 / 6%), 0 8px 24px -12px rgb(58 30 74 / 16%);
   font-family:
     'Figtree',
@@ -65,6 +70,14 @@
 
 * {
   box-sizing: border-box;
+}
+/* Nada es más ancho que su lugar, tampoco con el texto agrandado. */
+input,
+select,
+textarea,
+.etiqueta,
+.enlace {
+  max-width: 100%;
 }
 ::selection {
   background: var(--amarillo);
@@ -111,6 +124,7 @@ textarea {
 .centrado {
   min-height: 100vh;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   padding: 1rem;
 }
@@ -119,7 +133,7 @@ textarea {
   max-width: 26rem;
   background: var(--blanco);
   border: 1px solid var(--borde);
-  border-radius: 16px;
+  border-radius: var(--radio-dialogo);
   padding: 2rem 1.75rem 1.75rem;
   box-shadow: var(--sombra);
 }
@@ -149,6 +163,7 @@ textarea {
 /* Formularios */
 .campo {
   display: flex;
+  max-width: 100%;
   flex-direction: column;
   gap: 0.3rem;
   margin-bottom: 1rem;
@@ -170,7 +185,7 @@ textarea {
   font-weight: 400;
   padding: 0.6rem 0.7rem;
   border: 1px solid var(--borde-fuerte);
-  border-radius: 10px;
+  border-radius: var(--radio);
   background: var(--blanco);
   min-height: 2.75rem;
 }
@@ -192,13 +207,44 @@ textarea[aria-invalid='true'] {
 .error-campo {
   color: var(--error);
 }
+/* Contraseña con botón para mostrarla */
+.campo-clave {
+  position: relative;
+  display: flex;
+}
+.campo-clave input {
+  flex: 1;
+  min-width: 0;
+  padding-right: 3rem;
+}
+.ver-clave {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 2.75rem;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 0 var(--radio) var(--radio) 0;
+  background: transparent;
+  color: var(--suave);
+  cursor: pointer;
+}
+.ver-clave:hover {
+  color: var(--violeta);
+}
+.ver-clave:focus-visible {
+  outline: 2px solid var(--violeta);
+  outline-offset: -2px;
+}
 .ayuda {
   color: var(--suave);
   font-size: 0.875rem;
 }
 fieldset {
   border: 1px solid var(--borde);
-  border-radius: 8px;
+  border-radius: var(--radio);
   margin: 0 0 1rem;
   padding: 0.75rem 1rem 0.25rem;
 }
@@ -215,7 +261,7 @@ button:not([class]) {
   font-weight: 600;
   padding: 0.55rem 1rem;
   min-height: 2.75rem;
-  border-radius: 10px;
+  border-radius: var(--radio);
   border: 1px solid var(--violeta);
   background: var(--blanco);
   color: var(--violeta);
@@ -269,7 +315,7 @@ label.casilla {
 /* Alertas */
 .alerta {
   padding: 0.7rem 0.9rem;
-  border-radius: 8px;
+  border-radius: var(--radio);
   margin-bottom: 1rem;
   font-size: 0.95rem;
 }
@@ -301,12 +347,12 @@ label.casilla {
 }
 .portal-opcion {
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: auto minmax(0, 1fr);
   column-gap: 0.9rem;
   align-items: center;
   padding: 0.9rem 1rem;
   border: 1px solid var(--borde);
-  border-radius: 12px;
+  border-radius: var(--radio-grande);
   text-decoration: none;
   color: var(--texto);
   background: var(--blanco);
@@ -390,7 +436,7 @@ label.casilla {
   color: var(--texto);
   font-weight: 500;
   padding: 0.4rem 0.75rem;
-  border-radius: 8px;
+  border-radius: var(--radio);
 }
 .barra nav a:hover {
   background: var(--superficie-2);
@@ -416,9 +462,12 @@ label.casilla {
 .aviso-etapa {
   background: var(--info-fondo);
   color: var(--info);
-  border-radius: 10px;
+  border-radius: var(--radio);
   padding: 0.9rem 1rem;
   margin: 1rem 0;
+}
+.contenido:focus {
+  outline: none;
 }
 .encabezado-pagina {
   display: flex;
@@ -440,14 +489,16 @@ label.casilla {
 }
 .filtros input {
   flex: 1;
-  min-width: 14rem;
+  min-width: min(14rem, 100%);
 }
 .tabla-contenedor {
+  /* Contiene a .solo-lectores (absoluto): sin esto ensancha la página en el celular. */
+  position: relative;
   margin-bottom: 1.25rem;
   overflow-x: auto;
   background: var(--blanco);
   border: 1px solid var(--borde);
-  border-radius: 12px;
+  border-radius: var(--radio-grande);
   box-shadow: var(--sombra);
 }
 table {
@@ -523,7 +574,7 @@ tr:last-child td {
 /* Diálogo */
 .dialogo {
   border: none;
-  border-radius: 16px;
+  border-radius: var(--radio-dialogo);
   padding: 1.5rem;
   width: min(34rem, calc(100vw - 2rem));
   box-shadow: 0 24px 60px -16px rgb(58 30 74 / 40%);
@@ -561,7 +612,7 @@ tr:last-child td {
   display: block;
   margin: 0.5rem auto 1rem;
   border: 1px solid var(--borde);
-  border-radius: 8px;
+  border-radius: var(--radio);
   background: #fff;
 }
 .secreto {
@@ -569,7 +620,7 @@ tr:last-child td {
   margin: 0.5rem 0 1rem;
   padding: 0.5rem 0.75rem;
   background: var(--superficie-2);
-  border-radius: 6px;
+  border-radius: var(--radio-chico);
   word-break: break-all;
   font-size: 0.95rem;
   letter-spacing: 0.04em;
@@ -586,7 +637,7 @@ tr:last-child td {
   padding: 0.75rem 1rem;
   list-style: none;
   background: var(--superficie-2);
-  border-radius: 8px;
+  border-radius: var(--radio);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 1rem;
 }
@@ -629,7 +680,11 @@ tr:last-child td {
   background: #fffae0;
 }
 .fila-archivada {
-  opacity: 0.6;
+  color: var(--suave);
+}
+tr.fila-archivada td,
+.tarjeta-seccion.fila-archivada {
+  background: var(--superficie-2);
 }
 .filtros-auditoria {
   flex-wrap: wrap;
@@ -663,7 +718,7 @@ tr:last-child td {
   padding: 0.5rem;
   overflow: auto;
   background: var(--superficie-2);
-  border-radius: 6px;
+  border-radius: var(--radio-chico);
   font-size: 0.8rem;
 }
 
@@ -673,14 +728,14 @@ tr:last-child td {
   padding: 1rem 1.25rem;
   background: #fff;
   border: 1px solid var(--borde);
-  border-radius: 12px;
+  border-radius: var(--radio-grande);
 }
 .tarjeta-seccion h2 {
   margin-top: 0;
 }
 .datos {
   display: grid;
-  grid-template-columns: max-content 1fr;
+  grid-template-columns: max-content minmax(0, 1fr);
   gap: 0.35rem 1.25rem;
   margin: 0;
 }
@@ -690,6 +745,7 @@ tr:last-child td {
 }
 .datos dd {
   margin: 0;
+  overflow-wrap: anywhere;
 }
 .lista-simple {
   margin: 0.5rem 0;
@@ -698,6 +754,7 @@ tr:last-child td {
 }
 .lista-simple li {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
@@ -751,7 +808,6 @@ tr:last-child td {
 }
 .filtros .casilla {
   margin: 0;
-  white-space: nowrap;
 }
 .filtros .casilla input {
   flex: none;
@@ -833,13 +889,13 @@ input[type='file']::file-selector-button {
   margin-right: 0.75rem;
   padding: 0.4rem 0.8rem;
   border: 1px solid var(--violeta);
-  border-radius: 8px;
+  border-radius: var(--radio);
   background: var(--blanco);
   color: var(--violeta);
   cursor: pointer;
 }
 fieldset {
-  border-radius: 12px;
+  border-radius: var(--radio-grande);
 }
 
 /* Botones */
@@ -860,7 +916,7 @@ button:not([class]):disabled {
 }
 .enlace {
   padding: 0.35rem 0.6rem;
-  border-radius: 8px;
+  border-radius: var(--radio);
   font-weight: 600;
   text-decoration: none;
   transition:
@@ -884,6 +940,23 @@ td button:not(.enlace) {
   td button:not(.enlace) {
     min-height: 2.75rem;
   }
+  .enlace,
+  .barra nav a,
+  .barra-usuario > a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+  .campanita {
+    min-width: 2.75rem;
+  }
+  label.casilla {
+    min-height: 2.75rem;
+  }
+  /* Enlaces sueltos: más área para el dedo sin mover el renglón. */
+  .contenido a:not([class]) {
+    padding-block: 0.7rem;
+  }
 }
 .botones-dialogo {
   position: sticky;
@@ -895,7 +968,7 @@ td button:not(.enlace) {
 }
 .accesos {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
   gap: 0.75rem;
 }
 .accesos .boton {
@@ -926,7 +999,7 @@ td button:not(.enlace) {
 }
 .barra-usuario > a {
   padding: 0.35rem 0.6rem;
-  border-radius: 8px;
+  border-radius: var(--radio);
   font-weight: 600;
   text-decoration: none;
 }
@@ -959,7 +1032,7 @@ td {
   top: 0.5rem;
   z-index: 30;
   padding: 0.5rem 1rem;
-  border-radius: 8px;
+  border-radius: var(--radio);
   background: var(--blanco);
   box-shadow: var(--sombra);
 }
@@ -1128,11 +1201,11 @@ textarea:focus-visible {
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  box-shadow: 0 0 0 4px var(--violeta-tinte);
+  box-shadow: 0 0 0 2px var(--violeta);
 }
 input[aria-invalid='true']:focus-visible,
 textarea[aria-invalid='true']:focus-visible {
-  box-shadow: 0 0 0 4px var(--error-fondo);
+  box-shadow: 0 0 0 2px var(--error);
 }
 
 /* Navegación: la selección se desliza entre pestañas (posición medida en CentroLayout) */
@@ -1142,11 +1215,12 @@ textarea[aria-invalid='true']:focus-visible {
 .barra nav::before {
   content: '';
   position: absolute;
-  inset-block: 0;
+  top: 0;
   left: 0;
   width: var(--ancho, 0);
-  transform: translateX(var(--x, 0));
-  border-radius: 8px;
+  height: var(--alto, 100%);
+  transform: translate(var(--x, 0), var(--y, 0));
+  border-radius: var(--radio);
   background: var(--violeta-tinte);
   pointer-events: none;
 }
@@ -1296,22 +1370,65 @@ textarea[aria-invalid='true']:focus-visible {
 }
 
 .barra nav {
-  flex-wrap: nowrap;
+  /* Ancho natural; si no entra junto a la marca y el usuario baja a su propia fila y, si tampoco
+     entra ahí, se parte en dos líneas. */
+  flex: 1 0 auto;
+  flex-wrap: wrap;
+  max-width: 100%;
 }
 .barra nav a {
   white-space: nowrap;
+  font-size: 0.9rem;
+  padding-inline: 0.5rem;
 }
-@media (max-width: 72rem) {
+.barra nav {
+  gap: 0.1rem;
+}
+.barra-usuario {
+  margin-left: auto;
+}
+/* Con muchas opciones (Dirección, Administrador), el menú va entero en su renglón, debajo de la marca y el usuario. */
+@media (max-width: 110rem) {
+  .barra:has(nav a:nth-child(9)) nav {
+    order: 3;
+  }
+}
+@media (max-width: 79rem) {
   .barra nav {
     order: 3;
     flex-basis: 100%;
+    flex-wrap: nowrap;
     overflow-x: auto;
-  }
-  .barra-usuario {
-    margin-left: auto;
+    /* Sombra en el borde donde quedan opciones por ver: la tapa el fondo blanco al llegar al final. */
+    background:
+      linear-gradient(to right, var(--blanco) 40%, transparent) left / 3rem 100% no-repeat local,
+      linear-gradient(to left, var(--blanco) 40%, transparent) right / 3rem 100% no-repeat local,
+      linear-gradient(to right, rgb(58 30 74 / 22%), transparent) left / 1rem 100% no-repeat,
+      linear-gradient(to left, rgb(58 30 74 / 22%), transparent) right / 1rem 100% no-repeat;
   }
 }
 @media (max-width: 48rem) {
+  /* En el celular la barra no queda fija: con el texto agrandado taparía media pantalla. */
+  .barra {
+    position: static;
+    gap: 0.5rem;
+    padding-inline: 1rem;
+  }
+  .marca-barra {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    letter-spacing: 0.08em;
+  }
+  .marca-barra img {
+    height: 1.75rem;
+  }
+  .barra-usuario {
+    gap: 0;
+  }
+  .barra-usuario > span,
+  .solo-ancho {
+    display: none;
+  }
   .contenido {
     padding-inline: 1rem;
   }
@@ -1328,4 +1445,1524 @@ textarea[aria-invalid='true']:focus-visible {
 
 #raiz > .cargando {
   min-height: 60vh;
+}
+
+/* D-043 · Adjuntar otros */
+.lista-adjuntos {
+  list-style: none;
+  margin: 0.5rem 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.lista-adjuntos li {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--borde);
+}
+.adjunto-encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.texto-adjunto {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.lista-adjuntos .acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+}
+
+/* Etapa 5 · Agenda, consultorios y configuración */
+.boton.peligro {
+  color: var(--error);
+  border-color: var(--error);
+}
+.boton.peligro:hover:not(:disabled) {
+  background: var(--error-fondo);
+}
+.acciones-fila {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.9rem;
+}
+.subtitulo {
+  font-size: 1rem;
+  margin: 1.1rem 0 0.4rem;
+}
+.etiqueta-campo {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+}
+.opciones-en-linea {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.2rem;
+}
+.grupo-campos {
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  padding: 0.6rem 1rem 0.9rem;
+  margin: 0 0 1rem;
+}
+.grupo-campos legend {
+  font-weight: 600;
+  padding: 0 0.3rem;
+}
+
+/* Estados del turno (sección 12.2) */
+.estado-turno-programado {
+  background: var(--info-fondo);
+  color: var(--info);
+}
+.estado-turno-en_espera {
+  background: var(--aviso-fondo);
+  color: var(--aviso);
+}
+.estado-turno-en_atencion {
+  background: var(--violeta-tinte);
+  color: var(--violeta-oscuro);
+}
+.estado-turno-finalizado {
+  background: var(--ok-fondo);
+  color: var(--ok);
+}
+.estado-turno-ausente {
+  background: var(--error-fondo);
+  color: var(--error);
+}
+.estado-turno-cancelado,
+.estado-turno-reprogramado {
+  background: var(--superficie-2);
+  color: var(--suave);
+  text-decoration: line-through;
+}
+
+/* Barra de la agenda */
+.barra-agenda {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+.barra-agenda .pestanas {
+  margin: 0;
+}
+.navegacion-fecha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+.navegacion-fecha input[type='date'] {
+  width: auto;
+}
+.chip-filtro {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  background: var(--violeta-tinte);
+  color: var(--violeta-oscuro);
+  font-size: 0.9rem;
+}
+.titulo-rango {
+  font-size: 1.15rem;
+  margin: 0.5rem 0 0.75rem;
+}
+.titulo-rango::first-letter {
+  text-transform: uppercase;
+}
+
+/* Tarjeta de turno en semana y mes */
+.turno-tarjeta {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  font-size: 0.85rem;
+  line-height: 1.3;
+  padding: 0.35rem 0.5rem;
+  margin-bottom: 0.3rem;
+  border: 1px solid var(--borde);
+  border-left: 4px solid var(--info);
+  border-radius: var(--radio-chico);
+  background: var(--blanco);
+  color: var(--texto);
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.turno-tarjeta small {
+  display: block;
+  color: var(--suave);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.turno-tarjeta:hover {
+  background: var(--violeta-tinte);
+}
+.turno-en_espera {
+  border-left-color: #c99a00;
+}
+.turno-en_atencion {
+  border-left-color: var(--violeta);
+}
+.turno-finalizado {
+  border-left-color: var(--ok);
+}
+.turno-ausente {
+  border-left-color: var(--error);
+}
+.turno-cancelado,
+.turno-reprogramado {
+  border-left-color: var(--borde-fuerte);
+  color: var(--suave);
+  text-decoration: line-through;
+}
+
+.grilla-semana {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.dia-semana {
+  background: var(--blanco);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  padding: 0.5rem;
+  min-height: 8rem;
+}
+.dia-semana.hoy {
+  border-color: var(--violeta);
+  box-shadow: inset 0 3px 0 var(--violeta);
+}
+.cabecera-dia {
+  display: block;
+  width: 100%;
+  font-weight: 600;
+  text-align: left;
+  margin-bottom: 0.4rem;
+  text-transform: capitalize;
+}
+.vacio-dia {
+  font-size: 0.85rem;
+  margin: 0;
+}
+
+.grilla-mes {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--borde);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  overflow: hidden;
+}
+.cabecera-mes {
+  background: var(--superficie-2);
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-align: center;
+  padding: 0.35rem;
+}
+.dia-mes {
+  background: var(--blanco);
+  min-height: 6.5rem;
+  padding: 0.3rem;
+}
+.dia-mes.fuera-de-mes {
+  background: var(--fondo);
+}
+.dia-mes.fuera-de-mes .numero-dia {
+  color: var(--suave);
+}
+.dia-mes.hoy .numero-dia {
+  background: var(--violeta);
+  color: var(--blanco);
+  border-radius: 999px;
+  padding: 0 0.45rem;
+}
+.numero-dia {
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin-bottom: 0.2rem;
+}
+.mas-turnos {
+  font-size: 0.8rem;
+}
+
+@media (max-width: 860px) {
+  .grilla-semana {
+    grid-template-columns: 1fr;
+  }
+  .dia-semana {
+    min-height: 0;
+  }
+  .dia-mes {
+    min-height: 4rem;
+  }
+  .dia-mes .turno-tarjeta small {
+    display: none;
+  }
+}
+
+/* Nuevo turno */
+.buscador {
+  position: relative;
+}
+.resultados-busqueda {
+  max-height: 14rem;
+  overflow: auto;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  margin-top: 0.3rem;
+}
+.horarios-libres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.3rem 0 1rem;
+}
+.chip-hora {
+  font: inherit;
+  font-size: 0.9rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--borde-fuerte);
+  background: var(--blanco);
+  color: var(--texto);
+  cursor: pointer;
+}
+.chip-hora:hover {
+  background: var(--violeta-tinte);
+}
+.chip-hora.elegido {
+  background: var(--violeta);
+  border-color: var(--violeta);
+  color: var(--blanco);
+}
+
+/* Detalle del turno */
+.encabezado-turno {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.9rem;
+  margin-bottom: 0.5rem;
+}
+.botones-turno {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+
+/* Configuración */
+.parametro {
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--borde);
+}
+.parametro:first-of-type {
+  border-top: none;
+}
+.fila-parametro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.4rem 0;
+}
+.fila-parametro input,
+.fila-parametro select {
+  width: auto;
+  min-width: 8rem;
+}
+.franja {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0.15rem 1rem 0.15rem 0;
+}
+.franja input[type='time'] {
+  width: auto;
+}
+.avisos-formulario {
+  scroll-margin-bottom: 6rem;
+}
+
+/* Etapa 6 · Historial clínico */
+.banner-emergencia {
+  border: 1px solid var(--error);
+  background: var(--error-fondo);
+  color: var(--error);
+  border-radius: var(--radio);
+  padding: 0.75rem 1rem;
+  margin: 0 0 1rem;
+}
+.filtros-historial {
+  align-items: flex-end;
+}
+.filtros-historial .campo {
+  margin: 0;
+  min-width: 10rem;
+}
+.filtros-historial .campo input {
+  min-width: 0;
+}
+.filtros-historial .casilla {
+  padding-bottom: 0.6rem;
+}
+.cronologia {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0 0 0 1.1rem;
+  border-left: 2px solid var(--borde);
+  display: grid;
+  gap: 0.25rem;
+}
+.item-cronologia {
+  position: relative;
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.6rem 0 0.9rem;
+  border-bottom: 1px solid var(--borde);
+}
+.item-cronologia::before {
+  content: '';
+  position: absolute;
+  left: calc(-1.1rem - 6px);
+  top: 1.05rem;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--violeta);
+  box-shadow: 0 0 0 3px var(--blanco);
+}
+.item-plan::before {
+  background: var(--celeste);
+}
+.cabecera-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.6rem;
+}
+.cabecera-item .etiqueta {
+  margin-top: 0;
+}
+.fecha-item {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.etiqueta-evolutiva {
+  background: var(--violeta-tinte);
+  color: var(--violeta-oscuro);
+}
+.etiqueta-informe {
+  background: var(--info-fondo);
+  color: var(--info);
+}
+.titulo-entrada {
+  font-size: 1rem;
+  margin: 0;
+}
+.texto-clinico {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+.adjuntos-entrada {
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.95rem;
+}
+.versiones {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+.versiones li {
+  border-bottom: 1px solid var(--borde);
+  padding-bottom: 0.75rem;
+}
+.objetivos {
+  margin: 0.5rem 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.3rem;
+}
+.objetivos li span {
+  margin-right: 0.5rem;
+}
+.objetivo-en_curso {
+  background: var(--info-fondo);
+  color: var(--info);
+}
+.objetivo-logrado {
+  background: var(--ok-fondo);
+  color: var(--ok);
+}
+.objetivo-suspendido {
+  background: var(--superficie-2);
+  color: var(--suave);
+}
+.fila-objetivo {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+.versiones-plan summary {
+  cursor: pointer;
+  color: var(--violeta);
+  font-weight: 600;
+}
+.evolutivas-turno {
+  margin-top: 0.5rem;
+}
+@media (max-width: 40rem) {
+  .fila-objetivo {
+    grid-template-columns: 1fr;
+  }
+}
+.acciones-inicio a.boton {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Etapa 7 · Alertas, asistencia y notificaciones */
+.boton.peligro {
+  background: var(--error);
+  border-color: var(--error);
+  color: var(--blanco);
+}
+.boton.peligro:hover:not(:disabled) {
+  background: #8a1f26;
+}
+.estado-riesgo {
+  margin-left: 0.6rem;
+  vertical-align: middle;
+  background: var(--error-fondo);
+  color: var(--error);
+}
+.indicadores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
+  gap: 0.75rem;
+  margin: 0 0 0.75rem;
+}
+.indicadores > div {
+  background: var(--superficie-2);
+  border-radius: var(--radio-grande);
+  padding: 0.75rem 1rem;
+}
+.indicadores dt {
+  font-size: 0.8rem;
+  color: var(--suave);
+}
+.indicadores dd {
+  margin: 0.2rem 0 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.fila-campos {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 0.75rem;
+}
+@media (max-width: 40rem) {
+  .fila-campos {
+    grid-template-columns: 1fr;
+  }
+}
+.form-gestion {
+  border-bottom: 1px solid var(--borde);
+  padding-bottom: 1rem;
+  margin-bottom: 1rem;
+}
+.lista-gestiones {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.lista-gestiones li {
+  border-left: 3px solid var(--violeta-logo);
+  padding: 0.25rem 0 0.25rem 0.75rem;
+}
+.gestion-encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  align-items: baseline;
+}
+.texto-libre {
+  margin: 0.25rem 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.campanita {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 999px;
+  color: var(--violeta);
+}
+.campanita:hover {
+  background: var(--violeta-tinte);
+}
+.campanita .contador {
+  position: absolute;
+  top: -0.1rem;
+  right: -0.25rem;
+  min-width: 1.15rem;
+  height: 1.15rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: var(--coral);
+  color: var(--texto);
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.15rem;
+  text-align: center;
+}
+.lista-notificaciones {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.notificacion {
+  display: grid;
+  gap: 0.2rem;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  background: var(--blanco);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-grande);
+  padding: 0.75rem 1rem;
+  cursor: pointer;
+}
+.notificacion:hover {
+  border-color: var(--borde-fuerte);
+}
+.no-leida .notificacion {
+  background: var(--violeta-tinte);
+}
+.notificacion-titulo {
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.notificacion-cuerpo {
+  color: var(--suave);
+}
+.punto {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 999px;
+  background: var(--violeta);
+  flex: none;
+}
+
+/* Etapa 8 · Equipos, organigrama, mensajes y avisos */
+.pestanas a {
+  padding: 0.5rem 0.9rem;
+  border-bottom: 3px solid transparent;
+  color: var(--suave);
+  text-decoration: none;
+}
+.pestanas a.activa {
+  border-bottom-color: var(--violeta);
+  color: var(--violeta);
+  font-weight: 600;
+}
+.contador-nav {
+  display: inline-block;
+  min-width: 1.15rem;
+  margin-left: 0.35rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: var(--coral);
+  color: var(--texto);
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.15rem;
+  text-align: center;
+}
+
+/* Árbol del organigrama (RF-63): conectores dibujados con bordes, sin bibliotecas. */
+.organigrama {
+  overflow-x: auto;
+  padding: 0.5rem 0 1rem;
+}
+.organigrama ul {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  margin: 0;
+  padding: 1.25rem 0 0;
+  list-style: none;
+}
+.organigrama > ul {
+  padding-top: 0;
+}
+.organigrama li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1.25rem 0.4rem 0;
+}
+.organigrama > ul > li {
+  padding-top: 0;
+}
+.organigrama li::before,
+.organigrama li::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 1.25rem;
+  border-top: 2px solid var(--borde-fuerte);
+}
+.organigrama li::before {
+  right: 50%;
+}
+.organigrama li::after {
+  left: 50%;
+  border-left: 2px solid var(--borde-fuerte);
+}
+.organigrama li:only-child::before,
+.organigrama li:only-child::after {
+  border-top: 0;
+}
+.organigrama li:first-child::before,
+.organigrama li:last-child::after {
+  border-top: 0;
+}
+.organigrama li:last-child::before {
+  border-right: 2px solid var(--borde-fuerte);
+}
+.organigrama li:last-child::after {
+  border-left: 0;
+}
+.organigrama > ul > li::before,
+.organigrama > ul > li::after {
+  display: none;
+}
+.organigrama ul ul::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: 1.25rem;
+  border-left: 2px solid var(--borde-fuerte);
+}
+.nodo {
+  display: flex;
+  flex-direction: column;
+  min-width: 9rem;
+  max-width: 14rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background: var(--blanco);
+  box-shadow: var(--sombra);
+  text-align: center;
+}
+.nodo small {
+  color: var(--suave);
+}
+.nodo-lider {
+  border-color: var(--violeta);
+  background: var(--violeta-tinte);
+}
+.organigrama-centro {
+  display: grid;
+  gap: 1rem;
+}
+.nivel-organigrama {
+  padding: 1rem;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-grande);
+  background: var(--superficie-2);
+}
+.nivel-organigrama h3 {
+  margin-top: 0;
+}
+.nivel-organigrama.aparte {
+  border-style: dashed;
+}
+.personas-nivel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+}
+.equipos-organigrama {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.equipo-organigrama {
+  flex: 1 1 18rem;
+  min-width: 0;
+  padding: 0.75rem;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background: var(--blanco);
+}
+.equipo-organigrama h4 {
+  margin: 0 0 0.5rem;
+  text-align: center;
+}
+.lista-acciones-equipo {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0;
+  list-style: none;
+}
+.tabla-integrantes input,
+.tabla-integrantes select {
+  width: 100%;
+  min-width: 8rem;
+}
+
+/* Mensajería (RF-64) */
+.mensajeria {
+  display: grid;
+  grid-template-columns: minmax(14rem, 20rem) 1fr;
+  gap: 1rem;
+  align-items: start;
+}
+.lista-conversaciones,
+.conversacion-abierta {
+  padding: 1rem;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-grande);
+  background: var(--blanco);
+  box-shadow: var(--sombra);
+}
+.lista-conversaciones ul {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.conversacion {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.1rem 0.5rem;
+  width: 100%;
+  padding: 0.5rem 0.6rem;
+  border: 0;
+  border-radius: var(--radio);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.conversacion:hover {
+  background: var(--superficie-2);
+}
+.conversacion.activa {
+  background: var(--violeta-tinte);
+}
+.conversacion small {
+  grid-column: 1 / -1;
+  color: var(--suave);
+}
+.conversacion .contador {
+  align-self: center;
+  min-width: 1.3rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: var(--coral);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: center;
+}
+.titulo-conversacion {
+  font-weight: 600;
+}
+.conversacion-abierta h2 {
+  margin-top: 0;
+}
+.hilo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-height: 55vh;
+  overflow-y: auto;
+  padding: 0.25rem;
+}
+.burbuja {
+  align-self: flex-start;
+  max-width: min(36rem, 85%);
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radio-grande) var(--radio-grande) var(--radio-grande) 0.2rem;
+  background: var(--superficie-2);
+}
+.burbuja.propia {
+  align-self: flex-end;
+  border-radius: var(--radio-grande) var(--radio-grande) 0.2rem var(--radio-grande);
+  background: var(--violeta-tinte);
+}
+.burbuja header {
+  font-size: 0.8rem;
+  color: var(--suave);
+}
+.burbuja p {
+  margin: 0.2rem 0 0;
+}
+.redactar {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+.redactar textarea {
+  width: 100%;
+  font: inherit;
+}
+.redactar .acciones-fila {
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* Avisos (RF-65) */
+.lista-avisos {
+  display: grid;
+  gap: 0.75rem;
+}
+.aviso {
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background: var(--blanco);
+}
+.aviso h3 {
+  margin: 0;
+}
+.aviso p {
+  margin: 0.5rem 0;
+}
+
+.volver-movil {
+  display: none;
+  margin-top: 0;
+}
+@media (max-width: 48rem) {
+  .volver-movil {
+    display: block;
+  }
+  .mensajeria {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mensajeria.con-abierta .lista-conversaciones {
+    display: none;
+  }
+}
+
+/* Etapa 9 · Panel y reportes (RF-70 a RF-74) */
+.filtros-reporte {
+  align-items: flex-end;
+}
+.filtros-reporte input[type='number'] {
+  flex: none;
+}
+.filtros-reporte select {
+  width: auto;
+  min-width: 11rem;
+}
+.periodos-rapidos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.boton.chico {
+  min-height: 2.25rem;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.9rem;
+}
+.boton.chico[aria-pressed='true'] {
+  background: var(--violeta-tinte);
+}
+.exportar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+th.numero,
+td.numero {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+tfoot th {
+  font-size: inherit;
+  letter-spacing: normal;
+  color: var(--texto);
+}
+tfoot th,
+tfoot td {
+  background: var(--superficie-2);
+  border-top: 2px solid var(--borde);
+}
+.barra-ocupacion {
+  display: block;
+  height: 0.3rem;
+  margin-top: 0.25rem;
+  background: var(--superficie-2);
+  border-radius: 999px;
+  overflow: hidden;
+}
+tfoot .barra-ocupacion {
+  display: none;
+}
+.barra-ocupacion > span {
+  display: block;
+  height: 100%;
+  background: var(--violeta);
+}
+.panel-rol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.panel-rol .tarjeta-seccion {
+  margin: 0;
+}
+.panel-rol ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.panel-rol li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid var(--borde);
+}
+.panel-rol li:last-child {
+  border-bottom: 0;
+}
+.panel-rol .cifra-panel {
+  font-size: 2rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+@media (max-width: 40rem) {
+  .exportar {
+    margin-left: 0;
+  }
+}
+
+/* Portal DAI · estado calculado del profesional (RN-D05) y documentación vencida (RN-D16) */
+.etiqueta.estado-dai {
+  vertical-align: middle;
+  margin-top: 0;
+}
+.etiqueta.estado-disponible {
+  background: var(--ok-fondo);
+  color: var(--ok);
+}
+.etiqueta.estado-parcial {
+  background: var(--info-fondo);
+  color: var(--info);
+}
+.etiqueta.estado-asignado {
+  background: var(--violeta-tinte);
+  color: var(--violeta-oscuro);
+}
+.etiqueta.estado-inactivo {
+  background: var(--superficie-2);
+  color: var(--suave);
+}
+.etiqueta.etiqueta-vencida {
+  background: var(--error-fondo);
+  color: var(--error);
+}
+.separador-matriz th {
+  text-align: left;
+  background: var(--violeta-tinte);
+  color: var(--violeta-oscuro);
+  font-size: 0.85rem;
+}
+/* Etiquetas dentro de una celda o un título: en su propio renglón o con aire, sin el espacio coloreado. */
+.tabla-contenedor td .etiqueta,
+.lista-simple .etiqueta {
+  display: inline-block;
+  margin-left: 0.35rem;
+}
+.tabla-contenedor td .etiqueta:first-of-type {
+  display: block;
+  width: fit-content;
+  margin-left: 0;
+}
+
+/* Fase 2 · D2: solicitudes y asignaciones */
+.tabla-contenedor td.motivos .etiqueta,
+.tabla-contenedor td.motivos .etiqueta:first-of-type {
+  display: inline-block;
+  margin: 0.1rem 0.3rem 0.1rem 0;
+}
+.etiqueta.motivo-si,
+.etiqueta.asignacion-activa,
+.etiqueta.prioridad-4,
+.etiqueta.prioridad-5 {
+  background: var(--ok-fondo);
+  color: var(--ok);
+}
+.etiqueta.motivo-no,
+.etiqueta.asignacion-cerrada {
+  background: var(--superficie-2);
+  color: var(--suave);
+}
+.etiqueta.etiqueta-advertencia,
+.etiqueta.prioridad-2 {
+  background: var(--aviso-fondo);
+  color: var(--aviso);
+}
+.etiqueta.asignacion-sin_cobertura,
+.etiqueta.prioridad-1 {
+  background: var(--error-fondo);
+  color: var(--error);
+}
+.etiqueta.prioridad-3 {
+  background: var(--info-fondo);
+  color: var(--info);
+}
+.fila-destacada td {
+  background: var(--violeta-tinte);
+}
+.texto-largo {
+  white-space: pre-wrap;
+}
+.ok-texto {
+  color: var(--ok);
+}
+.advertencias {
+  border: 1px solid var(--aviso);
+  background: var(--aviso-fondo);
+  border-radius: var(--radio);
+  padding: 0.75rem 1rem;
+  margin: 0.75rem 0;
+}
+.advertencias ul {
+  margin: 0.5rem 0;
+  padding-left: 1.1rem;
+}
+.advertencias li {
+  margin: 0.25rem 0;
+}
+.advertencias .etiqueta {
+  background: var(--blanco);
+}
+.lista-resultados {
+  list-style: none;
+  margin: 0.4rem 0 0;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  max-height: 12rem;
+  overflow-y: auto;
+}
+.lista-resultados li {
+  padding: 0.25rem 0;
+}
+.lista-resultados small {
+  color: var(--suave);
+}
+
+/* Fase 2 · D3: agenda y registro de acompañamientos */
+.etiqueta.jornada-realizada {
+  background: var(--ok-fondo);
+  color: var(--ok);
+}
+.etiqueta.jornada-ausencia,
+.etiqueta.jornada-vencida {
+  background: var(--aviso-fondo);
+  color: var(--aviso);
+}
+.etiqueta.jornada-sin-cobertura {
+  background: var(--error-fondo);
+  color: var(--error);
+}
+.etiqueta.jornada-cancelada {
+  background: var(--superficie-2);
+  color: var(--suave);
+}
+.etiqueta.jornada-suplente {
+  background: var(--info-fondo);
+  color: var(--info);
+}
+.etiqueta.jornada-programada {
+  background: var(--violeta-tinte);
+  color: var(--violeta-oscuro);
+}
+h1 .etiqueta {
+  vertical-align: middle;
+  margin-top: 0;
+}
+.agenda-filtros {
+  align-items: center;
+}
+.navegacion-agenda {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  margin-right: auto;
+}
+.navegacion-agenda strong {
+  margin-left: 0.4rem;
+}
+.agenda-semana {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.dia-agenda {
+  background: var(--blanco);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  padding: 0.5rem;
+  min-height: 8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.dia-agenda.hoy,
+.celda-mes.hoy {
+  border-color: var(--violeta);
+  box-shadow: inset 0 0 0 1px var(--violeta);
+}
+.dia-agenda h2 {
+  font-size: 0.9rem;
+  margin: 0;
+  text-transform: capitalize;
+}
+.tarjeta-jornada {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.45rem 0.55rem;
+  border-radius: var(--radio);
+  background: var(--superficie-2);
+  color: var(--texto);
+  text-decoration: none;
+  font-size: 0.85rem;
+}
+.tarjeta-jornada:hover,
+.tarjeta-jornada:focus-visible {
+  background: var(--violeta-tinte);
+}
+.tarjeta-jornada small {
+  color: var(--suave);
+}
+.lista-jornadas {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+.lista-jornadas li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.lista-jornadas .tarjeta-jornada {
+  flex: 1;
+  font-size: 0.95rem;
+  background: var(--blanco);
+  border: 1px solid var(--borde);
+}
+.agenda-mes {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.3rem;
+}
+.cabecera-mes {
+  font-size: 0.8rem;
+  color: var(--suave);
+  text-align: center;
+}
+.celda-mes {
+  background: var(--blanco);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-chico);
+  min-height: 5.5rem;
+  padding: 0.3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  overflow: hidden;
+}
+.celda-mes.fuera {
+  background: var(--superficie-2);
+  opacity: 0.7;
+}
+.chip-jornada {
+  font-size: 0.75rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: var(--violeta-tinte);
+  color: var(--violeta-oscuro);
+  border-radius: var(--radio-chico);
+  padding: 0.05rem 0.3rem;
+  text-decoration: none;
+}
+/* RNF-D01: botones grandes para registrar desde el celular */
+.botones-grandes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
+  gap: 0.6rem;
+  margin-bottom: 0.75rem;
+}
+.boton.grande {
+  min-height: 3.25rem;
+  font-size: 1.05rem;
+}
+.boton.grande[aria-pressed='true'] {
+  outline: 2px solid var(--violeta);
+}
+.form-en-linea {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+.form-en-linea .campo {
+  flex: 1;
+  min-width: min(14rem, 100%);
+}
+.lista-novedades {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+.lista-novedades li {
+  border-left: 3px solid var(--violeta-logo);
+  padding-left: 0.6rem;
+}
+.lista-novedades p {
+  margin: 0 0 0.2rem;
+  white-space: pre-wrap;
+}
+.lista-novedades small {
+  color: var(--suave);
+}
+@media (max-width: 860px) {
+  .agenda-semana {
+    grid-template-columns: 1fr;
+  }
+  .dia-agenda {
+    min-height: 0;
+  }
+  .celda-mes {
+    min-height: 3.5rem;
+  }
+  .chip-jornada {
+    display: none;
+  }
+  .lista-jornadas li {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+/* Fase 2 · D4: vista Hoy y sin conexión (RNF-D01, RNF-D02) */
+.boton.peligro {
+  background: var(--error);
+  border-color: var(--error);
+  color: var(--blanco);
+}
+.tarjeta-seccion.destacada {
+  border-color: var(--violeta);
+  box-shadow: inset 0 0 0 1px var(--violeta);
+}
+.aviso-sin-conexion {
+  background: var(--aviso-fondo);
+  color: var(--aviso);
+  padding: 0.55rem 1rem;
+  text-align: center;
+  font-size: 0.95rem;
+  border-bottom: 1px solid var(--borde);
+}
+.jornadas-hoy {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  gap: 0.9rem;
+  margin-bottom: 1.25rem;
+}
+.jornada-hoy {
+  background: var(--blanco);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-grande);
+  padding: 1rem;
+  box-shadow: var(--sombra);
+}
+.jornada-hoy header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.1rem;
+}
+.jornada-hoy header .etiqueta {
+  margin-top: 0;
+}
+.paciente-hoy {
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin: 0.5rem 0 0.1rem;
+}
+.jornada-hoy .ayuda {
+  margin: 0 0 0.25rem;
+}
+.jornada-hoy .botones-grandes {
+  margin: 0.75rem 0 0.5rem;
+}
+.etiqueta.jornada-guardada {
+  background: var(--info-fondo);
+  color: var(--info);
+}
+.enlace-otro {
+  font-size: 0.95rem;
+}
+
+/* Fase 2 · Mapa de DAI e instituciones (D-060) */
+.mapa-dai {
+  height: min(65vh, 40rem);
+  min-height: 20rem;
+  margin-bottom: 1.25rem;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-grande);
+  /* Los controles de Leaflet usan z-index altos: no tienen que tapar el menú ni los diálogos. */
+  isolation: isolate;
+}
+.eligiendo .mapa-dai {
+  cursor: crosshair;
+}
+.pin-mapa {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: #fff;
+  font:
+    700 0.85rem/1 Figtree,
+    sans-serif;
+  background: var(--color-pin);
+  border: 2px solid #fff;
+  border-radius: 50% 50% 50% 0;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 45%);
+  transform: rotate(-45deg);
+}
+.pin-mapa span {
+  transform: rotate(45deg);
+}
+.pin-mapa.pin-institucion {
+  border-radius: var(--radio-chico) var(--radio-chico) var(--radio-chico) 0;
+}
+.pin-mapa.pin-aprox {
+  border-style: dashed;
+}
+.pin-institucion,
+.ref-institucion {
+  --color-pin: var(--info);
+}
+.pin-disponible,
+.ref-disponible {
+  --color-pin: var(--ok);
+}
+.pin-parcial,
+.ref-parcial {
+  --color-pin: var(--aviso);
+}
+.pin-asignado,
+.ref-asignado {
+  --color-pin: var(--violeta);
+}
+.leyenda-mapa {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.25rem;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  list-style: none;
+  color: var(--suave);
+  font-size: 0.875rem;
+}
+.leyenda-mapa li::before {
+  content: '';
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-right: 0.4rem;
+  vertical-align: -0.05rem;
+  background: var(--color-pin, transparent);
+  border-radius: 50%;
+}
+.leyenda-mapa .ref-institucion::before {
+  border-radius: 2px;
+}
+.leyenda-mapa .ref-aprox::before {
+  border: 2px dashed var(--borde-fuerte);
+}
+.marcar-mapa {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: var(--info-fondo);
+  color: var(--info);
+  border-radius: var(--radio);
+}
+.marcar-mapa span {
+  flex: 1 1 16rem;
+}
+.globo-mapa {
+  display: grid;
+  gap: 0.25rem;
+  justify-items: start;
+  font:
+    0.9rem/1.4 Figtree,
+    sans-serif;
 }

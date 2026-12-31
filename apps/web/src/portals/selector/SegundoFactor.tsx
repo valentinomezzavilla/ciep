@@ -10,7 +10,7 @@ import { api, ErrorDeApi } from '../../shared/api/cliente';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { Alerta, Campo, Cargando, TarjetaCentrada } from '../../shared/ui/componentes';
 
-/** A10: verificación en dos pasos. Obligatoria para Administrador y Dirección. */
+/** A10: verificación en dos pasos. Obligatoria para los roles que la exigen (Roles) y para quien la activó. */
 export function SegundoFactor() {
   const { estado, sesion, cerrarSesion } = useAuth();
   if (estado === 'cargando') return <Cargando />;

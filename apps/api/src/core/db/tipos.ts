@@ -42,6 +42,70 @@ export interface AccesoUsuario {
   usuario_id: string;
 }
 
+export interface AccionEquipo {
+  accion: string;
+  actualizada_en: Generated<Timestamp>;
+  actualizada_por: string | null;
+  equipo_id: string;
+  permitida: boolean;
+}
+
+export interface Acompanamiento {
+  asignacion_id: string;
+  cancelado_en: Timestamp | null;
+  cancelado_por: string | null;
+  cobertura_financiador_id: string | null;
+  cobertura_financiador_nombre: string | null;
+  cobertura_numero_afiliado: string | null;
+  cobertura_paciente_id: string | null;
+  cobertura_plan: string | null;
+  cobertura_registrada_en: Timestamp | null;
+  cronograma_id: string;
+  estado: Generated<string>;
+  fecha: Timestamp;
+  fin: Timestamp;
+  generado_en: Generated<Timestamp>;
+  hora_dispositivo: Timestamp | null;
+  id: Generated<string>;
+  inicio: Timestamp;
+  llegada_en: Timestamp | null;
+  motivo_cancelacion: string | null;
+  motivo_resultado_cifrado: Buffer | null;
+  profesional_id: string;
+  registrado_en: Timestamp | null;
+  registrado_por: string | null;
+  registro_automatico: Generated<boolean>;
+  resultado: string | null;
+  salida_en: Timestamp | null;
+  sede_id: string | null;
+  sin_cobertura_motivo: string | null;
+  sin_conexion: Generated<boolean>;
+  suplente_en: Timestamp | null;
+  suplente_id: string | null;
+  suplente_por: string | null;
+  tipo_prestacion: string | null;
+  tramo_id: string;
+}
+
+export interface Adjunto {
+  archivado_en: Timestamp | null;
+  archivado_por: string | null;
+  categoria: string;
+  cifrado: Generated<boolean>;
+  contenido: Buffer | null;
+  entrada_id: string | null;
+  id: Generated<string>;
+  mime: string | null;
+  motivo_archivo: string | null;
+  nombre_archivo: string | null;
+  paciente_id: string;
+  registrado_en: Generated<Timestamp>;
+  registrado_por: string;
+  tamano: number | null;
+  texto: string | null;
+  titulo: string;
+}
+
 export interface Admision {
   creada_en: Generated<Timestamp>;
   espera_desde: Timestamp | null;
@@ -49,6 +113,35 @@ export interface Admision {
   id: Generated<string>;
   paciente_id: string;
   prioridad: Generated<number>;
+}
+
+export interface Alerta {
+  abierta_en: Generated<Timestamp>;
+  cerrada_en: Timestamp | null;
+  cerrada_por: string | null;
+  cierre: string | null;
+  estado: Generated<string>;
+  id: Generated<string>;
+  motivo_cierre: string | null;
+  paciente_id: string;
+  regla_id: string;
+  valor: number;
+}
+
+export interface AsignacionDai {
+  cerrada_en: Timestamp | null;
+  cerrada_por: string | null;
+  creada_en: Generated<Timestamp>;
+  creada_por: string | null;
+  desde: Timestamp;
+  estado: Generated<string>;
+  hasta: Timestamp | null;
+  id: Generated<string>;
+  institucion_id: string;
+  motivo_cierre: string | null;
+  paciente_id: string;
+  sede_id: string | null;
+  solicitud_id: string;
 }
 
 export interface AsignacionPaciente {
@@ -59,6 +152,17 @@ export interface AsignacionPaciente {
   paciente_id: string;
   profesional_id: string;
   responsable_id: string;
+}
+
+export interface Aviso {
+  archivado_en: Timestamp | null;
+  archivado_por: string | null;
+  autor_id: string;
+  creado_en: Generated<Timestamp>;
+  cuerpo: string;
+  equipo_id: string | null;
+  id: Generated<string>;
+  titulo: string;
 }
 
 export interface CambioEstadoAdmision {
@@ -109,19 +213,80 @@ export interface Configuracion {
 }
 
 export interface Consentimiento {
-  contenido: Buffer;
+  adjunto_id: string;
   desde: Timestamp;
   firmante_id: string;
   hasta: Timestamp | null;
   id: Generated<string>;
-  mime: string;
   motivo_revocacion: string | null;
-  nombre_adjunto: string;
   paciente_id: string;
   registrado_en: Generated<Timestamp>;
   registrado_por: string;
   revocado_en: Timestamp | null;
   tipo: string;
+}
+
+export interface Consultorio {
+  actualizado_en: Generated<Timestamp>;
+  capacidad: Generated<number>;
+  creado_en: Generated<Timestamp>;
+  estado: Generated<string>;
+  id: Generated<string>;
+  lugar_id: string;
+  nombre: string;
+  observaciones: string | null;
+  /**
+   * AD-10: reservado, sin lógica activa.
+   */
+  sede_id: string | null;
+  tipo: Generated<string>;
+}
+
+export interface ContactoInstitucion {
+  archivado_en: Timestamp | null;
+  archivado_por: string | null;
+  cargo: string | null;
+  correo: string | null;
+  creado_en: Generated<Timestamp>;
+  id: Generated<string>;
+  institucion_id: string;
+  nombre: string;
+  telefono: string | null;
+}
+
+export interface Conversacion {
+  creada_en: Generated<Timestamp>;
+  equipo_id: string | null;
+  id: Generated<string>;
+  tipo: string;
+  ultimo_mensaje_en: Timestamp | null;
+  usuario_a: string | null;
+  usuario_b: string | null;
+}
+
+export interface CorreccionAcompanamiento {
+  acompanamiento_id: string;
+  corregido_en: Generated<Timestamp>;
+  corregido_por: string;
+  id: Generated<string>;
+  motivo: string;
+  resultado_anterior: string | null;
+  resultado_nuevo: string;
+}
+
+export interface CronogramaAsignacion {
+  advertencias: Generated<string[]>;
+  anulada_en: Timestamp | null;
+  asignacion_id: string;
+  creado_en: Generated<Timestamp>;
+  creado_por: string | null;
+  dia_semana: number;
+  id: Generated<string>;
+  justificacion: string | null;
+  minuto_desde: number;
+  minuto_hasta: number;
+  vigente_desde: Timestamp;
+  vigente_hasta: Timestamp | null;
 }
 
 export interface Disponibilidad {
@@ -132,11 +297,57 @@ export interface Disponibilidad {
   profesional_id: string;
 }
 
+export interface DocumentoDai {
+  archivado_en: Timestamp | null;
+  archivado_por: string | null;
+  /**
+   * RN-D16: cuándo se avisó del vencimiento (un aviso por documento).
+   */
+  avisado_en: Timestamp | null;
+  cargado_en: Generated<Timestamp>;
+  cargado_por: string;
+  /**
+   * Cifrado con CLINICAL_ENCRYPTION_KEY (contexto documento_dai:<id>).
+   */
+  contenido: Buffer;
+  descripcion: string;
+  id: Generated<string>;
+  mime: string;
+  motivo_archivo: string | null;
+  nombre_archivo: string;
+  profesional_id: string;
+  tamano: number;
+  tipo: string;
+  vence_el: Timestamp | null;
+}
+
+export interface EntradaClinica {
+  actualizada_en: Generated<Timestamp>;
+  archivada_en: Timestamp | null;
+  archivada_por: string | null;
+  creada_en: Generated<Timestamp>;
+  creada_por: string;
+  especialidad_id: string | null;
+  fecha: Timestamp;
+  id: Generated<string>;
+  motivo_archivo: string | null;
+  paciente_id: string;
+  profesional_id: string;
+  tipo: string;
+  turno_id: string | null;
+  version_actual: Generated<number>;
+}
+
 export interface Equipo {
+  actualizado_en: Generated<Timestamp>;
+  archivado_en: Timestamp | null;
   creado_en: Generated<Timestamp>;
   creado_por: string;
+  descripcion: string | null;
+  estado: Generated<string>;
   id: Generated<string>;
   nombre: string;
+  tipo: Generated<string>;
 }
 
 export interface Especialidad {
@@ -174,9 +385,46 @@ export interface Financiador {
   tipo: string;
 }
 
+export interface GestionAlerta {
+  alerta_id: string;
+  id: string;
+  medio: string;
+  realizada_en: Timestamp;
+  registrada_en: Generated<Timestamp>;
+  registrada_por: string;
+  resultado: Buffer;
+}
+
+export interface Institucion {
+  actualizada_en: Generated<Timestamp>;
+  archivada_en: Timestamp | null;
+  archivada_por: string | null;
+  creada_en: Generated<Timestamp>;
+  creada_por: string | null;
+  creada_por_migracion: Generated<boolean>;
+  domicilio: string | null;
+  id: Generated<string>;
+  motivo_archivo: string | null;
+  nombre: string;
+  observaciones: string | null;
+  tipo: Generated<string>;
+  zona_id: string | null;
+}
+
 export interface IntegranteEquipo {
+  cargo: string | null;
+  desde: Generated<Timestamp>;
   equipo_id: string;
+  es_lider: Generated<boolean>;
+  hasta: Timestamp | null;
   profesional_id: string;
+  superior_id: string | null;
+}
+
+export interface LecturaConversacion {
+  conversacion_id: string;
+  leido_hasta: Timestamp;
+  usuario_id: string;
 }
 
 export interface Licencia {
@@ -192,15 +440,78 @@ export interface Licencia {
   tipo: string;
 }
 
+export interface Lugar {
+  activo: Generated<boolean>;
+  creado_en: Generated<Timestamp>;
+  direccion: string | null;
+  id: Generated<string>;
+  nombre: string;
+  /**
+   * AD-10: reservado, sin lógica activa.
+   */
+  sede_id: string | null;
+  tipo: string;
+}
+
+export interface Mensaje {
+  autor_id: string;
+  conversacion_id: string;
+  creado_en: Generated<Timestamp>;
+  id: string;
+  texto: Buffer;
+}
+
+export interface Notificacion {
+  canal: Generated<string>;
+  clave_idempotencia: string;
+  contacto_externo: string | null;
+  creada_en: Generated<Timestamp>;
+  cuerpo: string | null;
+  enlace: string | null;
+  enviada_en: Timestamp | null;
+  estado: Generated<string>;
+  id: Generated<string>;
+  intentos: Generated<number>;
+  leida_en: Timestamp | null;
+  paciente_id: string | null;
+  proximo_intento_en: Generated<Timestamp>;
+  recurso: string | null;
+  recurso_id: string | null;
+  tipo: string;
+  titulo: string;
+  ultimo_error: string | null;
+  usuario_id: string | null;
+}
+
+export interface NovedadAcompanamiento {
+  acompanamiento_id: string;
+  autor_id: string;
+  creada_en: Generated<Timestamp>;
+  id: Generated<string>;
+  texto_cifrado: Buffer;
+}
+
+export interface OcupacionProfesional {
+  id: Generated<string>;
+  origen: string;
+  origen_id: string;
+  profesional_id: string;
+  rango: string;
+}
+
 export interface Paciente {
   actualizado_en: Generated<Timestamp>;
   archivado_en: Timestamp | null;
   archivado_por: string | null;
   creado_en: Generated<Timestamp>;
   /**
-   * RF-22: texto libre. La Fase 2 (DAI) lo reemplaza por una institución del catálogo sin romper este campo.
+   * RF-22: texto libre de la Fase 1. Desde la Fase 2 queda de solo lectura como registro del valor original migrado a institucion_id.
    */
   institucion_educativa: string | null;
+  /**
+   * Fase 2 (AD-D08): institución registrada. Reemplaza al texto de RF-22.
+   */
+  institucion_id: string | null;
   motivo_archivo: string | null;
   /**
    * Observaciones ADMINISTRATIVAS. Lo clínico vive en el historial (Etapa 6), nunca acá.
@@ -208,6 +519,21 @@ export interface Paciente {
   observaciones: string | null;
   persona_id: string;
   sede_id: string | null;
+}
+
+export interface PerfilDai {
+  actualizado_en: Generated<Timestamp>;
+  archivado_en: Timestamp | null;
+  archivado_por: string | null;
+  creado_en: Generated<Timestamp>;
+  experiencia: string | null;
+  experiencia_anios: number | null;
+  formacion: string | null;
+  motivo_archivo: string | null;
+  observaciones: string | null;
+  profesional_id: string;
+  radio_km: number | null;
+  titulo: string | null;
 }
 
 export interface Permiso {
@@ -238,9 +564,20 @@ export interface Pgmigrations {
 
 export interface PlanInicialAdmision {
   admision_id: string;
-  contenido: string;
+  contenido: string | null;
+  migrado_en: Timestamp | null;
   registrado_en: Generated<Timestamp>;
   registrado_por: string;
+}
+
+export interface PlanTerapeutico {
+  actualizado_en: Generated<Timestamp>;
+  creado_en: Generated<Timestamp>;
+  creado_por: string;
+  fecha_revision: Timestamp | null;
+  id: Generated<string>;
+  paciente_id: string;
+  version_actual: Generated<number>;
 }
 
 export interface Portal {
@@ -274,6 +611,28 @@ export interface ProfesionalEspecialidad {
   profesional_id: string;
 }
 
+export interface ReglaAlerta {
+  activa: Generated<boolean>;
+  actualizada_en: Generated<Timestamp>;
+  actualizada_por: string | null;
+  creada_en: Generated<Timestamp>;
+  creada_por: string | null;
+  cuenta_ausencias_con_aviso: Generated<boolean>;
+  id: Generated<string>;
+  nombre: string;
+  tipo: string;
+  umbral: number;
+}
+
+export interface RequisitoInstitucion {
+  archivado_en: Timestamp | null;
+  archivado_por: string | null;
+  creado_en: Generated<Timestamp>;
+  descripcion: string;
+  id: Generated<string>;
+  institucion_id: string;
+}
+
 export interface Rol {
   activo: Generated<boolean>;
   codigo: string;
@@ -283,7 +642,7 @@ export interface Rol {
   id: Generated<string>;
   nombre: string;
   /**
-   * A10: TOTP obligatorio. Se hace cumplir desde la Etapa 2.
+   * A10: TOTP obligatorio. Opcional por rol desde D-053 y D-059; se exige desde Roles.
    */
   requiere_2fa: Generated<boolean>;
 }
@@ -292,6 +651,14 @@ export interface RolPermiso {
   alcance: string;
   permiso_id: string;
   rol_id: string;
+}
+
+export interface SerieTurnos {
+  creada_en: Generated<Timestamp>;
+  creada_por: string;
+  fecha_fin: Timestamp;
+  frecuencia_semanas: number;
+  id: Generated<string>;
 }
 
 export interface Sesion {
@@ -307,6 +674,127 @@ export interface Sesion {
   ultima_actividad_en: Generated<Timestamp>;
   user_agent: string | null;
   usuario_id: string;
+}
+
+export interface SolicitudAcompanamiento {
+  actualizada_en: Generated<Timestamp>;
+  cancelada_en: Timestamp | null;
+  cancelada_por: string | null;
+  creada_en: Generated<Timestamp>;
+  creada_por: string | null;
+  especialidad_id: string | null;
+  estado: Generated<string>;
+  franjas_pedidas: Generated<Json>;
+  id: Generated<string>;
+  institucion_id: string;
+  motivo_cancelacion: string | null;
+  necesidad_cifrada: Buffer;
+  origen: string;
+  paciente_id: string;
+  prioridad: Generated<number>;
+  recibida_el: Timestamp;
+  sede_id: string | null;
+}
+
+export interface TareaDiaria {
+  fecha: Timestamp;
+  iniciada_en: Generated<Timestamp>;
+  tarea: string;
+  terminada_en: Timestamp | null;
+}
+
+export interface TipoTurno {
+  activo: Generated<boolean>;
+  codigo: string;
+  creado_en: Generated<Timestamp>;
+  cupo_maximo: number | null;
+  duracion_minutos: number;
+  es_evaluacion: Generated<boolean>;
+  es_sistema: Generated<boolean>;
+  grupal: Generated<boolean>;
+  id: Generated<string>;
+  nombre: string;
+}
+
+export interface TramoAsignacion {
+  advertencias: Generated<string[]>;
+  asignacion_id: string;
+  cerrado_por: string | null;
+  creado_en: Generated<Timestamp>;
+  creado_por: string | null;
+  desde: Timestamp;
+  hasta: Timestamp | null;
+  id: Generated<string>;
+  justificacion: string | null;
+  motivo_fin: string | null;
+  motivo_inicio: string;
+  profesional_id: string;
+}
+
+export interface Turno {
+  actualizado_en: Generated<Timestamp>;
+  admision_id: string | null;
+  cambio_en: Timestamp | null;
+  cambio_por: string | null;
+  consultorio_id: string | null;
+  creado_en: Generated<Timestamp>;
+  creado_por: string;
+  /**
+   * RF-46 / D-046: enlace de la videollamada (Google Meet). Sin nombres de pacientes.
+   */
+  enlace: string | null;
+  especialidad_id: string | null;
+  estado: Generated<string>;
+  fin: Timestamp;
+  finalizado_en: Timestamp | null;
+  id: Generated<string>;
+  iniciado_en: Timestamp | null;
+  inicio: Timestamp;
+  modalidad: string;
+  motivo_cambio: string | null;
+  observaciones: string | null;
+  origen_cancelacion: string | null;
+  profesional_atendio_id: string | null;
+  profesional_id: string;
+  reprogramado_desde: string | null;
+  /**
+   * AD-10: reservado, sin lógica activa.
+   */
+  sede_id: string | null;
+  serie_id: string | null;
+  tipo_turno_id: string;
+}
+
+export interface TurnoParticipante {
+  agregado_en: Generated<Timestamp>;
+  agregado_por: string;
+  asistencia: string | null;
+  asistencia_en: Timestamp | null;
+  asistencia_por: string | null;
+  cobertura_financiador_id: string | null;
+  cobertura_financiador_nombre: string | null;
+  cobertura_numero_afiliado: string | null;
+  cobertura_paciente_id: string | null;
+  cobertura_plan: string | null;
+  cobertura_registrada_en: Timestamp | null;
+  estado: Generated<string>;
+  llegada_en: Timestamp | null;
+  motivo_quitado: string | null;
+  paciente_id: string;
+  rango: string;
+  turno_id: string;
+  vigente: boolean;
+}
+
+export interface UbicacionMapa {
+  actualizada_en: Generated<Timestamp>;
+  direccion: string;
+  id: Generated<string>;
+  institucion_id: string | null;
+  latitud: number | null;
+  longitud: number | null;
+  precision_punto: string;
+  profesional_id: string | null;
 }
 
 export interface Usuario {
@@ -334,6 +822,26 @@ export interface UsuarioTotp {
   usuario_id: string;
 }
 
+export interface VersionEntrada {
+  autor_id: string;
+  contenido: Buffer;
+  creada_en: Generated<Timestamp>;
+  entrada_id: string;
+  motivo: string | null;
+  numero: number;
+}
+
+export interface VersionPlan {
+  admision_id: string | null;
+  autor_id: string;
+  contenido: Buffer;
+  creada_en: Generated<Timestamp>;
+  fecha_revision: Timestamp | null;
+  motivo: string | null;
+  numero: number;
+  plan_id: string;
+}
+
 export interface VinculoPaciente {
   accede_portal: Generated<boolean>;
   actualizado_en: Generated<Timestamp>;
@@ -349,36 +857,85 @@ export interface VinculoPaciente {
   tipo_vinculo: string;
 }
 
+export interface Zona {
+  activa: Generated<boolean>;
+  creada_en: Generated<Timestamp>;
+  id: Generated<string>;
+  nombre: string;
+}
+
+export interface ZonaDai {
+  profesional_id: string;
+  zona_id: string;
+}
+
 export interface DB {
   acceso_emergencia: AccesoEmergencia;
   acceso_usuario: AccesoUsuario;
+  accion_equipo: AccionEquipo;
+  acompanamiento: Acompanamiento;
+  adjunto: Adjunto;
   admision: Admision;
+  alerta: Alerta;
+  asignacion_dai: AsignacionDai;
   asignacion_paciente: AsignacionPaciente;
+  aviso: Aviso;
   cambio_estado_admision: CambioEstadoAdmision;
   cobertura_paciente: CoberturaPaciente;
   codigo_recuperacion: CodigoRecuperacion;
   codigo_respaldo_2fa: CodigoRespaldo2fa;
   configuracion: Configuracion;
   consentimiento: Consentimiento;
+  consultorio: Consultorio;
+  contacto_institucion: ContactoInstitucion;
+  conversacion: Conversacion;
+  correccion_acompanamiento: CorreccionAcompanamiento;
+  cronograma_asignacion: CronogramaAsignacion;
   disponibilidad: Disponibilidad;
+  documento_dai: DocumentoDai;
+  entrada_clinica: EntradaClinica;
   equipo: Equipo;
   especialidad: Especialidad;
   evento_auditoria: EventoAuditoria;
   financiador: Financiador;
+  gestion_alerta: GestionAlerta;
+  institucion: Institucion;
   integrante_equipo: IntegranteEquipo;
+  lectura_conversacion: LecturaConversacion;
   licencia: Licencia;
+  lugar: Lugar;
+  mensaje: Mensaje;
+  notificacion: Notificacion;
+  novedad_acompanamiento: NovedadAcompanamiento;
+  ocupacion_profesional: OcupacionProfesional;
   paciente: Paciente;
+  perfil_dai: PerfilDai;
   permiso: Permiso;
   persona: Persona;
   pgmigrations: Pgmigrations;
   plan_inicial_admision: PlanInicialAdmision;
+  plan_terapeutico: PlanTerapeutico;
   portal: Portal;
   profesional: Profesional;
   profesional_especialidad: ProfesionalEspecialidad;
+  regla_alerta: ReglaAlerta;
+  requisito_institucion: RequisitoInstitucion;
   rol: Rol;
   rol_permiso: RolPermiso;
+  serie_turnos: SerieTurnos;
   sesion: Sesion;
+  solicitud_acompanamiento: SolicitudAcompanamiento;
+  tarea_diaria: TareaDiaria;
+  tipo_turno: TipoTurno;
+  tramo_asignacion: TramoAsignacion;
+  turno: Turno;
+  turno_participante: TurnoParticipante;
+  ubicacion_mapa: UbicacionMapa;
   usuario: Usuario;
   usuario_totp: UsuarioTotp;
+  version_entrada: VersionEntrada;
+  version_plan: VersionPlan;
   vinculo_paciente: VinculoPaciente;
+  zona: Zona;
+  zona_dai: ZonaDai;
 }

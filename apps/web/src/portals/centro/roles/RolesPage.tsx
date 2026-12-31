@@ -9,7 +9,7 @@ import {
   type RecursoDelCatalogo,
   type RolDetalle,
 } from '@ciep/shared';
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent, Fragment } from 'react';
 import { api, ErrorDeApi } from '../../../shared/api/cliente';
 import { useAuth } from '../../../shared/auth/AuthContext';
 import { Alerta, Campo, Cargando } from '../../../shared/ui/componentes';
@@ -20,9 +20,6 @@ const ETIQUETA_ACCION: Record<Accion, string> = {
   editar: 'Editar',
   archivar: 'Archivar',
 };
-
-/** Roles que siempre exigen el segundo factor (A10): la casilla queda fija. */
-const ROLES_CON_2FA_FIJO = ['ADMINISTRADOR', 'DIRECCION'];
 
 /** RF-06: roles editables con permisos por recurso y acción (sección 11 de la doc, ajuste A1). */
 export function RolesPage() {
@@ -199,8 +196,6 @@ function DialogoRol({ rol, catalogo, soloLectura, alCerrar, alGuardado }: PropsD
   const [guardando, setGuardando] = useState(false);
   const [tocoClinico, setTocoClinico] = useState(false);
 
-  const fijo2fa = rol ? ROLES_CON_2FA_FIJO.includes(rol.codigo) : false;
-
   useEffect(() => {
     ref.current?.showModal();
   }, []);
@@ -273,11 +268,10 @@ function DialogoRol({ rol, catalogo, soloLectura, alCerrar, alGuardado }: PropsD
           <input
             type="checkbox"
             checked={requiere2fa}
-            disabled={soloLectura || fijo2fa}
+            disabled={soloLectura}
             onChange={(e) => setRequiere2fa(e.target.checked)}
           />
           Exigir verificación en dos pasos
-          {fijo2fa && <em className="etiqueta"> obligatorio para este rol (A10)</em>}
         </label>
 
         <h3>Permisos</h3>
@@ -303,31 +297,41 @@ function DialogoRol({ rol, catalogo, soloLectura, alCerrar, alGuardado }: PropsD
               </tr>
             </thead>
             <tbody>
-              {catalogo.map((r) => (
-                <tr key={r.recurso} className={r.clinico ? 'fila-clinica' : undefined}>
-                  <th scope="row">
-                    {r.etiqueta}
-                    {r.clinico && <em className="etiqueta"> clínico</em>}
-                  </th>
-                  {ACCIONES.map((a) => (
-                    <td key={a}>
-                      {r.acciones.includes(a) ? (
-                        <select
-                          aria-label={`${r.etiqueta}: ${ETIQUETA_ACCION[a]}`}
-                          value={matriz[clave(r.recurso, a)] ?? ''}
-                          disabled={soloLectura}
-                          onChange={(e) => cambiar(r, a, e.target.value as Alcance | '')}
-                        >
-                          <option value="">—</option>
-                          <option value="todos">Todos</option>
-                          <option value="propio">Propio</option>
-                        </select>
-                      ) : (
-                        <span aria-hidden="true">·</span>
-                      )}
-                    </td>
-                  ))}
-                </tr>
+              {catalogo.map((r, i) => (
+                <Fragment key={r.recurso}>
+                  {/* Fase 2: los recursos del portal DAI van agrupados al final de la matriz. */}
+                  {r.portal === 'DAI' && catalogo[i - 1]?.portal !== 'DAI' && (
+                    <tr className="separador-matriz">
+                      <th scope="rowgroup" colSpan={ACCIONES.length + 1}>
+                        Portal DAI
+                      </th>
+                    </tr>
+                  )}
+                  <tr className={r.clinico ? 'fila-clinica' : undefined}>
+                    <th scope="row">
+                      {r.etiqueta}
+                      {r.clinico && <em className="etiqueta"> clínico</em>}
+                    </th>
+                    {ACCIONES.map((a) => (
+                      <td key={a}>
+                        {r.acciones.includes(a) ? (
+                          <select
+                            aria-label={`${r.etiqueta}: ${ETIQUETA_ACCION[a]}`}
+                            value={matriz[clave(r.recurso, a)] ?? ''}
+                            disabled={soloLectura}
+                            onChange={(e) => cambiar(r, a, e.target.value as Alcance | '')}
+                          >
+                            <option value="">—</option>
+                            <option value="todos">Todos</option>
+                            <option value="propio">Propio</option>
+                          </select>
+                        ) : (
+                          <span aria-hidden="true">·</span>
+                        )}
+                      </td>
+                    ))}
+                  </tr>
+                </Fragment>
               ))}
             </tbody>
           </table>

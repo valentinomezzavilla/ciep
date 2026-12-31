@@ -1,3 +1,4 @@
+import { exigirInstitucionActiva } from '../instituciones/instituciones.service';
 import {
   EDAD_MAYORIA,
   type ActualizarPacienteInput,
@@ -102,6 +103,7 @@ export async function obtenerPaciente(db: Db, id: string): Promise<PacienteDetal
     .select([
       ...COLUMNAS_PERSONA,
       'paciente.institucion_educativa',
+      'paciente.institucion_id',
       'paciente.observaciones',
       'paciente.archivado_en',
       'paciente.motivo_archivo',
@@ -115,12 +117,26 @@ export async function obtenerPaciente(db: Db, id: string): Promise<PacienteDetal
     .where('paciente.persona_id', '=', id)
     .executeTakeFirst();
   if (!fila) throw noEncontrado('No se encontró el paciente');
-  const [vinculos, coberturas] = await Promise.all([
+  const [vinculos, coberturas, institucion] = await Promise.all([
     listarVinculos(db, id),
     listarCoberturas(db, id),
+    fila.institucion_id
+      ? db
+          .selectFrom('institucion')
+          .select(['id', 'nombre', 'archivada_en'])
+          .where('id', '=', fila.institucion_id)
+          .executeTakeFirst()
+      : undefined,
   ]);
   return {
     datos: aPersonaDatos(fila),
+    institucion: institucion
+      ? {
+          id: institucion.id,
+          nombre: institucion.nombre,
+          archivada: institucion.archivada_en !== null,
+        }
+      : null,
     institucionEducativa: fila.institucion_educativa,
     observaciones: fila.observaciones,
     archivado: fila.archivado_en !== null,
@@ -154,13 +170,14 @@ export async function crearPaciente(
       );
     }
   }
+  if (datos.institucionId) await exigirInstitucionActiva(db, datos.institucionId);
   const id = await db.transaction().execute(async (trx) => {
     const personaId = await crearPersona(trx, datos);
     await trx
       .insertInto('paciente')
       .values({
         persona_id: personaId,
-        institucion_educativa: datos.institucionEducativa ?? null,
+        institucion_id: datos.institucionId ?? null,
         observaciones: datos.observaciones ?? null,
       })
       .execute();
@@ -184,6 +201,7 @@ export async function actualizarPaciente(
   actor: Actor,
 ): Promise<PacienteDetalle> {
   await exigirPacienteActivo(db, id);
+  if (cambios.institucionId) await exigirInstitucionActiva(db, cambios.institucionId);
   await db.transaction().execute(async (trx) => {
     const cambiosPersona: CambiosPersona = {};
     for (const c of CAMPOS_PERSONA) {
@@ -191,13 +209,12 @@ export async function actualizarPaciente(
       if (v !== undefined) cambiosPersona[c] = v as string | null;
     }
     await actualizarPersona(trx, id, cambiosPersona);
-    if (cambios.institucionEducativa !== undefined || cambios.observaciones !== undefined) {
+    if (cambios.institucionId !== undefined || cambios.observaciones !== undefined) {
       await trx
         .updateTable('paciente')
         .set({
-          ...(cambios.institucionEducativa !== undefined && {
-            institucion_educativa: cambios.institucionEducativa,
-          }),
+          // El texto de la Fase 1 (institucion_educativa) queda de solo lectura (AD-D08).
+          ...(cambios.institucionId !== undefined && { institucion_id: cambios.institucionId }),
           ...(cambios.observaciones !== undefined && { observaciones: cambios.observaciones }),
           actualizado_en: sql<Date>`now()`,
         })

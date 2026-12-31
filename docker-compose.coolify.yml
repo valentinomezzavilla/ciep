@@ -1,0 +1,126 @@
+# Producción con Coolify (D-052). Guía: docs/COOLIFY.md.
+# Coolify lo despliega como "Docker Compose" desde el repositorio y pone su proxy adelante (HTTPS,
+# certificado y dominio). Diferencias con docker-compose.prod.yml:
+# - `web` no publica puertos: Caddy sirve HTTP en :80 y Coolify le asigna el dominio.
+# - La API cuenta dos saltos de proxy (el de Coolify y Caddy) para auditar la IP real.
+# - `respaldo` queda corriendo sin hacer nada; el respaldo lo dispara una tarea programada de Coolify.
+# Las variables se cargan en Coolify (Environment Variables), nunca en el repositorio.
+
+x-db-dueno: &db-dueno
+  MIGRATION_DATABASE_URL: postgres://${POSTGRES_USER:?Falta POSTGRES_USER}:${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-ciep}
+
+# Logs de los contenedores con tope de tamaño, para que no llenen el disco (A11).
+x-logs: &logs
+  driver: json-file
+  options: { max-size: '10m', max-file: '5' }
+
+services:
+  db:
+    logging: *logs
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-ciep}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB:-ciep}']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  # Migraciones, usuario de la API y cifrado de legado: corre y termina en cada despliegue.
+  migrate:
+    logging: *logs
+    build: { context: ., target: herramientas }
+    restart: 'no'
+    exclude_from_hc: true
+    environment:
+      <<: *db-dueno
+      APP_DB_USER: ${APP_DB_USER:-ciep_api}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Falta APP_DB_PASSWORD}
+      CLINICAL_ENCRYPTION_KEY: ${CLINICAL_ENCRYPTION_KEY:?Falta CLINICAL_ENCRYPTION_KEY}
+      APP_URL: https://${DOMINIO:?Falta DOMINIO}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Primer Administrador, desde la terminal de Coolify en este contenedor:
+  #   node apps/api/dist/crear-administrador.js --correo … --nombre … --apellido …
+  api:
+    logging: *logs
+    build: { context: ., target: api }
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      API_PORT: 3000
+      DATABASE_URL: postgres://${APP_DB_USER:-ciep_api}:${APP_DB_PASSWORD}@db:5432/${POSTGRES_DB:-ciep}
+      APP_URL: https://${DOMINIO}
+      # Proxy de Coolify + Caddy: dos saltos (IP real del usuario en la auditoría y el límite de intentos).
+      TRUST_PROXY: ${TRUST_PROXY:-2}
+      SESSION_IDLE_MINUTES: ${SESSION_IDLE_MINUTES:-30}
+      SESSION_ABSOLUTE_HOURS: ${SESSION_ABSOLUTE_HOURS:-12}
+      LOGIN_MAX_ATTEMPTS: ${LOGIN_MAX_ATTEMPTS:-5}
+      LOGIN_LOCK_MINUTES: ${LOGIN_LOCK_MINUTES:-15}
+      TOTP_ENCRYPTION_KEY: ${TOTP_ENCRYPTION_KEY:?Falta TOTP_ENCRYPTION_KEY}
+      TOTP_ISSUER: ${TOTP_ISSUER:-CIEP}
+      CLINICAL_ENCRYPTION_KEY: ${CLINICAL_ENCRYPTION_KEY}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-CIEP <no-responder@ciep.invalid>}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  # Frontend y proxy hacia la API. En Coolify: "Domains for web" = https://<dominio> (puerto 80).
+  web:
+    logging: *logs
+    build: { context: ., target: web }
+    restart: unless-stopped
+    expose:
+      - '80'
+    environment:
+      SITIO: ':80'
+      # Sin uso con SITIO=:80 (no se piden certificados), pero el Caddyfile lo nombra.
+      CORREO_ACME: sin-uso@ciep.invalid
+    depends_on:
+      api:
+        condition: service_healthy
+
+  # Respaldo cifrado (RNF-08). Queda esperando; Coolify lo corre con una tarea programada:
+  #   comando `respaldo.sh`, contenedor `respaldo`, frecuencia `15 3,13 * * *` (docs/COOLIFY.md).
+  respaldo:
+    logging: *logs
+    build: infra/backup
+    restart: unless-stopped
+    init: true
+    entrypoint: ['sleep', 'infinity']
+    environment:
+      PGHOST: db
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB:-ciep}
+      RESPALDO_AGE_DESTINATARIO: ${RESPALDO_AGE_DESTINATARIO:?Falta RESPALDO_AGE_DESTINATARIO}
+      RESPALDO_REMOTO: ${RESPALDO_REMOTO:-}
+      RESPALDO_DIAS_LOCAL: ${RESPALDO_DIAS_LOCAL:-7}
+      RESPALDO_PING_URL: ${RESPALDO_PING_URL:-}
+      RCLONE_CONFIG_REMOTO_TYPE: s3
+      RCLONE_CONFIG_REMOTO_PROVIDER: ${RESPALDO_S3_PROVEEDOR:-Other}
+      RCLONE_CONFIG_REMOTO_ENDPOINT: ${RESPALDO_S3_ENDPOINT:-}
+      RCLONE_CONFIG_REMOTO_REGION: ${RESPALDO_S3_REGION:-}
+      RCLONE_CONFIG_REMOTO_ACCESS_KEY_ID: ${RESPALDO_S3_ACCESS_KEY:-}
+      RCLONE_CONFIG_REMOTO_SECRET_ACCESS_KEY: ${RESPALDO_S3_SECRET_KEY:-}
+      RCLONE_CONFIG_REMOTO_NO_CHECK_BUCKET: 'true'
+    volumes:
+      - respaldos:/respaldos
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  respaldos:

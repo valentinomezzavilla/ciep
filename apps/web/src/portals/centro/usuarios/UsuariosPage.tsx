@@ -14,6 +14,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { api, ErrorDeApi } from '../../../shared/api/cliente';
 import { useAuth } from '../../../shared/auth/AuthContext';
 import { Alerta, Campo, Cargando } from '../../../shared/ui/componentes';
+import { DialogoConfirmar } from '../../../shared/ui/Dialogo';
 
 const ETIQUETA_ESTADO: Record<string, string> = {
   ACTIVO: 'Activo',
@@ -34,6 +35,13 @@ export function UsuariosPage() {
   const [roles, setRoles] = useState<RolCatalogo[]>([]);
   const [nuevo, setNuevo] = useState(false);
   const [editando, setEditando] = useState<UsuarioListado | null>(null);
+  const [confirmar, setConfirmar] = useState<{
+    titulo: string;
+    texto: string;
+    boton: string;
+    ruta: string;
+    listo: string;
+  } | null>(null);
 
   const puedeCrear = puede(PORTALES.CENTRO, RECURSOS.USUARIOS, 'crear');
   const puedeEditar = puede(PORTALES.CENTRO, RECURSOS.USUARIOS, 'editar');
@@ -205,17 +213,16 @@ export function UsuariosPage() {
                         {puedeEditar && u.segundoFactorActivo && !esYo && (
                           <button
                             className="enlace"
-                            onClick={() => {
-                              if (
-                                window.confirm(
-                                  `¿Reiniciar la verificación en dos pasos de ${u.nombre} ${u.apellido}? Se cierran sus sesiones y tendrá que activarla de nuevo al ingresar.`,
-                                )
-                              ) {
-                                void accion('Verificación en dos pasos reiniciada.', () =>
-                                  api('POST', `/usuarios/${u.id}/reiniciar-2fa`),
-                                );
-                              }
-                            }}
+                            onClick={() =>
+                              setConfirmar({
+                                titulo: `¿Reiniciar los dos pasos de ${u.nombre} ${u.apellido}?`,
+                                texto:
+                                  'Se cierran sus sesiones y tendrá que activar la verificación de nuevo al ingresar.',
+                                boton: 'Reiniciar',
+                                ruta: `/usuarios/${u.id}/reiniciar-2fa`,
+                                listo: 'Verificación en dos pasos reiniciada.',
+                              })
+                            }
                           >
                             Reiniciar dos pasos
                           </button>
@@ -223,17 +230,15 @@ export function UsuariosPage() {
                         {puedeArchivar && u.estado !== 'INACTIVO' && !esYo && (
                           <button
                             className="enlace peligro"
-                            onClick={() => {
-                              if (
-                                window.confirm(
-                                  `¿Desactivar a ${u.nombre} ${u.apellido}? Se cierran sus sesiones.`,
-                                )
-                              ) {
-                                void accion('Usuario desactivado.', () =>
-                                  api('POST', `/usuarios/${u.id}/desactivar`),
-                                );
-                              }
-                            }}
+                            onClick={() =>
+                              setConfirmar({
+                                titulo: `¿Desactivar a ${u.nombre} ${u.apellido}?`,
+                                texto: 'Se cierran sus sesiones. Se puede reactivar.',
+                                boton: 'Desactivar',
+                                ruta: `/usuarios/${u.id}/desactivar`,
+                                listo: 'Usuario desactivado.',
+                              })
+                            }
                           >
                             Desactivar
                           </button>
@@ -280,6 +285,15 @@ export function UsuariosPage() {
         </>
       )}
 
+      {confirmar && (
+        <DialogoConfirmar
+          titulo={confirmar.titulo}
+          texto={confirmar.texto}
+          boton={confirmar.boton}
+          alConfirmar={() => void accion(confirmar.listo, () => api('POST', confirmar.ruta))}
+          alCerrar={() => setConfirmar(null)}
+        />
+      )}
       {nuevo && (
         <DialogoUsuario
           titulo="Nuevo usuario"

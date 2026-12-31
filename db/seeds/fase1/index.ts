@@ -1,5 +1,5 @@
 /**
- * Seed de la Fase 1: usuarios FICTICIOS para desarrollo y demostración (A.7: nunca datos reales).
+ * Seed de las Fases 1 y 2: usuarios FICTICIOS para desarrollo y demostración (A.7: nunca datos reales).
  * Es idempotente: se puede correr varias veces. Los catálogos (portales, roles, permisos) los crean las migraciones.
  *
  *   npm run db:seed
@@ -8,6 +8,14 @@ import { crearDb } from '../../../apps/api/src/core/db';
 import { hashearPassword } from '../../../apps/api/src/core/auth/passwords';
 import { sembrarEtapa3 } from './etapa3';
 import { sembrarEtapa4 } from './etapa4';
+import { sembrarEtapa5 } from './etapa5';
+import { sembrarEtapa6 } from './etapa6';
+import { sembrarEtapa7 } from './etapa7';
+import { sembrarEtapa8 } from './etapa8';
+import { sembrarEtapa9 } from './etapa9';
+import { sembrarD1 } from '../fase2/d1';
+import { sembrarD2 } from '../fase2/d2';
+import { sembrarD3 } from '../fase2/d3';
 
 interface UsuarioSeed {
   correo: string;
@@ -39,11 +47,12 @@ const USUARIOS: UsuarioSeed[] = [
     ],
   },
   {
-    correo: 'coordinacion@ciep.example',
-    nombre: 'Camila',
-    apellido: 'Coordinación',
+    // D-045: Coordinación pasa a ser "Profesional Líder" (coordina su equipo y atiende).
+    correo: 'lider@ciep.example',
+    nombre: 'Lucía',
+    apellido: 'Líder',
     estado: 'ACTIVO',
-    accesos: [{ portal: 'CENTRO', rol: 'COORDINACION' }],
+    accesos: [{ portal: 'CENTRO', rol: 'PROFESIONAL_LIDER' }],
   },
   {
     correo: 'recepcion@ciep.example',
@@ -64,7 +73,8 @@ const USUARIOS: UsuarioSeed[] = [
     nombre: 'Delfina',
     apellido: 'Acompañante',
     estado: 'ACTIVO',
-    accesos: [{ portal: 'DAI', rol: 'PROFESIONAL' }],
+    // Fase 2 (D-054 §3.2): rol Profesional DAI.
+    accesos: [{ portal: 'DAI', rol: 'PROFESIONAL_DAI' }],
   },
   {
     correo: 'baja@ciep.example',
@@ -137,8 +147,16 @@ async function main() {
     }
     const etapa3 = await sembrarEtapa3(db);
     await sembrarEtapa4(db);
+    const etapa5 = await sembrarEtapa5(db);
+    const etapa6 = await sembrarEtapa6(db);
+    const etapa7 = await sembrarEtapa7(db);
+    const etapa8 = await sembrarEtapa8(db);
+    const etapa9 = await sembrarEtapa9(db);
+    const d1 = await sembrarD1(db);
+    const d2 = await sembrarD2(db);
+    const d3 = await sembrarD3(db);
     console.log(
-      `Seed de la Fase 1 listo: ${USUARIOS.length} usuarios ficticios (contraseña = SEED_PASSWORD), ${etapa3}.`,
+      `Seed listo: ${USUARIOS.length} usuarios ficticios (contraseña = SEED_PASSWORD), ${etapa3}; ${etapa5}; ${etapa6}; ${etapa7}; ${etapa8}; ${etapa9}; ${d1}; ${d2}; ${d3}.`,
     );
   } finally {
     await db.destroy();

@@ -29,7 +29,6 @@ const alta = (extra: Record<string, unknown> = {}) => ({
   email: 'familia.f@ciep.example',
   telefono: '351 555 0202',
   domicilio: 'Av. Inventada 100',
-  institucionEducativa: 'Escuela Ficticia N° 1',
   observaciones: 'Prefiere turnos por la tarde',
   ...extra,
 });
@@ -46,7 +45,8 @@ describe('RF-20 · RF-22 · CU-04 · registrar un paciente', () => {
       email: 'familia.f@ciep.example',
     });
     expect(res.body).toMatchObject({
-      institucionEducativa: 'Escuela Ficticia N° 1',
+      institucion: null,
+      institucionEducativa: null,
       observaciones: 'Prefiere turnos por la tarde',
       archivado: false,
       vinculos: [],
@@ -80,10 +80,10 @@ describe('RF-20 · RF-22 · CU-04 · registrar un paciente', () => {
     ).toBe(400);
   });
 
-  it('solo crean los roles con permiso (Dirección y Profesional no)', async () => {
+  it('solo crean los roles con permiso: Dirección sí (D-061), Profesional no', async () => {
     const dir = await entrarComo(ctx, 'DIRECCION');
     const pro = await entrarComo(ctx, 'PROFESIONAL');
-    expect((await dir.post('/api/v1/pacientes', alta())).status).toBe(403);
+    expect((await dir.post('/api/v1/pacientes', alta())).status).toBe(201);
     expect((await pro.post('/api/v1/pacientes', alta())).status).toBe(403);
   });
 
@@ -236,8 +236,9 @@ describe('RF-29 · RN-18 · archivar sin borrar', () => {
   it('archiva (con permiso), conserva todo y se ve solo en el listado de archivados', async () => {
     const { body } = await recep.post('/api/v1/pacientes', alta());
     const id = body.datos.id;
-    // Recepción no tiene "archivar" en la matriz.
-    expect((await recep.post(`/api/v1/pacientes/${id}/archivar`, {})).status).toBe(403);
+    // D-045: todos los roles archivan; el Profesional sin asignación no ve al paciente.
+    const prof = await entrarComo(ctx, 'PROFESIONAL');
+    expect((await prof.post(`/api/v1/pacientes/${id}/archivar`, {})).status).toBe(404);
 
     const res = await admin.post(`/api/v1/pacientes/${id}/archivar`, {
       motivo: 'Se mudó de ciudad',
@@ -351,12 +352,12 @@ describe('RN-15 · alcance "propio" (falla cerrado hasta que existan las asignac
     );
   });
 
-  it('Coordinación, Dirección y Administrador ven todos (alcance "todos")', async () => {
+  it('Dirección y Administrador ven todos; el Profesional Líder, solo los de su equipo (D-045)', async () => {
     await recep.post('/api/v1/pacientes', alta());
-    for (const rol of ['COORDINACION', 'DIRECCION']) {
-      const c = await entrarComo(ctx, rol);
-      expect((await c.get('/api/v1/pacientes')).body.total, rol).toBe(1);
-    }
+    const direccion = await entrarComo(ctx, 'DIRECCION');
+    expect((await direccion.get('/api/v1/pacientes')).body.total).toBe(1);
+    const lider = await entrarComo(ctx, 'PROFESIONAL_LIDER');
+    expect((await lider.get('/api/v1/pacientes')).body.total).toBe(0);
     expect((await admin.get('/api/v1/pacientes')).body.total).toBe(1);
   });
 

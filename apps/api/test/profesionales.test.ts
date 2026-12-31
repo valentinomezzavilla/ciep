@@ -252,14 +252,13 @@ describe('matriz · profesionales completo, básico y propio', () => {
     );
   });
 
-  it('Dirección ve la ficha completa pero no la modifica', async () => {
+  it('Dirección ve la ficha completa y la modifica (D-061)', async () => {
     const { body } = await admin.post('/api/v1/profesionales', alta());
     const dir = await entrarComo(ctx, 'DIRECCION');
     expect((await dir.get(`/api/v1/profesionales/${body.id}`)).body.completo).toBe(true);
-    expect((await dir.patch(`/api/v1/profesionales/${body.id}`, { telefono: '1' })).status).toBe(
-      403,
-    );
-    expect((await dir.post(`/api/v1/profesionales/${body.id}/archivar`)).status).toBe(403);
+    expect(
+      (await dir.patch(`/api/v1/profesionales/${body.id}`, { telefono: '351 555 0000' })).status,
+    ).toBe(200);
   });
 
   it('el Profesional edita solo los datos de contacto de SU ficha', async () => {

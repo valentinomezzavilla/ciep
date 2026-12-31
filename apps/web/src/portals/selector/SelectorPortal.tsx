@@ -11,7 +11,7 @@ export function SelectorPortal() {
   const portales = sesion.portales;
 
   return (
-    <TarjetaCentrada titulo={`Hola, ${sesion.usuario.nombre}`}>
+    <TarjetaCentrada titulo={`Hola, ${sesion.usuario.nombre}`} pestana="Elegir portal">
       {portales.length === 0 ? (
         <p>
           Tu cuenta todavía no tiene ningún portal habilitado. Pedile a un administrador que te

@@ -24,7 +24,7 @@ describe('RF-01 · iniciar y cerrar sesión', () => {
   it('inicia sesión con usuario y contraseña y devuelve sus portales', async () => {
     await crearUsuarioDePrueba(ctx.db, {
       correo: 'coord@ciep.example',
-      accesos: [{ portal: 'CENTRO', rol: 'COORDINACION' }],
+      accesos: [{ portal: 'CENTRO', rol: 'PROFESIONAL_LIDER' }],
     });
     const res = await login('coord@ciep.example', PASSWORD_DE_PRUEBA);
     expect(res.status).toBe(200);
@@ -146,8 +146,8 @@ describe('RF-03 · RF-04 · RN-21 · portales del usuario', () => {
     await crearUsuarioDePrueba(ctx.db, {
       correo: 'ambos@ciep.example',
       accesos: [
-        { portal: 'CENTRO', rol: 'COORDINACION' },
-        { portal: 'DAI', rol: 'COORDINACION' },
+        { portal: 'CENTRO', rol: 'PROFESIONAL_LIDER' },
+        { portal: 'DAI', rol: 'PROFESIONAL_LIDER' },
       ],
     });
     await crearUsuarioDePrueba(ctx.db, {
@@ -160,13 +160,13 @@ describe('RF-03 · RF-04 · RN-21 · portales del usuario', () => {
     expect(soloC.body.portales.map((p: { codigo: string }) => p.codigo)).toEqual(['CENTRO']);
   });
 
-  it('el portal DAI figura como no disponible ("Próximamente") en la Fase 1', async () => {
+  it('el portal DAI está disponible desde la Fase 2 (D1)', async () => {
     await crearUsuarioDePrueba(ctx.db, {
       correo: 'dai@ciep.example',
-      accesos: [{ portal: 'DAI', rol: 'PROFESIONAL' }],
+      accesos: [{ portal: 'DAI', rol: 'PROFESIONAL_DAI' }],
     });
     const res = await login('dai@ciep.example', PASSWORD_DE_PRUEBA);
-    expect(res.body.portales[0]).toMatchObject({ codigo: 'DAI', disponible: false });
+    expect(res.body.portales[0]).toMatchObject({ codigo: 'DAI', disponible: true });
   });
 
   it('RN-21: sin rol en un portal no se puede ingresar a él', async () => {
@@ -185,15 +185,31 @@ describe('RF-03 · RF-04 · RN-21 · portales del usuario', () => {
     expect((await sinNada.get('/api/v1/auth/me')).body.portales).toEqual([]);
   });
 
-  it('un portal habilitado pero no disponible responde PORTAL_NO_DISPONIBLE', async () => {
+  it('RF-04: un portal habilitado pero no disponible responde PORTAL_NO_DISPONIBLE', async () => {
     await crearUsuarioDePrueba(ctx.db, {
       correo: 'dai2@ciep.example',
-      accesos: [{ portal: 'DAI', rol: 'COORDINACION' }],
+      accesos: [{ portal: 'DAI', rol: 'PROFESIONAL_LIDER' }],
     });
     const cliente = await entrar(ctx.app, 'dai2@ciep.example');
-    const res = await cliente.get('/api/v1/portales/DAI/acceso');
-    expect(res.status).toBe(403);
-    expect(res.body.error.code).toBe('PORTAL_NO_DISPONIBLE');
+    expect((await cliente.get('/api/v1/portales/DAI/acceso')).status).toBe(204);
+    // Un portal marcado "Próximamente" (A9: los futuros ADMIN o FAMILIAS) sigue sin dejar entrar.
+    await ctx.db
+      .updateTable('portal')
+      .set({ disponible: false })
+      .where('codigo', '=', 'DAI')
+      .execute();
+    try {
+      const otra = await entrar(ctx.app, 'dai2@ciep.example');
+      const res = await otra.get('/api/v1/portales/DAI/acceso');
+      expect(res.status).toBe(403);
+      expect(res.body.error.code).toBe('PORTAL_NO_DISPONIBLE');
+    } finally {
+      await ctx.db
+        .updateTable('portal')
+        .set({ disponible: true })
+        .where('codigo', '=', 'DAI')
+        .execute();
+    }
   });
 
   it('el rol puede ser distinto en cada portal (AD-03)', async () => {

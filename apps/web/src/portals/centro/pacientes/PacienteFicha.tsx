@@ -23,11 +23,14 @@ import {
   type PersonaForm,
 } from '../../../shared/ui/CamposPersona';
 import { Dialogo } from '../../../shared/ui/Dialogo';
+import { TurnosDelPaciente } from '../agenda/TurnosDelPaciente';
+import { AsistenciaPaciente } from './AsistenciaPaciente';
+import { AdjuntarOtros } from './Adjuntos';
 import { DialogoPaciente } from './PacientesPage';
 
 const fechaCorta = (iso: string) => formatearFecha(new Date(`${iso}T12:00:00-03:00`));
 
-/** Ficha del paciente: datos administrativos, vínculos (A2) y coberturas (A5). Abrirla queda auditado. */
+/** Ficha del paciente: datos administrativos, vínculos (A2), coberturas (A5) y adjuntos (D-043). Abrirla queda auditado. */
 export function PacienteFicha() {
   const { id = '' } = useParams();
   const { puede } = useAuth();
@@ -91,6 +94,11 @@ export function PacienteFicha() {
           {p.archivado && <em className="etiqueta"> archivado</em>}
         </h1>
         <div className="acciones-inicio">
+          {puede(PORTALES.CENTRO, RECURSOS.HISTORIAL_CLINICO, 'ver') && (
+            <Link className="boton primario" to={`/centro/pacientes/${d.id}/historial`}>
+              Historial clínico
+            </Link>
+          )}
           {editar && !p.archivado && (
             <button className="boton" onClick={() => setEditando(true)}>
               Editar ficha
@@ -140,14 +148,25 @@ export function PacienteFicha() {
           <dt>Domicilio</dt>
           <dd>{d.domicilio || '—'}</dd>
           <dt>Institución educativa</dt>
-          <dd>{p.institucionEducativa || '—'}</dd>
+          <dd>
+            {p.institucion ? p.institucion.nombre : '—'}
+            {p.institucion?.archivada && <em className="etiqueta"> archivada</em>}
+            {p.institucionEducativa && (
+              <small className="ayuda"> · dato anterior: {p.institucionEducativa}</small>
+            )}
+          </dd>
           <dt>Observaciones</dt>
           <dd>{p.observaciones || '—'}</dd>
         </dl>
       </section>
 
+      {puede(PORTALES.CENTRO, RECURSOS.ASISTENCIA, 'ver') && (
+        <AsistenciaPaciente pacienteId={d.id} />
+      )}
+      <TurnosDelPaciente paciente={d} editable={!p.archivado} />
       <Vinculos paciente={p} editable={editar && !p.archivado} alCambiar={cargar} />
       <Coberturas paciente={p} editable={editar && !p.archivado} alCambiar={cargar} />
+      <AdjuntarOtros pacienteId={d.id} editable={!p.archivado} />
 
       {editando && (
         <DialogoPaciente
@@ -395,11 +414,10 @@ function DialogoVinculo({
           noValidate
         >
           {error && <Alerta>{error}</Alerta>}
-          <div className="pestanas" role="tablist">
+          <div className="pestanas" role="group" aria-label="Tipo de persona">
             <button
               type="button"
-              role="tab"
-              aria-selected={modo === 'nueva'}
+              aria-pressed={modo === 'nueva'}
               className={modo === 'nueva' ? 'activa' : ''}
               onClick={() => setModo('nueva')}
             >
@@ -407,8 +425,7 @@ function DialogoVinculo({
             </button>
             <button
               type="button"
-              role="tab"
-              aria-selected={modo === 'existente'}
+              aria-pressed={modo === 'existente'}
               className={modo === 'existente' ? 'activa' : ''}
               onClick={() => setModo('existente')}
             >

@@ -1,10 +1,11 @@
 import {
+  ETIQUETA_ESTADO_ADMISION,
   PORTALES,
+  RECURSOS,
   TRANSICIONES_ADMISION,
   formatearFechaHora,
   type AdmisionResumen,
   type AdmisionDetalle,
-  type ConsentimientoResumen,
   type EstadoAdmision,
   type Pagina,
   type PacienteListado,
@@ -15,17 +16,10 @@ import { Link, useParams, useNavigate } from 'react-router-dom';
 import { api } from '../../../shared/api/cliente';
 import { useAuth } from '../../../shared/auth/AuthContext';
 import { Alerta, Campo, Cargando } from '../../../shared/ui/componentes';
+import { AdjuntarOtros } from '../pacientes/Adjuntos';
+import { DialogoNuevoTurno } from '../agenda/NuevoTurno';
 
-const etiqueta = (s: EstadoAdmision) =>
-  ({
-    CONSULTA_INICIAL: 'Consulta inicial',
-    EVALUACION: 'Evaluación',
-    LISTA_ESPERA: 'Lista de espera',
-    INGRESO: 'Ingreso',
-    ALTA: 'Alta',
-    BAJA: 'Baja',
-    DERIVACION: 'Derivación',
-  })[s] ?? s;
+const etiqueta = (s: EstadoAdmision) => ETIQUETA_ESTADO_ADMISION[s] ?? s;
 const mensaje = (e: unknown) =>
   e instanceof Error ? e.message : 'No se pudo completar la operación';
 export function AdmisionesPage() {
@@ -164,26 +158,18 @@ export function AdmisionFicha() {
   const { id = '' } = useParams();
   const { puede } = useAuth();
   const [a, setA] = useState<AdmisionDetalle | null>(null);
-  const [cons, setCons] = useState<ConsentimientoResumen[]>([]);
   const [profesionales, setProfesionales] = useState<ProfesionalListado[]>([]);
   const [error, setError] = useState('');
   const [ok, setOk] = useState('');
   const [ocupado, setOcupado] = useState(false);
   const [plan, setPlan] = useState('');
-  const [firmantes, setFirmantes] = useState<{ id: string; nombre: string; apellido: string }[]>(
-    [],
-  );
   const [equipos, setEquipos] = useState<{ id: string; nombre: string }[]>([]);
+  const [agendando, setAgendando] = useState(false);
   const editar = puede(PORTALES.CENTRO, 'admisiones', 'editar');
-  const verConsentimientos = puede(PORTALES.CENTRO, 'consentimientos', 'ver');
   const cargar = useCallback(async () => {
     setA(await api<AdmisionDetalle>('GET', `/admisiones/${id}`));
-    if (puede(PORTALES.CENTRO, 'consentimientos', 'crear'))
-      setFirmantes(await api('GET', `/admisiones/${id}/firmantes`));
     if (editar) setEquipos(await api('GET', '/admisiones/equipos'));
-    if (verConsentimientos)
-      setCons(await api<ConsentimientoResumen[]>('GET', `/admisiones/${id}/consentimientos`));
-  }, [id, verConsentimientos, puede, editar]);
+  }, [id, editar]);
   useEffect(() => {
     const t = setTimeout(() => {
       void cargar().catch((e) => setError(mensaje(e)));
@@ -213,25 +199,6 @@ export function AdmisionFicha() {
       setOcupado(false);
     }
   }
-  async function consentimiento(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const f = new FormData(e.currentTarget);
-    const archivo = f.get('archivo') as File;
-    if (archivo.size > 5242880) {
-      setError('El adjunto debe pesar hasta 5 MB.');
-      return;
-    }
-    const bytes = new Uint8Array(await archivo.arrayBuffer());
-    let binario = '';
-    for (const b of bytes) binario += String.fromCharCode(b);
-    await operar('consentimientos', {
-      tipo: f.get('tipo'),
-      firmanteId: f.get('firmante'),
-      desde: f.get('desde'),
-      hasta: f.get('hasta') || undefined,
-      adjunto: { nombre: archivo.name, mime: archivo.type, contenido: btoa(binario) },
-    });
-  }
   if (!a) return error ? <Alerta>{error}</Alerta> : <Cargando />;
   const cerrada = TRANSICIONES_ADMISION[a.estado].length === 0;
   return (
@@ -246,6 +213,32 @@ export function AdmisionFicha() {
       <h2>{etiqueta(a.estado)}</h2>
       {error && <Alerta>{error}</Alerta>}
       {ok && <Alerta tipo="ok">{ok}</Alerta>}
+      {['CONSULTA_INICIAL', 'EVALUACION', 'LISTA_ESPERA'].includes(a.estado) &&
+        puede(PORTALES.CENTRO, RECURSOS.AGENDA, 'crear') && (
+          <p>
+            <button className="boton secundario" onClick={() => setAgendando(true)}>
+              Agendar evaluación
+            </button>{' '}
+            <small className="sub">
+              La evaluación de admisión es un turno (A7); al agendarla, la admisión pasa a
+              Evaluación.
+            </small>
+          </p>
+        )}
+      {agendando && (
+        <DialogoNuevoTurno
+          inicial={{
+            paciente: { id: a.pacienteId, nombre: a.nombre, apellido: a.apellido },
+            admisionId: a.id,
+          }}
+          alCerrar={() => setAgendando(false)}
+          alCreado={(m) => {
+            setAgendando(false);
+            setOk(m);
+            void cargar();
+          }}
+        />
+      )}
       {editar && !cerrada && (
         <section className="tarjeta-seccion">
           <h2>Cambiar estado</h2>
@@ -397,9 +390,16 @@ export function AdmisionFicha() {
             onSubmit={(e) => {
               e.preventDefault();
               const f = new FormData(e.currentTarget);
+              const profesionalIds = f.getAll('integrantes') as string[];
+              const lider = f.get('lider') as string;
               void operar('crear-equipo', {
                 nombre: f.get('nombre'),
-                profesionalIds: f.getAll('integrantes'),
+                // D-045: el líder coordina el equipo; si no está entre los integrantes, se suma.
+                profesionalIds:
+                  lider && !profesionalIds.includes(lider)
+                    ? [...profesionalIds, lider]
+                    : profesionalIds,
+                liderId: lider || undefined,
               });
             }}
           >
@@ -411,6 +411,19 @@ export function AdmisionFicha() {
               minLength={2}
               maxLength={100}
             />
+            <label>
+              Líder del equipo (Profesional Líder, opcional)
+              <select name="lider">
+                <option value="">Sin líder</option>
+                {profesionales
+                  .filter((p) => p.estado === 'ACTIVO' && p.tipo !== 'DAI')
+                  .map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.apellido}, {p.nombre}
+                    </option>
+                  ))}
+              </select>
+            </label>
             <label>
               Integrantes (Ctrl para seleccionar varios)
               <select name="integrantes" multiple required>
@@ -463,66 +476,7 @@ export function AdmisionFicha() {
           )}
         </section>
       )}
-      {verConsentimientos && (
-        <section className="tarjeta-seccion">
-          <h2>Consentimientos</h2>
-          <ul>
-            {cons.map((c) => (
-              <li key={c.id}>
-                {c.tipo} · {c.desde} — {c.hasta ?? 'Sin vencimiento'} {c.revocado && '(revocado)'} ·{' '}
-                <a href={`/api/v1/admisiones/${id}/consentimientos/${c.id}/adjunto`}>
-                  Descargar adjunto
-                </a>
-                {!c.revocado && puede(PORTALES.CENTRO, 'consentimientos', 'editar') && (
-                  <button
-                    disabled={ocupado}
-                    onClick={() => {
-                      const motivo = window.prompt('Motivo de revocación');
-                      if (motivo) void operar(`consentimientos/${c.id}/revocar`, { motivo });
-                    }}
-                  >
-                    Revocar
-                  </button>
-                )}
-              </li>
-            ))}
-          </ul>
-          {puede(PORTALES.CENTRO, 'consentimientos', 'crear') && (
-            <form onSubmit={(e) => void consentimiento(e)}>
-              <Campo
-                etiqueta="Tipo de consentimiento"
-                name="tipo"
-                required
-                minLength={2}
-                maxLength={100}
-              />
-              <label>
-                Firmante
-                <select name="firmante" required>
-                  <option value="">Elegir paciente o responsable legal</option>
-                  {firmantes.map((f) => (
-                    <option key={f.id} value={f.id}>
-                      {f.apellido}, {f.nombre}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <Campo etiqueta="Vigente desde" name="desde" type="date" required />
-              <Campo etiqueta="Vigente hasta (opcional)" name="hasta" type="date" />
-              <Campo
-                etiqueta="Adjunto firmado (PDF, PNG o JPEG, hasta 5 MB)"
-                name="archivo"
-                type="file"
-                accept="application/pdf,image/png,image/jpeg"
-                required
-              />
-              <button className="boton primario" disabled={ocupado}>
-                Registrar consentimiento
-              </button>
-            </form>
-          )}
-        </section>
-      )}
+      <AdjuntarOtros pacienteId={a.pacienteId} editable />
       <section className="tarjeta-seccion">
         <h2>Historial de estados</h2>
         <ol>

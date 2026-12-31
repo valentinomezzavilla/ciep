@@ -15,7 +15,8 @@ export const EDAD_MAYORIA = 18;
 
 const pacienteShape = {
   ...personaShape,
-  institucionEducativa: opcional(z.string().trim().max(150, 'Máximo 150 caracteres')),
+  /** Fase 2 (AD-D08): institución registrada. El texto de la Fase 1 queda de solo lectura. */
+  institucionId: opcional(z.uuid()),
   observaciones: opcional(z.string().trim().max(1000, 'Máximo 1000 caracteres')),
 };
 
@@ -137,6 +138,9 @@ export interface PacienteListado extends PersonaResumen {
 
 export interface PacienteDetalle {
   datos: PersonaDatos;
+  /** Fase 2: institución registrada (AD-D08). */
+  institucion: { id: string; nombre: string; archivada: boolean } | null;
+  /** RF-22: texto original de la Fase 1, de solo lectura (se migró a `institucion`). */
   institucionEducativa: string | null;
   observaciones: string | null;
   archivado: boolean;

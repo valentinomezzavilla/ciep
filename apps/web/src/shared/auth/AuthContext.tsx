@@ -9,9 +9,16 @@ import {
   type ReactNode,
 } from 'react';
 import { alVencerLaSesion, api, ErrorDeApi, fijarCsrf } from '../api/cliente';
+import { borrarSinConexion } from '../sin-conexion/cola';
 
-/** `segundo-factor`: la contraseña ya se verificó pero falta el segundo paso (A10). */
-type Estado = 'cargando' | 'anonimo' | 'segundo-factor' | 'autenticado';
+/** RNF-D03: sin tocar la pantalla este tiempo, se cierra la sesión (igual que la del servidor). */
+const BLOQUEO_INACTIVIDAD_MS = 30 * 60_000;
+
+/**
+ * `segundo-factor`: la contraseña ya se verificó pero falta el segundo paso (A10).
+ * `sin-conexion`: no se pudo consultar la sesión porque no hay señal (D4); se reintenta al volver.
+ */
+type Estado = 'cargando' | 'anonimo' | 'segundo-factor' | 'autenticado' | 'sin-conexion';
 
 interface ValorAuth {
   estado: Estado;
@@ -43,11 +50,50 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setEstado(!nueva ? 'anonimo' : nueva.segundoFactor ? 'segundo-factor' : 'autenticado');
   }, []);
 
-  useEffect(() => {
+  const consultar = useCallback(() => {
     api<SesionActual>('GET', '/auth/me')
       .then(aplicar)
-      .catch(() => aplicar(null));
+      .catch((err) => {
+        if (err instanceof ErrorDeApi && err.codigo === 'SIN_CONEXION') setEstado('sin-conexion');
+        else aplicar(null);
+      });
   }, [aplicar]);
+
+  useEffect(() => {
+    consultar();
+  }, [consultar]);
+
+  // Sin señal al abrir: se vuelve a consultar apenas vuelve la conexión.
+  useEffect(() => {
+    if (estado !== 'sin-conexion') return;
+    window.addEventListener('online', consultar);
+    return () => window.removeEventListener('online', consultar);
+  }, [estado, consultar]);
+
+  // RNF-D03 · bloqueo por inactividad: en un celular olvidado no queda nada a la vista. Lo guardado sin
+  // señal no se borra (está cifrado y vence solo); lo borra "Salir".
+  useEffect(() => {
+    if (estado !== 'autenticado') return;
+    let ultima = Date.now();
+    const tocar = () => {
+      ultima = Date.now();
+    };
+    const revisar = () => {
+      if (Date.now() - ultima < BLOQUEO_INACTIVIDAD_MS) return;
+      void api('POST', '/auth/logout').catch(() => undefined);
+      aplicar(null);
+      setAviso('Por seguridad, cerramos la sesión después de 30 minutos sin uso.');
+    };
+    const eventos = ['pointerdown', 'keydown', 'wheel', 'touchstart'] as const;
+    eventos.forEach((e) => window.addEventListener(e, tocar, { passive: true }));
+    document.addEventListener('visibilitychange', revisar);
+    const t = setInterval(revisar, 30_000);
+    return () => {
+      eventos.forEach((e) => window.removeEventListener(e, tocar));
+      document.removeEventListener('visibilitychange', revisar);
+      clearInterval(t);
+    };
+  }, [estado, aplicar]);
 
   useEffect(
     () =>
@@ -74,6 +120,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         aplicar(await api<SesionActual>('GET', '/auth/me'));
       },
       async cerrarSesion() {
+        await borrarSinConexion();
         try {
           await api('POST', '/auth/logout');
         } catch (err) {
