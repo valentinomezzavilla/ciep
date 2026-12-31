@@ -11,7 +11,7 @@ import { Link, useParams } from 'react-router-dom';
 import { api, ErrorDeApi } from '../../../shared/api/cliente';
 import { useAuth } from '../../../shared/auth/AuthContext';
 import { Alerta, Campo, Cargando } from '../../../shared/ui/componentes';
-import { Dialogo } from '../../../shared/ui/Dialogo';
+import { Dialogo, DialogoConfirmar } from '../../../shared/ui/Dialogo';
 import { DialogoInstitucion, useZonas } from './InstitucionesPage';
 
 const mensajeDe = (err: unknown, otro: string) => (err instanceof ErrorDeApi ? err.message : otro);
@@ -25,6 +25,7 @@ export function InstitucionFicha() {
   const [error, setError] = useState<string | null>(null);
   const [mensaje, setMensaje] = useState<string | null>(null);
   const [editando, setEditando] = useState(false);
+  const [archivando, setArchivando] = useState(false);
   const [contacto, setContacto] = useState<ContactoInstitucion | 'nuevo' | null>(null);
 
   const editar = puede(PORTALES.DAI, RECURSOS.INSTITUCIONES, 'editar');
@@ -57,9 +58,7 @@ export function InstitucionFicha() {
     }
   }
 
-  function archivarInstitucion() {
-    const motivo = window.prompt('Motivo para archivar la institución (queda registrado):');
-    if (!motivo) return;
+  function archivarInstitucion(motivo: string) {
     void accion(
       () => api('POST', `/dai/instituciones/${id}/archivar`, { motivo }),
       'Institución archivada. Ya no se ofrece para pacientes nuevos.',
@@ -87,7 +86,7 @@ export function InstitucionFicha() {
             </button>
           )}
           {archivar && !i.archivada && (
-            <button className="boton" onClick={archivarInstitucion}>
+            <button className="boton" onClick={() => setArchivando(true)}>
               Archivar
             </button>
           )}
@@ -106,6 +105,16 @@ export function InstitucionFicha() {
           )}
         </div>
       </div>
+      {archivando && (
+        <DialogoConfirmar
+          titulo="Archivar la institución"
+          texto="Deja de ofrecerse para pacientes nuevos. Se puede reactivar."
+          boton="Archivar"
+          pideMotivo
+          alConfirmar={archivarInstitucion}
+          alCerrar={() => setArchivando(false)}
+        />
+      )}
       {mensaje && <Alerta tipo="ok">{mensaje}</Alerta>}
       {error && <Alerta>{error}</Alerta>}
       {i.archivada && i.motivoArchivo && (

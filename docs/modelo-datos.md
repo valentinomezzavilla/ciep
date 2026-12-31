@@ -312,6 +312,14 @@ erDiagram
 
 - `rol.requiere_2fa = false` para ADMINISTRADOR (decisión del usuario): ingresa solo con contraseña; Dirección lo sigue exigiendo. Sin cambios de estructura.
 
+### Ajuste del 2026-12-28 (migración `20261228100000`, D-059)
+
+- `rol.requiere_2fa = false` también para DIRECCION (decisión del usuario). Sin cambios de estructura.
+
+### Fase 2 · Mapa (migración `20261228110000`, D-060)
+
+- `ubicacion_mapa`: una fila por institución o por perfil DAI (check: exactamente uno), con `direccion` (el texto buscado), `latitud`, `longitud` y `precision_punto` (EXACTA, APROXIMADA, MANUAL, SIN_RESULTADO). El punto vale solo si `direccion` coincide con el domicilio actual. Sin DELETE para la aplicación.
+
 ### Fase 2 · D1 · Directorio DAI e instituciones (migraciones `20261222100000` y `20261222110000`, D-054, D-055)
 
 - `zona` (nombre único sin distinguir mayúsculas, activa) y `zona_dai` (zonas de cada DAI).

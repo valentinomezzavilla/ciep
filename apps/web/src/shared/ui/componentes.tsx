@@ -1,4 +1,4 @@
-import { useId, useState, type InputHTMLAttributes, type ReactNode } from 'react';
+import { useEffect, useId, useState, type InputHTMLAttributes, type ReactNode } from 'react';
 
 export function Campo({
   etiqueta,
@@ -13,7 +13,7 @@ export function Campo({
     <input
       id={id}
       aria-invalid={error ? true : undefined}
-      aria-describedby={error ? `${id}-e` : undefined}
+      aria-describedby={error ? `${id}-e` : ayuda ? `${id}-a` : undefined}
       {...props}
       type={esClave && visible ? 'text' : props.type}
     />
@@ -39,7 +39,11 @@ export function Campo({
       ) : (
         input
       )}
-      {ayuda && !error && <small className="ayuda">{ayuda}</small>}
+      {ayuda && !error && (
+        <small id={`${id}-a`} className="ayuda">
+          {ayuda}
+        </small>
+      )}
       {error && (
         <div className="error-slot">
           <small id={`${id}-e`} className="error-campo" role="alert">
@@ -79,7 +83,19 @@ export function Cargando({ texto = 'Cargando…' }: { texto?: string }) {
   );
 }
 
-export function TarjetaCentrada({ titulo, children }: { titulo: string; children: ReactNode }) {
+export function TarjetaCentrada({
+  titulo,
+  pestana = titulo,
+  children,
+}: {
+  titulo: string;
+  /** Título de la pestaña del navegador, si no es el mismo. */
+  pestana?: string;
+  children: ReactNode;
+}) {
+  useEffect(() => {
+    document.title = `${pestana} · CIEP`;
+  }, [pestana]);
   return (
     <main className="centrado">
       <section className="tarjeta">

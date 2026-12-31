@@ -279,14 +279,14 @@ describe('A2 · RF-21 · vínculos persona–paciente', () => {
     ]);
     expect((await recep.get('/api/v1/pacientes/personas/buscar?q=ma')).status).toBe(400);
     expect((await recep.get('/api/v1/pacientes/personas/buscar?q=25.111')).body).toHaveLength(1);
-    const dir = await entrarComo(ctx, 'DIRECCION');
-    expect((await dir.get('/api/v1/pacientes/personas/buscar?q=maría')).status).toBe(403);
+    const prof = await entrarComo(ctx, 'PROFESIONAL');
+    expect((await prof.get('/api/v1/pacientes/personas/buscar?q=maría')).status).toBe(403);
   });
 
-  it('Dirección ve los vínculos pero no los modifica', async () => {
+  it('Dirección ve y carga los vínculos (D-061)', async () => {
     const dir = await entrarComo(ctx, 'DIRECCION');
     expect((await dir.get(base())).body.vinculos).toEqual([]);
-    expect((await dir.post(`${base()}/vinculos`, madre())).status).toBe(403);
+    expect((await dir.post(`${base()}/vinculos`, madre())).status).toBe(201);
   });
 });
 

@@ -1,41 +1,24 @@
 import { PORTALES, RECURSOS } from '@ciep/shared';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, NavLink, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { api } from '../../shared/api/cliente';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { Cargando } from '../../shared/ui/componentes';
+import { useMarco } from '../../shared/ui/useMarco';
 import { Campanita, MensajesSinLeer } from './notificaciones/NotificacionesPage';
 
 /** Marco del portal CENTRO CIEP. Confirma con el servidor que el usuario puede ingresar (RN-21). */
 export function CentroLayout() {
   const { sesion, portal, puede, cerrarSesion } = useAuth();
   const { pathname } = useLocation();
-  const nav = useRef<HTMLElement>(null);
   const [verificado, setVerificado] = useState<'pendiente' | 'ok' | 'denegado'>('pendiente');
+  const { nav, main, titulo } = useMarco(pathname, 'CENTRO', verificado === 'ok');
 
   useEffect(() => {
     api('GET', `/portales/${PORTALES.CENTRO}/acceso`)
       .then(() => setVerificado('ok'))
       .catch(() => setVerificado('denegado'));
   }, []);
-
-  // La selección de la barra se desliza: se mide el enlace activo y se mueve un solo indicador.
-  useLayoutEffect(() => {
-    const el = nav.current;
-    if (!el) return;
-    const mover = () => {
-      const activo = el.querySelector<HTMLElement>('a.active');
-      el.style.setProperty('--x', `${activo?.offsetLeft ?? 0}px`);
-      el.style.setProperty('--ancho', `${activo?.offsetWidth ?? 0}px`);
-      el.style.setProperty('--y', `${activo?.offsetTop ?? 0}px`);
-      el.style.setProperty('--alto', `${activo?.offsetHeight ?? 0}px`);
-      if (activo) el.dataset.listo = '1';
-    };
-    mover();
-    window.addEventListener('resize', mover);
-    void document.fonts?.ready.then(mover);
-    return () => window.removeEventListener('resize', mover);
-  }, [pathname, verificado]);
 
   if (!portal(PORTALES.CENTRO) || verificado === 'denegado')
     return <Navigate to="/portales" replace />;
@@ -114,13 +97,22 @@ export function CentroLayout() {
           <span>
             {sesion?.usuario.nombre} {sesion?.usuario.apellido} · {rol}
           </span>
-          <Link to="/portales">Cambiar de portal</Link>
+          <Link to="/portales" aria-label="Cambiar de portal">
+            Cambiar<span className="solo-ancho"> de portal</span>
+          </Link>
           <button className="enlace" onClick={() => void cerrarSesion()}>
             Salir
           </button>
         </div>
       </header>
-      <main id="contenido" className="contenido" key={pathname}>
+      <main
+        id="contenido"
+        className="contenido"
+        key={pathname}
+        ref={main}
+        tabIndex={-1}
+        aria-label={titulo}
+      >
         <Outlet />
       </main>
     </div>

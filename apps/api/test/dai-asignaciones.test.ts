@@ -846,7 +846,7 @@ describe('D-054 · alcance por rol', () => {
     expect(r.status).toBe(403);
   });
 
-  it('Recepción registra solicitudes pero no asigna; Dirección solo consulta', async () => {
+  it('Recepción registra solicitudes pero no asigna; Dirección asigna (D-061)', async () => {
     const recep = await entrarEnDai('recep', 'ADMINISTRATIVO');
     const dir = await entrarEnDai('dir', 'DIRECCION');
     const s = await solicitud(await paciente('Recep', await institucion()));
@@ -858,9 +858,12 @@ describe('D-054 · alcance por rol', () => {
     expect((await asignar(recep, s, ana)).status).toBe(403);
     expect((await recep.get(`${API}/solicitudes/${s}/sugerencias`)).status).toBe(403);
     expect((await dir.get(`${API}/solicitudes/${s}`)).status).toBe(200);
-    expect((await asignar(dir, s, ana)).status).toBe(403);
-    const r = await asignar(admin, s, ana);
+    const r = await asignar(dir, s, ana);
+    expect(r.status).toBe(201);
     expect((await dir.get(`${API}/asignaciones/${r.body.id}`)).body).toMatchObject({
+      puedeEditar: true,
+    });
+    expect((await recep.get(`${API}/asignaciones/${r.body.id}`)).body).toMatchObject({
       puedeEditar: false,
     });
     expect((await recep.get(`${API}/asignaciones`)).body.items).toHaveLength(1);

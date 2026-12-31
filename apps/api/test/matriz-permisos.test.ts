@@ -53,40 +53,7 @@ const MATRIZ: Record<string, Record<string, string>> = {
     dai_informes_envio: 'V C',
     dai_comunicaciones: 'V C A',
     dai_reportes: 'V',
-  },
-  DIRECCION: {
-    usuarios: 'V',
-    auditoria: 'V',
-    reglas_alerta: 'V',
-    profesionales: 'V',
-    pacientes: 'V A',
-    admisiones: 'V',
-    adjuntos: 'V C E',
-    historial_clinico: 'V',
-    plan_terapeutico: 'V',
-    agenda: 'V',
-    asistencia: 'V',
-    alertas: 'V',
-    consultorios: 'V',
-    equipos: 'V',
-    mensajes: 'V C',
-    reportes: 'V',
-    financiadores: 'V',
-    configuracion: 'V',
-    // Fase 2: lectura de todo, sin domicilios (RN-D15).
-    dai_directorio: 'V',
-    dai_documentacion: 'V',
-    instituciones: 'V',
-    dai_solicitudes: 'V',
-    dai_asignaciones: 'V',
-    dai_cronograma: 'V',
-    dai_acompanamientos: 'V',
-    dai_pacientes: 'V',
-    dai_plan: 'V',
-    dai_informes: 'V',
-    dai_informes_envio: 'V',
-    dai_comunicaciones: 'V',
-    dai_reportes: 'V',
+    dai_mapa: 'V E',
   },
   // D-045: reemplaza a Coordinación; coordina su equipo ("propio" incluye a los integrantes que lidera).
   PROFESIONAL_LIDER: {
@@ -181,6 +148,8 @@ const MATRIZ: Record<string, Record<string, string>> = {
     dai_reportes: 'V*',
   },
 };
+// D-061: Dirección puede hacer todo, igual que el Administrador (D-029).
+MATRIZ.DIRECCION = MATRIZ.ADMINISTRADOR!;
 const ACCION_POR_LETRA: Record<string, string> = {
   V: 'ver',
   C: 'crear',
@@ -244,31 +213,20 @@ describe('A1 · D-029 · RN-16 · RN-17 · permisos clínicos por defecto', () =
     expect(clinicos.sort()).toEqual(['dai_comunicaciones.crear', 'dai_comunicaciones.ver']);
   });
 
-  it('el Administrador tiene todos los permisos del catálogo, con alcance "todos" (D-029)', async () => {
-    const filas = await ctx.db
-      .selectFrom('rol_permiso as rp')
-      .innerJoin('rol as r', 'r.id', 'rp.rol_id')
-      .select('rp.alcance')
-      .where('r.codigo', '=', 'ADMINISTRADOR')
-      .execute();
-    const total = CATALOGO_PERMISOS.reduce((n, r) => n + r.acciones.length, 0);
-    expect(filas).toHaveLength(total);
-    expect(filas.every((f) => f.alcance === 'todos')).toBe(true);
-  });
-
-  it('Dirección solo puede leer lo clínico', () => {
-    const clinico = Object.keys(esperado('DIRECCION')).filter((k) =>
-      RECURSOS_CLINICOS.includes(k.split('.')[0] ?? ''),
-    );
-    expect(clinico.sort()).toEqual([
-      'dai_comunicaciones.ver',
-      'dai_informes.ver',
-      'dai_informes_envio.ver',
-      'dai_plan.ver',
-      'historial_clinico.ver',
-      'plan_terapeutico.ver',
-    ]);
-  });
+  it.each(['ADMINISTRADOR', 'DIRECCION'])(
+    '%s tiene todos los permisos del catálogo, con alcance "todos" (D-029, D-061)',
+    async (codigo) => {
+      const filas = await ctx.db
+        .selectFrom('rol_permiso as rp')
+        .innerJoin('rol as r', 'r.id', 'rp.rol_id')
+        .select('rp.alcance')
+        .where('r.codigo', '=', codigo)
+        .execute();
+      const total = CATALOGO_PERMISOS.reduce((n, r) => n + r.acciones.length, 0);
+      expect(filas).toHaveLength(total);
+      expect(filas.every((f) => f.alcance === 'todos')).toBe(true);
+    },
+  );
 
   it('el servidor entrega a cada sesión los permisos y alcances de su rol', async () => {
     await limpiarUsuarios(ctx.db);

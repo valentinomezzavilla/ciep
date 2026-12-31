@@ -51,6 +51,7 @@ export const RECURSOS = {
   DAI_INFORMES_ENVIO: 'dai_informes_envio',
   DAI_COMUNICACIONES: 'dai_comunicaciones',
   DAI_REPORTES: 'dai_reportes',
+  DAI_MAPA: 'dai_mapa',
 } as const;
 
 export const LARGO_MIN_PASSWORD = 12;

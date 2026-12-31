@@ -79,7 +79,7 @@ describe('RF-06 · consultar roles y permisos', () => {
     expect(historial).toMatchObject({ clinico: true, acciones: ['ver', 'crear', 'editar'] });
   });
 
-  it('Dirección puede ver los roles pero no modificarlos', async () => {
+  it('Dirección ve y modifica los roles (D-061); Recepción ni los ve', async () => {
     await crearUsuarioDePrueba(ctx.db, {
       correo: 'dir@ciep.example',
       accesos: [{ portal: 'CENTRO', rol: 'DIRECCION' }],
@@ -87,8 +87,15 @@ describe('RF-06 · consultar roles y permisos', () => {
     const dir = await entrar(ctx.app, 'dir@ciep.example');
     expect((await dir.get('/api/v1/roles')).status).toBe(200);
     const r = await rol('PROFESIONAL_LIDER');
-    expect((await dir.put(`/api/v1/roles/${r.id}`, cuerpoDe(r))).status).toBe(403);
-    expect((await dir.post('/api/v1/roles', { nombre: 'X', permisos: [] })).status).toBe(403);
+    expect((await dir.put(`/api/v1/roles/${r.id}`, cuerpoDe(r))).status).toBe(200);
+    await crearUsuarioDePrueba(ctx.db, {
+      correo: 'recep@ciep.example',
+      accesos: [{ portal: 'CENTRO', rol: 'ADMINISTRATIVO' }],
+    });
+    const recep = await entrar(ctx.app, 'recep@ciep.example');
+    expect((await recep.get('/api/v1/roles')).status).toBe(403);
+    expect((await recep.put(`/api/v1/roles/${r.id}`, cuerpoDe(r))).status).toBe(403);
+    expect((await recep.post('/api/v1/roles', { nombre: 'X', permisos: [] })).status).toBe(403);
   });
 
   it('el personal sin permiso sobre usuarios y roles no los ve', async () => {
@@ -236,13 +243,14 @@ describe('RF-06 · crear y editar roles', () => {
     expect(sin2fa.body.requiere2fa).toBe(false);
   });
 
-  it('Dirección tampoco puede dejar de exigir el segundo factor', async () => {
+  it('Dirección también puede dejar de exigir el segundo factor (D-059)', async () => {
     const dir = await rol('DIRECCION');
     const res = await admin.put(`/api/v1/roles/${dir.id}`, {
       ...cuerpoDe(dir),
       requiere2fa: false,
     });
-    expect(res.status).toBe(400);
+    expect(res.status).toBe(200);
+    expect(res.body.requiere2fa).toBe(false);
   });
 
   it('un rol que pasa a exigir el segundo factor corta las sesiones de quienes lo tienen', async () => {

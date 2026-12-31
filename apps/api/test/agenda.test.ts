@@ -208,16 +208,16 @@ describe('D-046 · módulo Configuración', () => {
     await admin.put('/api/v1/configuracion/parametros/agenda_intervalo_minutos', { valor: 15 });
   });
 
-  it('Dirección consulta la configuración pero no la edita; Recepción no la ve', async () => {
+  it('Dirección consulta y edita la configuración (D-061); Recepción no la ve', async () => {
     const direccion = await entrarComo(ctx, 'DIRECCION');
     expect((await direccion.get('/api/v1/configuracion/parametros')).status).toBe(200);
     expect(
       (
         await direccion.put('/api/v1/configuracion/parametros/agenda_intervalo_minutos', {
-          valor: 30,
+          valor: 15,
         })
       ).status,
-    ).toBe(403);
+    ).toBe(204);
     expect((await recep.get('/api/v1/configuracion/parametros')).status).toBe(403);
     // Quien agenda sí ve los tipos de turno activos.
     expect((await recep.get('/api/v1/configuracion/tipos-turno')).status).toBe(200);

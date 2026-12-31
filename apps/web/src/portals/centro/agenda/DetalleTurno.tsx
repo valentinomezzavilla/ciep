@@ -16,7 +16,7 @@ import { Link } from 'react-router-dom';
 import { api, ErrorDeApi } from '../../../shared/api/cliente';
 import { useAuth } from '../../../shared/auth/AuthContext';
 import { Alerta, Campo, Cargando } from '../../../shared/ui/componentes';
-import { Dialogo } from '../../../shared/ui/Dialogo';
+import { Dialogo, DialogoConfirmar } from '../../../shared/ui/Dialogo';
 import {
   EstadoTurnoChip,
   fechaCorta,
@@ -382,6 +382,7 @@ function Participantes({
 }) {
   const { puede } = useAuth();
   const [agregando, setAgregando] = useState(false);
+  const [quitando, setQuitando] = useState<TurnoDetalle['participantes'][number] | null>(null);
   const verPacientes = puede(PORTALES.CENTRO, RECURSOS.PACIENTES, 'ver');
   const activos = t.participantes.filter((p) => p.activo);
   return (
@@ -422,15 +423,7 @@ function Participantes({
                 <button
                   className="enlace peligro"
                   disabled={ocupado}
-                  onClick={() => {
-                    const motivo = window.prompt(`Motivo para quitar a ${p.nombre} del turno`);
-                    if (motivo && motivo.trim().length >= 3)
-                      void alAccion(
-                        `participantes/${p.pacienteId}/quitar`,
-                        { motivo: motivo.trim() },
-                        'Participante quitado.',
-                      );
-                  }}
+                  onClick={() => setQuitando(p)}
                 >
                   Quitar
                 </button>
@@ -440,6 +433,21 @@ function Participantes({
         ))}
         {!activos.length && <li className="sub">Sin participantes.</li>}
       </ul>
+      {quitando && (
+        <DialogoConfirmar
+          titulo={`Quitar a ${quitando.nombre} del turno`}
+          boton="Quitar"
+          pideMotivo
+          alConfirmar={(motivo) =>
+            void alAccion(
+              `participantes/${quitando.pacienteId}/quitar`,
+              { motivo },
+              'Participante quitado.',
+            )
+          }
+          alCerrar={() => setQuitando(null)}
+        />
+      )}
       {puedeEditar &&
         t.tipo.grupal &&
         (agregando ? (

@@ -8,7 +8,7 @@ Cuando el usuario pregunta **"qué falta"** o **"qué quedó pendiente"**, la re
 
 1. **D-029 · Administrador con todos los permisos (incluido lo clínico).** Decidido por el usuario el 2026-12-01; A1 del prompt maestro y la sección 11 ya lo reflejan. Conviene que CIEP limite cuántas personas tienen ese rol y confirme P1.
 2. **D-032 resuelta en Etapa 4:** el Profesional ve solo pacientes con asignación vigente. Finalizarla o cerrar la admisión corta el acceso; sin asignaciones la lista sigue vacía.
-3. **D-045 · Profesional Líder y Recepción.** Coordinación desapareció: el Profesional Líder ve y edita todo (también lo clínico) de los pacientes de los equipos que lidera, y Dirección (dos personas) solo lee. Un paciente sin asignación solo lo ven Recepción, Dirección y Administrador hasta que lo asignan. Conviene confirmar con CIEP que cada equipo tenga un líder cargado.
+3. **D-045 · Profesional Líder y Recepción.** Coordinación desapareció: el Profesional Líder ve y edita todo (también lo clínico) de los pacientes de los equipos que lidera, y Dirección (dos personas) puede hacer todo desde D-061. Un paciente sin asignación solo lo ven Recepción, Dirección y Administrador hasta que lo asignan. Conviene confirmar con CIEP que cada equipo tenga un líder cargado.
 4. **D-033 · Coberturas simultáneas:** confirmado por el usuario (D-046) e implementado en la Etapa 5: con más de una vigente se elige al agendar, y el turno guarda una copia completa de la cobertura usada (A6).
 5. **Etapa 4:** validar con CIEP los tipos de consentimiento requeridos (provisorio: Tratamiento), su contenido y aceptación con asesor legal. Adjuntos cifrados en la aplicación desde la Etapa 6 (D-048); igual, no usar datos reales hasta la Etapa 9. Equipos completos desde la Etapa 8 (D-050). El plan inicial lo carga un profesional asignado, su Líder o el Administrador; no Recepción.
 6. **D-043/D-045 · Adjuntar otros.** Todos los roles cargan adjuntos administrativos (Profesional y Líder, de sus pacientes); archivan Recepción, Dirección y Administrador. Los clínicos los cargan el Profesional y el Líder de sus pacientes. Se cambia desde Roles sin tocar código. Los archivos (hasta 20 MB) siguen en la base, ahora cifrados en la aplicación (D-048); el tamaño de la base y de los respaldos se revisa en la Etapa 9.
@@ -35,6 +35,7 @@ Cuando el usuario pregunta **"qué falta"** o **"qué quedó pendiente"**, la re
 26. **D-051 · Tamaño de los adjuntos.** Los adjuntos (hasta 20 MB, cifrados) viven en la base y entran en cada respaldo. Con el volumen esperado no es un problema; si crece mucho, se pasan a un almacenamiento de archivos aparte (cambio de una fase futura).
 27. **D-052 · Acceso al panel de Coolify.** Quien entra a Coolify ve todas las variables (también la clave clínica) y puede abrir una terminal en el servidor: es tan sensible como ser Administrador del sistema. Conviene que lo usen solo VM Software Solutions y, si CIEP quiere, una persona de confianza, siempre con segundo factor.
 28. **D-053 · Administrador sin segundo factor.** Lo pediste y quedó así: el Administrador entra solo con correo y contraseña, aunque puede ver todo lo clínico. Es la cuenta más expuesta del sistema: si alguien consigue esa contraseña (un correo falso, una contraseña repetida), entra a todo. Recomendación: contraseña larga y única, pocas personas con ese rol, y volver a exigirlo desde **Roles** (una casilla) cuando haya datos reales. Conviene que CIEP lo sepa.
+    También Dirección desde el 2026-12-28 (**D-059**): entra solo con contraseña y puede hacer todo, también escribir lo clínico y manejar usuarios y roles (**D-061**). Vale la misma recomendación.
 
 ### Fase 2 · Portal DAI (plan en `docs/fase-2-plan.md`, D-054)
 
@@ -58,6 +59,7 @@ Cuando el usuario pregunta **"qué falta"** o **"qué quedó pendiente"**, la re
 46. **D-058 · Sin señal solo se registran llegada, salida y "realizado".** Paciente ausente, suspendido y las novedades necesitan conexión porque pueden llevar datos de salud. Si en las instituciones casi nunca hay señal, se puede revisar.
 47. **D-058 · Lo guardado sin señal vence a las 12 horas** (Configuración, de 1 a 48). Si el DAI no recupera señal en ese tiempo, tiene que cargarlo de nuevo dentro del plazo de 48 h.
 48. **D-058 · A los 30 minutos sin usar el celular se cierra la sesión, aun sin señal.** Para volver a entrar hace falta conexión; lo guardado no se pierde. Si molesta en la práctica, se puede alargar solo para el portal DAI.
+49. **D-060 · Domicilios de los DAI y OpenStreetMap (⚖).** Para el mapa, el domicilio de cada DAI (sin el nombre) se manda a un servicio externo fuera del país. Conviene que el asesor legal lo confirme antes de cargar datos reales y que los DAI lo sepan. La alternativa es marcarlos a mano.
 49. **D-058 · Sin "instalar como app" todavía:** falta un ícono cuadrado de CIEP. Con el ícono se agrega el manifiesto.
 
 ## Resueltas

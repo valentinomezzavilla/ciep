@@ -1,6 +1,7 @@
 import { crearApp } from './app';
 import { cargarConfig } from './config/env';
 import { crearDb } from './core/db';
+import { crearGeocodificador } from './core/geo/geocodificador';
 import { crearLogger } from './core/http/logger';
 import { crearMailerSmtp } from './core/mail/mailer';
 import { programarTareas } from './jobs/tareas';
@@ -13,6 +14,7 @@ const app = crearApp({
   config,
   logger,
   mailer: crearMailerSmtp(config.smtp),
+  geocodificador: crearGeocodificador(),
   reloj: Date.now,
 });
 

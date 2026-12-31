@@ -414,11 +414,10 @@ function DialogoVinculo({
           noValidate
         >
           {error && <Alerta>{error}</Alerta>}
-          <div className="pestanas" role="tablist">
+          <div className="pestanas" role="group" aria-label="Tipo de persona">
             <button
               type="button"
-              role="tab"
-              aria-selected={modo === 'nueva'}
+              aria-pressed={modo === 'nueva'}
               className={modo === 'nueva' ? 'activa' : ''}
               onClick={() => setModo('nueva')}
             >
@@ -426,8 +425,7 @@ function DialogoVinculo({
             </button>
             <button
               type="button"
-              role="tab"
-              aria-selected={modo === 'existente'}
+              aria-pressed={modo === 'existente'}
               className={modo === 'existente' ? 'activa' : ''}
               onClick={() => setModo('existente')}
             >

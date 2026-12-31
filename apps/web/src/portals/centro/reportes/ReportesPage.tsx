@@ -117,12 +117,11 @@ export function ReportesPage() {
           : 'Datos de tus turnos y pacientes y, si coordinás un equipo o tenés gente a cargo, los de ellos.'}{' '}
         Las exportaciones quedan registradas en la auditoría.
       </p>
-      <div className="pestanas" role="tablist" aria-label="Reporte">
+      <div className="pestanas" role="group" aria-label="Reporte">
         {TIPOS_REPORTE.map((t) => (
           <button
             key={t}
-            role="tab"
-            aria-selected={tipo === t}
+            aria-pressed={tipo === t}
             className={tipo === t ? 'activa' : undefined}
             onClick={() => cambiar({ tipo: t, agrupar: '' })}
           >

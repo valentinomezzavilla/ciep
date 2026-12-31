@@ -21,10 +21,6 @@ const ETIQUETA_ACCION: Record<Accion, string> = {
   archivar: 'Archivar',
 };
 
-/** Roles que siempre exigen el segundo factor (A10): la casilla queda fija. */
-// A10: Dirección siempre lo exige; el Administrador es opcional desde D-053.
-const ROLES_CON_2FA_FIJO = ['DIRECCION'];
-
 /** RF-06: roles editables con permisos por recurso y acción (sección 11 de la doc, ajuste A1). */
 export function RolesPage() {
   const { puede } = useAuth();
@@ -200,8 +196,6 @@ function DialogoRol({ rol, catalogo, soloLectura, alCerrar, alGuardado }: PropsD
   const [guardando, setGuardando] = useState(false);
   const [tocoClinico, setTocoClinico] = useState(false);
 
-  const fijo2fa = rol ? ROLES_CON_2FA_FIJO.includes(rol.codigo) : false;
-
   useEffect(() => {
     ref.current?.showModal();
   }, []);
@@ -274,11 +268,10 @@ function DialogoRol({ rol, catalogo, soloLectura, alCerrar, alGuardado }: PropsD
           <input
             type="checkbox"
             checked={requiere2fa}
-            disabled={soloLectura || fijo2fa}
+            disabled={soloLectura}
             onChange={(e) => setRequiere2fa(e.target.checked)}
           />
           Exigir verificación en dos pasos
-          {fijo2fa && <em className="etiqueta"> obligatorio para este rol (A10)</em>}
         </label>
 
         <h3>Permisos</h3>

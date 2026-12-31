@@ -17,7 +17,7 @@ import { Link, useParams } from 'react-router-dom';
 import { api, ErrorDeApi } from '../../../shared/api/cliente';
 import { useAuth } from '../../../shared/auth/AuthContext';
 import { Alerta, Campo, Cargando } from '../../../shared/ui/componentes';
-import { Dialogo } from '../../../shared/ui/Dialogo';
+import { Dialogo, DialogoConfirmar } from '../../../shared/ui/Dialogo';
 import { leerBase64, peso } from '../../centro/pacientes/Adjuntos';
 import { Disponibilidad } from '../../centro/profesionales/ProfesionalFicha';
 import { DialogoDai } from './DialogoDai';
@@ -35,6 +35,7 @@ export function DaiFicha() {
   const [error, setError] = useState<string | null>(null);
   const [mensaje, setMensaje] = useState<string | null>(null);
   const [editando, setEditando] = useState(false);
+  const [archivando, setArchivando] = useState(false);
 
   const cargar = useCallback(async () => {
     try {
@@ -50,9 +51,7 @@ export function DaiFicha() {
     return () => clearTimeout(t);
   }, [cargar]);
 
-  async function archivar() {
-    const motivo = window.prompt('Motivo para archivar el perfil DAI (queda registrado):');
-    if (!motivo) return;
+  async function archivar(motivo: string) {
     try {
       setD(await api<DaiDetalle>('POST', `/dai/profesionales/${id}/archivar`, { motivo }));
       setMensaje('Perfil DAI archivado. Deja de aparecer como disponible.');
@@ -90,7 +89,7 @@ export function DaiFicha() {
             </button>
           )}
           {d.puedeArchivar && !pf.archivado && (
-            <button className="boton" onClick={() => void archivar()}>
+            <button className="boton" onClick={() => setArchivando(true)}>
               Archivar
             </button>
           )}
@@ -194,6 +193,16 @@ export function DaiFicha() {
 
       {puede(PORTALES.DAI, RECURSOS.DAI_ASIGNACIONES, 'ver') && <Historial id={id} />}
 
+      {archivando && (
+        <DialogoConfirmar
+          titulo="Archivar el perfil DAI"
+          texto="Deja de aparecer como disponible. Se puede reactivar."
+          boton="Archivar"
+          pideMotivo
+          alConfirmar={(motivo) => void archivar(motivo)}
+          alCerrar={() => setArchivando(false)}
+        />
+      )}
       {editando && (
         <DialogoDai
           dai={d}
@@ -284,6 +293,7 @@ function Documentacion({
   const [lista, setLista] = useState<DocumentoDai[] | null>(null);
   const [verArchivados, setVerArchivados] = useState(false);
   const [nuevo, setNuevo] = useState(false);
+  const [archivando, setArchivando] = useState<DocumentoDai | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const traer = useCallback(async () => {
@@ -304,9 +314,7 @@ function Documentacion({
     return () => clearTimeout(t);
   }, [traer]);
 
-  async function archivar(doc: DocumentoDai) {
-    const motivo = window.prompt(`Motivo para archivar "${doc.descripcion}":`);
-    if (!motivo) return;
+  async function archivar(doc: DocumentoDai, motivo: string) {
     try {
       await api('POST', `/dai/profesionales/${id}/documentos/${doc.id}/archivar`, { motivo });
       await traer();
@@ -371,7 +379,7 @@ function Documentacion({
                   Descargar {doc.nombreArchivo} ({peso(doc.tamano)})
                 </a>
                 {puedeArchivar && !doc.archivado && (
-                  <button className="enlace peligro" onClick={() => void archivar(doc)}>
+                  <button className="enlace peligro" onClick={() => setArchivando(doc)}>
                     Archivar
                   </button>
                 )}
@@ -379,6 +387,15 @@ function Documentacion({
             </li>
           ))}
         </ul>
+      )}
+      {archivando && (
+        <DialogoConfirmar
+          titulo={`Archivar "${archivando.descripcion}"`}
+          boton="Archivar"
+          pideMotivo
+          alConfirmar={(motivo) => void archivar(archivando, motivo)}
+          alCerrar={() => setArchivando(null)}
+        />
       )}
       {nuevo && (
         <DialogoDocumento

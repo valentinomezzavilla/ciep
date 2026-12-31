@@ -19,7 +19,7 @@ Se completa al cerrar cada fase. Estado actual: Fase 1 aprobada (2026-12-15). La
 | --- | --- | --- | --- | --- |
 | Datos sensibles | Clasificación de datos en cuatro niveles; lo clínico solo en la ficha | 2 a 6 | Pendiente | ⚖ |
 | Acceso | Permisos por rol, portal y vínculo, validados en el servidor | 2 | **Implementado** (rol, portal y vínculo con el paciente: caseload y equipos que lidera, también en el historial clínico). Roles editables y matriz auditada. El Administrador tiene acceso clínico por decisión del usuario (D-029); cada lectura queda auditada | ⚖ acceso del Administrador a datos de salud (P1) |
-| Segundo factor | TOTP obligatorio para Administrador y Dirección, con códigos de respaldo y secreto cifrado | 2 | **Implementado para Dirección.** Por decisión del usuario (D-053, 2026-12-16) el Administrador, que ve todo lo clínico, ingresa solo con contraseña: es la cuenta más sensible protegida por un solo factor. Se puede volver a exigir desde Roles | ⚖ riesgo aceptado por el usuario |
+| Segundo factor | TOTP obligatorio para Administrador y Dirección, con códigos de respaldo y secreto cifrado | 2 | **Implementado, pero hoy ningún rol lo exige.** Por decisión del usuario el Administrador (D-053, 2026-12-16) y Dirección (D-059, 2026-12-28), que ven y editan todo, también lo clínico (D-029, D-061), ingresan solo con contraseña: son las cuentas más sensibles, protegidas por un solo factor. Se puede volver a exigir desde Roles | ⚖ riesgo aceptado por el usuario |
 | Auditoría | Registro de solo agregado de accesos, cambios, exportaciones y accesos de emergencia | 2 | **Implementado** para accesos, cambios de usuarios y roles, segundo factor, denegaciones y emergencias (mecanismo). Desde la Etapa 6 también cada lectura de contenido clínico (antes de responder) y la exportación a PDF. Desde la Etapa 7, la apertura, gestión, consulta y cierre de alertas de asistencia y el cambio de reglas. Sin cadena de hashes (D-022): un superusuario de la base podría quitar el trigger | ⚖ plazo de conservación de los registros |
 | Acceso de emergencia | Lectura temporal con motivo obligatorio, auditada y solo agregada | 2, 6, 7 | **Implementado** salvo el aviso al Profesional Líder (Etapa 7): búsqueda con datos mínimos, motivo, vencimiento, solo lectura y sin exportación (D-048) | ⚖ condiciones del acceso excepcional |
 | Integridad | Borrado lógico y versionado de lo clínico; sin eliminación física | 3 a 6 | **Implementado**: pacientes, profesionales, vínculos, coberturas y licencias se archivan o finalizan; evolutivas, informes y plan se versionan (versiones de solo agregado, también para el dueño de la base) y se archivan con motivo; la aplicación no tiene DELETE sobre lo clínico | |
@@ -70,11 +70,17 @@ Las medidas de las Fases 2 a 4 (cesión de datos a instituciones, WhatsApp como 
 
 ## Fase 2 · D1 · Directorio DAI e instituciones (2026-12-21, D-055)
 
-- El **domicilio exacto** del DAI solo llega a quien tiene `dai_domicilio.ver` (Líder, Recepción, Administrador y cada DAI el suyo). Dirección y los otros DAI no lo reciben. Cada consulta del domicilio de otra persona queda auditada (RN-D15).
+- El **domicilio exacto** del DAI solo llega a quien tiene `dai_domicilio.ver` (Líder, Recepción, Administrador, Dirección desde D-060 y cada DAI el suyo). Los otros DAI no lo reciben. Cada consulta del domicilio de otra persona queda auditada (RN-D15).
 - La **documentación** del DAI (títulos, seguros, antecedentes) se guarda cifrada en la aplicación, se descarga siempre como archivo (no se abre en el navegador) y cada descarga se audita. El aviso de vencimiento no lleva datos del documento.
 - El **certificado de antecedentes** es un dato sensible de la persona que trabaja: solo lo ven quienes gestionan la documentación y el propio DAI. ⚖ Validar con el asesor legal si CIEP puede pedirlo y guardarlo, y por cuánto tiempo.
 - Las **instituciones** no guardan datos de pacientes; sus observaciones advierten no anotar información de pacientes. Los contactos son datos laborales de terceros.
 - Nada se borra: perfiles, documentos e instituciones se archivan con motivo (RN-D18, permisos de la base).
+
+## Fase 2 · Mapa de DAI e instituciones (2026-12-28, D-060)
+
+- El mapa muestra dónde viven los DAI: solo Dirección y el Administrador (`dai_mapa`), y los DAI aparecen solo si el rol además tiene `dai_domicilio.ver`. Cada consulta queda auditada con la cantidad, sin direcciones ni coordenadas.
+- ⚖ **Salida de datos a un tercero:** el texto del domicilio de cada DAI y de cada institución se manda a OpenStreetMap (Nominatim, fuera de Argentina) para obtener las coordenadas, sin nombre ni otro dato. Decisión del usuario. El asesor legal tiene que validar si hace falta informar a los DAI o pedirles consentimiento (Ley 25.326, arts. 11 y 12).
+- El navegador de quien abre el mapa descarga las imágenes de `tile.openstreetmap.org`: ese servicio ve su IP, el dominio del sistema y la zona mirada. "Cómo llegar" (Google Maps) se ofrece solo para instituciones.
 
 ## Fase 2 · D2 · Solicitudes y asignaciones (2026-12-21, D-056)
 

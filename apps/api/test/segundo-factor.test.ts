@@ -19,22 +19,22 @@ let ctx: Contexto;
 beforeAll(() => {
   ctx = crearContexto();
 });
-// D-053: el Administrador ya no lo exige por defecto, pero se le puede volver a exigir desde Roles.
-// Estos tests prueban el mecanismo de A10 con ese rol exigiéndolo (como Dirección).
+// D-053 y D-059: Administrador y Dirección ya no lo exigen por defecto, pero se les puede volver a
+// exigir desde Roles. Estos tests prueban el mecanismo de A10 con los dos roles exigiéndolo.
 let foto: Awaited<ReturnType<typeof fotoDeRolesDeSistema>>;
 beforeAll(async () => {
   foto = await fotoDeRolesDeSistema(ctx.db);
-  await exigirAlAdministrador(true);
+  await exigirSegundoFactor(true);
 });
 afterAll(async () => {
   await restaurarRolesDeSistema(ctx.db, foto);
   await ctx.cerrar();
 });
-const exigirAlAdministrador = (exige: boolean) =>
+const exigirSegundoFactor = (exige: boolean) =>
   ctx.db
     .updateTable('rol')
     .set({ requiere_2fa: exige })
-    .where('codigo', '=', 'ADMINISTRADOR')
+    .where('codigo', 'in', ['ADMINISTRADOR', 'DIRECCION'])
     .execute();
 beforeEach(async () => {
   await limpiarUsuarios(ctx.db);
@@ -48,7 +48,7 @@ const admin = (extra: Record<string, unknown> = {}) =>
     ...extra,
   });
 
-describe('A10 · segundo factor obligatorio para Administrador y Dirección', () => {
+describe('A10 · segundo factor cuando el rol lo exige', () => {
   it('el login con contraseña deja una sesión a medias: sin portales y sin acceso a la API', async () => {
     await admin();
     const { respuesta, cliente } = await entrarSinSegundoFactor(ctx.app, 'admin@ciep.example');
@@ -208,18 +208,34 @@ describe('A10 · activación del segundo factor (enrolamiento)', () => {
 
 describe('A10 · quién lo necesita', () => {
   it('el Administrador ingresa solo con la contraseña si no lo activó (D-053)', async () => {
-    await exigirAlAdministrador(false);
+    await exigirSegundoFactor(false);
     try {
       await admin({ segundoFactor: false });
       const { respuesta, cliente } = await entrarSinSegundoFactor(ctx.app, 'admin@ciep.example');
       expect(respuesta.body.segundoFactor).toBeNull();
       expect((await cliente.get('/api/v1/usuarios')).status).toBe(200);
     } finally {
-      await exigirAlAdministrador(true);
+      await exigirSegundoFactor(true);
     }
   });
 
-  it('Dirección también lo exige', async () => {
+  it('Dirección ingresa solo con la contraseña si no lo activó (D-059)', async () => {
+    // Con el valor que dejan las migraciones, no uno puesto por el test.
+    await restaurarRolesDeSistema(ctx.db, foto);
+    try {
+      await crearUsuarioDePrueba(ctx.db, {
+        correo: 'dir@ciep.example',
+        accesos: [{ portal: 'CENTRO', rol: 'DIRECCION' }],
+      });
+      const { respuesta, cliente } = await entrarSinSegundoFactor(ctx.app, 'dir@ciep.example');
+      expect(respuesta.body.segundoFactor).toBeNull();
+      expect((await cliente.get('/api/v1/usuarios')).status).toBe(200);
+    } finally {
+      await exigirSegundoFactor(true);
+    }
+  });
+
+  it('Dirección lo usa si se le vuelve a exigir desde Roles', async () => {
     await crearUsuarioDePrueba(ctx.db, {
       correo: 'dir@ciep.example',
       accesos: [{ portal: 'CENTRO', rol: 'DIRECCION' }],
@@ -272,12 +288,12 @@ describe('A10 · reinicio por un administrador', () => {
   it('exige permiso para editar usuarios y no se puede aplicar a uno mismo', async () => {
     await admin();
     await crearUsuarioDePrueba(ctx.db, {
-      correo: 'dir@ciep.example',
-      accesos: [{ portal: 'CENTRO', rol: 'DIRECCION' }],
+      correo: 'recep@ciep.example',
+      accesos: [{ portal: 'CENTRO', rol: 'ADMINISTRATIVO' }],
     });
-    const dir = await entrar(ctx.app, 'dir@ciep.example');
+    const recep = await entrar(ctx.app, 'recep@ciep.example');
     const adm = await entrar(ctx.app, 'admin@ciep.example');
-    expect((await dir.post(`/api/v1/usuarios/${adm.usuarioId}/reiniciar-2fa`)).status).toBe(403);
+    expect((await recep.post(`/api/v1/usuarios/${adm.usuarioId}/reiniciar-2fa`)).status).toBe(403);
     expect((await adm.post(`/api/v1/usuarios/${adm.usuarioId}/reiniciar-2fa`)).status).toBe(400);
   });
 

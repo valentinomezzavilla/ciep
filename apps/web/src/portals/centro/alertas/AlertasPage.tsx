@@ -72,15 +72,14 @@ export function AlertasPage() {
         sin asistir) y se cierran cuando vuelve a asistir. Las cancelaciones del centro y las
         licencias del profesional no cuentan como faltas.
       </p>
-      <div className="pestanas" role="tablist" aria-label="Estado">
+      <div className="pestanas" role="group" aria-label="Estado">
         {[
           ...(verAlertas ? (['ABIERTA', 'CERRADA'] as const) : []),
           ...(verReglas ? (['REGLAS'] as const) : []),
         ].map((e) => (
           <button
             key={e}
-            role="tab"
-            aria-selected={estado === e}
+            aria-pressed={estado === e}
             className={estado === e ? 'activa' : undefined}
             onClick={() => {
               setAlertas(null);

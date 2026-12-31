@@ -32,7 +32,8 @@
 
 	handle {
 		root * /srv
-		header Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+		# tile.openstreetmap.org: las imágenes del mapa de DAI e instituciones (D-060).
+		header Content-Security-Policy "default-src 'self'; img-src 'self' data: https://tile.openstreetmap.org; style-src 'self' 'unsafe-inline'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
 		# Los archivos de /assets llevan un hash en el nombre; el resto (index.html y las rutas de la app) se revalida.
 		@assets path /assets/*
 		header @assets Cache-Control "public, max-age=31536000, immutable"

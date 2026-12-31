@@ -143,12 +143,11 @@ export function AgendaDai() {
       <div className="encabezado-pagina">
         <h1>Agenda</h1>
       </div>
-      <div className="pestanas" role="tablist" aria-label="Vista">
+      <div className="pestanas" role="group" aria-label="Vista">
         {VISTAS.filter(([v]) => v !== 'sin-cobertura' || coordina).map(([v, texto]) => (
           <button
             key={v}
-            role="tab"
-            aria-selected={vista === v}
+            aria-pressed={vista === v}
             className={vista === v ? 'activa' : undefined}
             onClick={() => cambiar({ vista: v })}
           >

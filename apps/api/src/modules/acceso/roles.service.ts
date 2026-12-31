@@ -189,7 +189,6 @@ export async function crearRol(db: Db, datos: CrearRolInput, actor: Actor): Prom
  * RF-06 y A1: edita nombre, descripción, exigencia de segundo factor y la matriz de permisos de un rol.
  * Reglas de seguridad (D-029: quien tiene permiso para editar roles puede editar cualquiera, incluido el suyo):
  *  - El Administrador conserva siempre la gestión de usuarios y roles (para no dejar el sistema sin quien lo administre).
- *  - Administrador y Dirección siempre exigen segundo factor (A10).
  * Los cambios aplican de inmediato: los permisos se leen del servidor en cada petición.
  */
 export async function actualizarRol(
@@ -211,15 +210,6 @@ export async function actualizarRol(
       if (!rol.activo)
         throw new ErrorApp(400, 'ROL_ARCHIVADO', 'El rol está archivado: reactivalo para editarlo');
 
-      // A10: Dirección siempre lo exige. El Administrador, desde D-053, es opcional (decisión del usuario).
-      const rolesQueSiempreExigen2fa = ['DIRECCION'];
-      if (rolesQueSiempreExigen2fa.includes(rol.codigo) && !datos.requiere2fa) {
-        throw new ErrorApp(
-          400,
-          'SEGUNDO_FACTOR_OBLIGATORIO',
-          'Este rol siempre exige el segundo factor (A10)',
-        );
-      }
       if (rol.codigo === 'ADMINISTRADOR') {
         const gestion = ['ver', 'crear', 'editar', 'archivar'].every((accion) =>
           datos.permisos.some(

@@ -190,6 +190,24 @@ export async function listarInstituciones(
   };
 }
 
+/** Instituciones activas con su domicilio, para el mapa (D-060). */
+export async function institucionesParaMapa(db: Db) {
+  const filas = await db
+    .selectFrom('institucion as i')
+    .leftJoin('zona as z', 'z.id', 'i.zona_id')
+    .select(['i.id', 'i.nombre', 'i.tipo', 'i.domicilio', 'z.nombre as zona'])
+    .where('i.archivada_en', 'is', null)
+    .orderBy(sql`lower(i.nombre)`)
+    .execute();
+  return filas.map((f) => ({
+    id: f.id,
+    nombre: f.nombre,
+    tipoInstitucion: f.tipo as TipoInstitucion,
+    direccion: f.domicilio,
+    zonas: f.zona ? [f.zona] : [],
+  }));
+}
+
 /** Para el selector de la ficha del paciente: solo activas, hasta 20, por nombre. */
 export async function opcionesDeInstitucion(db: Db, q?: string): Promise<InstitucionOpcion[]> {
   let consulta = db

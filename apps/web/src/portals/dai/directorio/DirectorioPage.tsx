@@ -109,7 +109,7 @@ export function DirectorioPage() {
           </div>
         )}
       </div>
-      <div className="filtros filtros-auditoria">
+      <div className="filtros filtros-auditoria filtros-reporte">
         <input
           type="search"
           placeholder="Buscar por nombre"
@@ -175,18 +175,14 @@ export function DirectorioPage() {
             </option>
           ))}
         </select>
-        <input
-          type="time"
-          aria-label="Disponible desde"
-          value={filtros.desde}
-          onChange={filtro('desde')}
-        />
-        <input
-          type="time"
-          aria-label="Disponible hasta"
-          value={filtros.hasta}
-          onChange={filtro('hasta')}
-        />
+        <label className="filtro-fecha">
+          Disponible desde
+          <input type="time" value={filtros.desde} onChange={filtro('desde')} />
+        </label>
+        <label className="filtro-fecha">
+          Disponible hasta
+          <input type="time" value={filtros.hasta} onChange={filtro('hasta')} />
+        </label>
       </div>
       {error && <Alerta>{error}</Alerta>}
       {!datos && !error && <Cargando />}

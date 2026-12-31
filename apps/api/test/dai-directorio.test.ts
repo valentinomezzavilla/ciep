@@ -287,7 +287,7 @@ describe('RF-D08 · RN-D18 · archivar sin borrar', () => {
 });
 
 describe('RN-D15 · domicilio exacto del DAI', () => {
-  it('lo ven el Líder y Recepción (auditado); Dirección y otro DAI no; cada DAI ve el suyo', async () => {
+  it('lo ven el Líder, Recepción y Dirección (D-060), auditado; otro DAI no; cada DAI ve el suyo', async () => {
     const ana = await crearDai();
     const beto = await crearDai({ nombre: 'Beto', email: 'beto.dai@ciep.example' });
     const recep = await entrarEnDai('recep', 'ADMINISTRATIVO');
@@ -301,8 +301,7 @@ describe('RN-D15 · domicilio exacto del DAI', () => {
     );
     const deDireccion = await dir.get(`${API}/profesionales/${ana}`);
     expect(deDireccion.status).toBe(200);
-    expect(deDireccion.body).not.toHaveProperty('domicilio');
-    expect(deDireccion.body).not.toHaveProperty('datos');
+    expect(deDireccion.body.domicilio).toBe('Pasaje Ficticio 45');
     expect((await anaCliente.get(`${API}/profesionales/${ana}`)).body.domicilio).toBe(
       'Pasaje Ficticio 45',
     );
@@ -317,7 +316,7 @@ describe('RN-D15 · domicilio exacto del DAI', () => {
       .where('recurso_id', '=', ana)
       .execute();
     expect(auditados.map((a) => a.usuario_id).sort()).toEqual(
-      [lider.usuarioId, recep.usuarioId].sort(),
+      [lider.usuarioId, recep.usuarioId, dir.usuarioId].sort(),
     );
     // El detalle no lleva el domicilio.
     expect(JSON.stringify(auditados)).not.toContain('Pasaje');
@@ -400,7 +399,7 @@ describe('RF-D06 · RN-D16 · documentación del DAI', () => {
     ).toHaveLength(1);
   });
 
-  it('cada DAI ve y carga solo su documentación; Dirección la ve; nadie la borra', async () => {
+  it('cada DAI ve y carga solo su documentación; Dirección ve y carga la de todos (D-061); nadie la borra', async () => {
     const ana = await crearDai();
     const beto = await crearDai({ nombre: 'Beto', email: 'beto.dai@ciep.example' });
     const cli = await entrarComoDai(ana, 'ana');
@@ -414,7 +413,7 @@ describe('RF-D06 · RN-D16 · documentación del DAI', () => {
     expect((await cli.get(`${API}/profesionales/${beto}/documentos`)).status).toBe(403);
     const dir = await entrarEnDai('direccion', 'DIRECCION');
     expect((await dir.get(`${API}/profesionales/${ana}/documentos`)).body).toHaveLength(1);
-    expect((await dir.post(`${API}/profesionales/${ana}/documentos`, doc)).status).toBe(403);
+    expect((await dir.post(`${API}/profesionales/${ana}/documentos`, doc)).status).toBe(201);
   });
 
   it('RN-D16: la tarea diaria avisa una sola vez lo que vence pronto, al DAI y a quien gestiona', async () => {
@@ -528,7 +527,7 @@ describe('RF-D10 a RF-D14 · CU-D03 · instituciones', () => {
     ).toBeDefined();
   });
 
-  it('Recepción carga y edita pero no archiva; Dirección solo lee; el DAI no ve ajenas', async () => {
+  it('Recepción carga y edita pero no archiva; Dirección hace todo (D-061); el DAI no ve ajenas', async () => {
     const recep = await entrarEnDai('recep', 'ADMINISTRATIVO');
     const dir = await entrarEnDai('direccion', 'DIRECCION');
     const r = await recep.post(`${API}/instituciones`, {
@@ -545,8 +544,11 @@ describe('RF-D10 a RF-D14 · CU-D03 · instituciones', () => {
     ).toBe(403);
     expect((await dir.get(`${API}/instituciones/${r.body.id}`)).status).toBe(200);
     expect((await dir.post(`${API}/instituciones`, { nombre: 'Otra', tipo: 'OTRA' })).status).toBe(
-      403,
+      201,
     );
+    expect(
+      (await dir.post(`${API}/instituciones/${r.body.id}/archivar`, { motivo: 'X motivo' })).status,
+    ).toBe(200);
     const ana = await crearDai();
     const cli = await entrarComoDai(ana, 'ana');
     expect((await cli.get(`${API}/instituciones/${r.body.id}`)).status).toBe(403);

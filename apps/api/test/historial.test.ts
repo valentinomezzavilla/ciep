@@ -336,7 +336,7 @@ describe('RF-36 · RN-15 a RN-17 · permisos por rol y por vínculo', () => {
     expect(denegado.at(-1)).toMatchObject({ resultado: 'DENEGADO', paciente_id: paciente });
   });
 
-  it('Dirección lee y cada lectura queda auditada; no escribe', async () => {
+  it('Dirección lee, y cada lectura queda auditada; para firmar necesita ficha profesional (D-061)', async () => {
     const s = await sesion();
     await evolutiva(s.id);
     const r = await dir.get(base());
@@ -345,10 +345,12 @@ describe('RF-36 · RN-15 a RN-17 · permisos por rol y por vínculo', () => {
     expect(r.body.puede.crear).toBe(false);
     const lecturas = await eventos('LECTURA_CLINICA', dir.usuarioId);
     expect(lecturas.at(-1)).toMatchObject({ paciente_id: paciente });
-    expect(
-      (await dir.post(`${base()}/entradas`, { tipo: 'EVOLUTIVA', turnoId: s.id, texto: 'x x x' }))
-        .status,
-    ).toBe(403);
+    const sinFicha = await dir.post(`${base()}/entradas`, {
+      tipo: 'EVOLUTIVA',
+      turnoId: s.id,
+      texto: 'x x x',
+    });
+    expect(sinFicha.body.error.code).toBe('SIN_FICHA_PROFESIONAL');
   });
 });
 
@@ -496,8 +498,7 @@ describe('RF-33 · plan terapéutico versionado', () => {
     });
 
     const d = await dir.get(`${base()}/plan`);
-    expect(d.body.puedeGuardar).toBe(false);
-    expect((await dir.put(`${base()}/plan`, { resumen: 'No' })).status).toBe(403);
+    expect(d.body.puedeGuardar).toBe(true);
 
     const h = await prof.get(`${base()}?tipo=PLAN`);
     expect(h.body.items.map((i: { plan: { numero: number } }) => i.plan.numero)).toEqual([2, 1]);

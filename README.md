@@ -33,7 +33,7 @@ Cargá los usuarios ficticios (una vez, con el entorno levantado):
 npm run db:seed
 ```
 
-Los roles Administrador y Dirección exigen **verificación en dos pasos**: la primera vez que ingresan la app les pide activarla (QR + código de 6 dígitos + códigos de respaldo). Si cambiás de máquina o actualizás desde la Etapa 1, recreá los volúmenes de `node_modules` de Compose: `npm run down` y `docker volume rm ciep_node_modules_root ciep_node_modules_api ciep_node_modules_web ciep_node_modules_shared`.
+Todos los roles ingresan con correo y contraseña (D-053, D-059). La **verificación en dos pasos** se puede exigir por rol desde **Roles**: en el siguiente ingreso la app pide activarla (QR + código de 6 dígitos + códigos de respaldo). Si cambiás de máquina o actualizás desde la Etapa 1, recreá los volúmenes de `node_modules` de Compose: `npm run down` y `docker volume rm ciep_node_modules_root ciep_node_modules_api ciep_node_modules_web ciep_node_modules_shared`.
 
 Si una pantalla o ruta nueva no aparece, reiniciá los contenedores de desarrollo: `docker compose restart api web` (los observadores de archivos de Docker en macOS a veces no ven los cambios).
 

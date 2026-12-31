@@ -55,7 +55,7 @@ Son difíciles de revertir (permisos, privacidad, modelo). Va la recomendación;
    Si CIEP tiene una sola persona que coordina a todos los DAI, se arma un equipo "DAI" que ella lidera. No se crea un rol "Coordinación".
 2. **Rol nuevo "Profesional DAI"** (de sistema). Un profesional que trabaja en ambos lugares tiene un solo usuario: Profesional (o Líder) en CENTRO y Profesional DAI en DAI.
 3. **Qué ve el DAI (P3):** lo del §2. Por defecto no ve el historial del Centro; se puede habilitar desde Roles. El acceso de emergencia (RF-07) sigue en el portal Centro, para quien tenga acceso a él.
-4. **Administrador y Dirección.** El Administrador tiene todo también en el DAI (D-029). Dirección lee todo, incluidos plan e informes, con lectura clínica auditada (A1). Dirección no ve domicilios de los DAI (RN-D15).
+4. **Administrador y Dirección.** El Administrador tiene todo también en el DAI (D-029). Dirección lee todo, incluidos plan e informes, con lectura clínica auditada (A1). Dirección no veía domicilios de los DAI (RN-D15); desde D-060 los ve.
 5. **Envío de informes (P7):** lo del §2. Cada PDF que sale queda atado a un registro de envío. No hay forma de bajar un informe "para mirar" sin registrar destinatario.
 6. **Un solo registro del tiempo del profesional (AD-D09, RN-D02).** Se agrega una tabla `ocupacion_profesional` con una restricción de la base que impide dos ocupaciones superpuestas del mismo profesional. Dos triggers la mantienen: uno desde `turno` (Fase 1) y otro desde `acompanamiento`.
 
@@ -194,10 +194,13 @@ Notas sobre los recursos:
 
 Siglas: V ver · C crear · E editar · A archivar · "p" alcance propio. Todo se puede editar desde Roles.
 
+> Desde el 2026-12-28 (D-061) Dirección tiene lo mismo que el Administrador; su columna muestra el valor original.
+
 | Recurso | Administrador | Dirección | Profesional Líder | Recepción | Profesional DAI |
 | --- | --- | --- | --- | --- | --- |
 | dai_directorio | V C E A | V | V C E A | V C E | V · E(p) |
-| dai_domicilio | V | — | V | V | V(p) |
+| dai_domicilio | V | V (D-060) | V | V | V(p) |
+| dai_mapa (D-060) | V E | V E | — | — | — |
 | dai_documentacion | V C A | V | V C A | V C A | V(p) C(p) |
 | instituciones | V C E A | V | V C E A | V C E | V(p) |
 | dai_solicitudes | V C E A | V | V C E A | V C E | — |
@@ -405,7 +408,7 @@ Una etapa por vez; cada una cierra con A.9 y espera "aprobado, seguí con la eta
 - RF-D09 (postulación, P11).
 - Importación desde planillas (P10).
 - Envío automático por correo o WhatsApp a terceros (Fase 3).
-- Mapas y distancias.
+- Distancias entre DAI e instituciones. El mapa se sumó a la fase el 2026-12-28 (D-060).
 - Pagos a DAI (Fase 4).
 - Acceso de instituciones y familias.
 

@@ -1,5 +1,5 @@
 import { PORTALES, RECURSOS } from '@ciep/shared';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, NavLink, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { api } from '../../shared/api/cliente';
 import { useAuth } from '../../shared/auth/AuthContext';
@@ -10,6 +10,7 @@ import {
 } from '../../shared/sin-conexion/sincronizacion';
 import { Cargando } from '../../shared/ui/componentes';
 import { Dialogo } from '../../shared/ui/Dialogo';
+import { useMarco } from '../../shared/ui/useMarco';
 import { Campanita } from '../centro/notificaciones/NotificacionesPage';
 
 /**
@@ -19,8 +20,8 @@ import { Campanita } from '../centro/notificaciones/NotificacionesPage';
 export function DaiLayout() {
   const { sesion, portal, puede, alcance, cerrarSesion } = useAuth();
   const { pathname } = useLocation();
-  const nav = useRef<HTMLElement>(null);
   const [verificado, setVerificado] = useState<'pendiente' | 'ok' | 'denegado'>('pendiente');
+  const { nav, main, titulo } = useMarco(pathname, 'DAI', verificado === 'ok');
   const [confirmarSalida, setConfirmarSalida] = useState(false);
   const { pendientes, enLinea } = useColaSinConexion();
   const usuarioId = sesion?.usuario.id;
@@ -38,24 +39,6 @@ export function DaiLayout() {
       .then(() => sincronizarPendientes())
       .catch(() => undefined);
   }, [verificado, usuarioId]);
-
-  // Igual que en el Centro: un solo indicador se desliza hasta el enlace activo.
-  useLayoutEffect(() => {
-    const el = nav.current;
-    if (!el) return;
-    const mover = () => {
-      const activo = el.querySelector<HTMLElement>('a.active');
-      el.style.setProperty('--x', `${activo?.offsetLeft ?? 0}px`);
-      el.style.setProperty('--ancho', `${activo?.offsetWidth ?? 0}px`);
-      el.style.setProperty('--y', `${activo?.offsetTop ?? 0}px`);
-      el.style.setProperty('--alto', `${activo?.offsetHeight ?? 0}px`);
-      if (activo) el.dataset.listo = '1';
-    };
-    mover();
-    window.addEventListener('resize', mover);
-    void document.fonts?.ready.then(mover);
-    return () => window.removeEventListener('resize', mover);
-  }, [pathname, verificado]);
 
   if (!portal(PORTALES.DAI) || verificado === 'denegado')
     return <Navigate to="/portales" replace />;
@@ -86,6 +69,7 @@ export function DaiLayout() {
           {p(RECURSOS.DAI_ASIGNACIONES) && <NavLink to="/dai/asignaciones">Asignaciones</NavLink>}
           {p(RECURSOS.DAI_DIRECTORIO) && <NavLink to="/dai/directorio">Directorio</NavLink>}
           {p(RECURSOS.INSTITUCIONES) && <NavLink to="/dai/instituciones">Instituciones</NavLink>}
+          {p(RECURSOS.DAI_MAPA) && <NavLink to="/dai/mapa">Mapa</NavLink>}
           {p(RECURSOS.CONFIGURACION) && <NavLink to="/dai/zonas">Zonas</NavLink>}
         </nav>
         <div className="barra-usuario">
@@ -93,7 +77,9 @@ export function DaiLayout() {
           <span>
             {sesion?.usuario.nombre} {sesion?.usuario.apellido} · {rol}
           </span>
-          <Link to="/portales">Cambiar de portal</Link>
+          <Link to="/portales" aria-label="Cambiar de portal">
+            Cambiar<span className="solo-ancho"> de portal</span>
+          </Link>
           <button
             className="enlace"
             onClick={() => (pendientes.length ? setConfirmarSalida(true) : void cerrarSesion())}
@@ -110,7 +96,14 @@ export function DaiLayout() {
             : 'Lo que marques en Hoy se guarda en el celular y se envía al volver la conexión.'}
         </div>
       )}
-      <main id="contenido" className="contenido" key={pathname}>
+      <main
+        id="contenido"
+        className="contenido"
+        key={pathname}
+        ref={main}
+        tabIndex={-1}
+        aria-label={titulo}
+      >
         <Outlet />
       </main>
       {confirmarSalida && (

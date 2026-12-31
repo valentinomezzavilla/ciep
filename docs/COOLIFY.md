@@ -51,8 +51,8 @@ bash infra/coolify/generar-variables.sh sistema.ciep.com.ar
 ```
 
 Deja en `~/Desktop/ciep-instalacion` el bloque `variables-coolify.txt` (para pegar en Coolify) y la
-clave **privada** de respaldo `clave-respaldo-ciep.txt` (que **no** va a Coolify). Usa `age` si está
-instalado y, si no, Docker. No pisa una carpeta existente. Después de pegar: guardar en el gestor de
+clave **privada** de respaldo `clave-respaldo-ciep.txt` (que **no** va a Coolify). Necesita
+Docker andando (`colima start`). No pisa una carpeta existente. Después de pegar: guardar en el gestor de
 contraseñas la clave privada y el valor de `CLINICAL_ENCRYPTION_KEY`, y borrar la carpeta.
 
 En **Environment Variables** de la aplicación → "Developer view", pegar el bloque. Correo y bucket

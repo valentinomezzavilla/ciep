@@ -288,6 +288,27 @@ export async function candidatosDai(db: Db, ids?: string[]): Promise<CandidatoDa
   }));
 }
 
+/** DAI activos con su domicilio, para el mapa (D-060). Quien llama exige `dai_domicilio.ver` (RN-D15). */
+export async function daiParaMapa(db: Db) {
+  const filas = await baseDirectorio(db)
+    .select(['pe.id', 'pe.nombre', 'pe.apellido', 'pe.domicilio', estadoSql.as('estado')])
+    .where(sql<boolean>`NOT ${inactivoSql}`)
+    .orderBy('pe.apellido')
+    .orderBy('pe.nombre')
+    .execute();
+  const { zonas } = await relacionados(
+    db,
+    filas.map((f) => f.id),
+  );
+  return filas.map((f) => ({
+    id: f.id,
+    nombre: `${f.nombre} ${f.apellido}`,
+    estado: f.estado,
+    direccion: f.domicilio,
+    zonas: (zonas.get(f.id) ?? []).map((z) => z.nombre),
+  }));
+}
+
 /** Ficha del DAI vinculada al usuario (para "Mi ficha" y el alcance propio). */
 export async function daiDelUsuario(db: Db, usuarioId: string): Promise<string | null> {
   const f = await db

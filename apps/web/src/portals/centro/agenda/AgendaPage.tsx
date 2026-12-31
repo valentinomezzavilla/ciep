@@ -123,12 +123,11 @@ export function AgendaPage() {
       </div>
 
       <div className="barra-agenda">
-        <div className="pestanas" role="tablist" aria-label="Vista">
+        <div className="pestanas" role="group" aria-label="Vista">
           {(['dia', 'semana', 'mes'] as const).map((v) => (
             <button
               key={v}
-              role="tab"
-              aria-selected={vista === v}
+              aria-pressed={vista === v}
               className={vista === v ? 'activa' : undefined}
               onClick={() => cambiar({ vista: v })}
             >

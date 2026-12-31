@@ -96,12 +96,11 @@ export function SolicitudesPage() {
           </button>
         )}
       </div>
-      <div className="pestanas" role="tablist" aria-label="Estado">
+      <div className="pestanas" role="group" aria-label="Estado">
         {PESTANAS.map(([valor, texto]) => (
           <button
             key={valor}
-            role="tab"
-            aria-selected={pestana === valor}
+            aria-pressed={pestana === valor}
             className={pestana === valor ? 'activa' : undefined}
             onClick={() => {
               setPestana(valor);

@@ -32,23 +32,16 @@ umask 077
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-# Clave de respaldo (age). Si age no está instalado, se usa la imagen de respaldo del repositorio.
-if command -v age-keygen >/dev/null; then
-  age-keygen -o "$TMP/clave-respaldo-ciep.txt" 2>/dev/null
-else
-  command -v docker >/dev/null || {
-    echo "Falta age (brew install age) o Docker para generar la clave de respaldo" >&2
-    exit 1
-  }
-  docker info >/dev/null 2>&1 || {
-    echo "Docker no está andando: abrilo (o corré: colima start) y volvé a intentar" >&2
-    exit 1
-  }
-  RAIZ="$(cd "$(dirname "$0")/../.." && pwd)"
-  echo "Preparando la herramienta de claves (la primera vez tarda unos minutos)..."
-  docker build -q -t ciep-respaldo "$RAIZ/infra/backup" >/dev/null
-  docker run --rm --entrypoint age-keygen ciep-respaldo > "$TMP/clave-respaldo-ciep.txt" 2>/dev/null
-fi
+# Clave de respaldo (age), siempre con la versión de la imagen de respaldo (infra/backup, Ubuntu 24.04):
+# las versiones nuevas generan claves age1pq… que esa imagen no puede usar para cifrar.
+docker info >/dev/null 2>&1 || {
+  echo "Docker no está andando: abrilo (o corré: colima start) y volvé a intentar" >&2
+  exit 1
+}
+echo "Generando la clave de respaldo (tarda unos segundos)..."
+docker run --rm ubuntu:24.04 sh -c \
+  '{ apt-get update && apt-get install -y --no-install-recommends age; } >/dev/null 2>&1 && age-keygen 2>/dev/null' \
+  > "$TMP/clave-respaldo-ciep.txt"
 PUBLICA="$(grep -o 'age1[0-9a-z]*' "$TMP/clave-respaldo-ciep.txt" | head -1)"
 [ -n "$PUBLICA" ] || { echo "No se pudo generar la clave de respaldo" >&2; exit 1; }
 

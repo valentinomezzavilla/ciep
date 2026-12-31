@@ -80,10 +80,10 @@ describe('RF-20 · RF-22 · CU-04 · registrar un paciente', () => {
     ).toBe(400);
   });
 
-  it('solo crean los roles con permiso (Dirección y Profesional no)', async () => {
+  it('solo crean los roles con permiso: Dirección sí (D-061), Profesional no', async () => {
     const dir = await entrarComo(ctx, 'DIRECCION');
     const pro = await entrarComo(ctx, 'PROFESIONAL');
-    expect((await dir.post('/api/v1/pacientes', alta())).status).toBe(403);
+    expect((await dir.post('/api/v1/pacientes', alta())).status).toBe(201);
     expect((await pro.post('/api/v1/pacientes', alta())).status).toBe(403);
   });
 

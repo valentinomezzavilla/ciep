@@ -334,9 +334,9 @@ describe('RNF-D02 · sincronización de lo registrado sin señal', () => {
       items: [{ acompanamientoId: j.id, horaDispositivo: ahora }],
     });
     expect(vacio.status).toBe(400);
-    // Sin permiso de registrar (Dirección solo ve), ni siquiera entra.
-    const direccion = await entrarConAccesos('direccion', [{ portal: 'DAI', rol: 'DIRECCION' }]);
-    const r = await direccion.post(`${API}/acompanamientos/sincronizar`, {
+    // Sin permiso de registrar (Recepción solo ve), ni siquiera entra.
+    const recep = await entrarConAccesos('recep', [{ portal: 'DAI', rol: 'ADMINISTRATIVO' }]);
+    const r = await recep.post(`${API}/acompanamientos/sincronizar`, {
       items: [{ acompanamientoId: j.id, resultado: 'REALIZADO', horaDispositivo: ahora }],
     });
     expect(r.status).toBe(403);

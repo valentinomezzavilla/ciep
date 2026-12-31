@@ -232,6 +232,7 @@ describe('RN-17 · lectura clínica auditada antes de responder', () => {
       db: ctx.dbApp,
       config: ctx.config,
       mailer: ctx.mailer,
+      geocodificador: ctx.geocodificador,
       logger: crearLogger(ctx.config),
       reloj: relojDePrueba.ahora,
     };

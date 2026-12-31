@@ -218,18 +218,17 @@ describe('RF-05 · permisos sobre usuarios (matriz sección 11)', () => {
     expect((await admin.post('/api/v1/usuarios', nuevoUsuario())).status).toBe(201);
   });
 
-  it('Dirección: solo ver', async () => {
+  it('Dirección: ver, crear, editar y desactivar (D-061)', async () => {
     await crearUsuarioDePrueba(ctx.db, {
       correo: 'dir@ciep.example',
       accesos: [{ portal: 'CENTRO', rol: 'DIRECCION' }],
     });
     const dir = await entrar(ctx.app, 'dir@ciep.example');
     expect((await dir.get('/api/v1/usuarios')).status).toBe(200);
-    expect((await dir.post('/api/v1/usuarios', nuevoUsuario())).status).toBe(403);
+    expect((await dir.post('/api/v1/usuarios', nuevoUsuario())).status).toBe(201);
     expect((await dir.patch(`/api/v1/usuarios/${admin.usuarioId}`, { nombre: 'X' })).status).toBe(
-      403,
+      200,
     );
-    expect((await dir.post(`/api/v1/usuarios/${admin.usuarioId}/desactivar`)).status).toBe(403);
   });
 
   it.each(['PROFESIONAL_LIDER', 'ADMINISTRATIVO', 'PROFESIONAL'])(

@@ -442,3 +442,45 @@ El usuario aprobó la etapa D3 y pidió seguir con la D4 ("Aprobar y seguir D4")
   - Rechazar todo el lote si un registro falla: un registro viejo frenaría los demás.
   - Guardar la clave en `localStorage` o derivarla de la contraseña: se puede leer o exige pedirla de nuevo sin señal.
   - Mantener la sesión abierta sin límite mientras no haya señal: un celular perdido quedaría con la sesión abierta.
+
+### D-059 · Dirección ingresa sin segundo factor obligatorio (2026-12-28)
+
+Decisión del usuario: Dirección ingresa con correo y contraseña, como los demás roles. Cambia A10 del prompt maestro y completa D-053.
+
+- **Cómo:** migración `20261228100000` (`rol.requiere_2fa = false` para DIRECCION) y se quita la regla que dejaba fija la casilla en Roles. Se puede volver a exigir desde **Roles** sin tocar código.
+- **Quien ya lo había activado** lo sigue usando hasta que un Administrador se lo reinicie desde **Usuarios** (RF-05).
+- **Riesgo:** Dirección lee todo lo clínico (A1). Con D-053, ningún rol exige hoy un segundo factor. Quedan la contraseña (argon2id), el bloqueo tras 5 intentos, la sesión de 30 minutos y la auditoría. Se recomienda volver a exigirlo antes de cargar datos reales (`faltantes.md`).
+- **Alternativa descartada:** cambiarlo solo en la base local; la regla de Roles lo impedía y no llegaría a producción.
+
+### D-060 · Mapa de DAI e instituciones (2026-12-28)
+
+Pedido del usuario: ver a los DAI y a los colegios en un mapa como el "Mapa de Contenedores" de Suelosur. El plan de la Fase 2 dejaba los mapas afuera; el usuario pidió hacerlo antes de D5, y con eso aprobó D4.
+
+- **Quién lo ve:** "es solo para Dirección". Recurso `dai_mapa` (ver y editar) para Dirección y el Administrador, que tiene todo (D-029). Se cambia desde Roles.
+- **Domicilio (cambia RN-D15):** Dirección pasa a ver el domicilio de los DAI, en el mapa y en la ficha. Sin `dai_domicilio.ver` sobre todos, el mapa trae solo instituciones.
+- **Ubicación automática:** el usuario eligió buscar también los domicilios de los DAI en OpenStreetMap, avisado de que salen a un servicio externo. Lo hace el servidor, a un pedido por segundo, y manda solo la dirección. Se busca al abrir el mapa y se guarda.
+- **Precisión:** primero Córdoba capital y después los alrededores. Sin altura, o fuera de la capital si la dirección no nombra la localidad, el punto queda como aproximado. Lo que no aparece se marca a mano.
+- **Cambio de domicilio:** se guarda el texto buscado; si el domicilio cambia, el punto deja de valer y se busca de nuevo. No hizo falta tocar los módulos que editan personas o instituciones.
+- **Producción:** la CSP de Caddy permite imágenes de `tile.openstreetmap.org`. Dependencia nueva: `leaflet` (la misma de Suelosur), que se descarga solo al abrir el mapa.
+- **Alternativas descartadas:** guardar las coordenadas en `persona` (la comparten los pacientes); buscar desde el navegador (expone más datos y no respeta el límite del servicio); buscar esquinas con Overpass como Suelosur (se marca a mano).
+
+### D-061 · Dirección puede hacer todo (2026-12-28)
+
+Decisión del usuario: "Dirección debería poder hacer todo, incluso crear una institución". El rol recibe todos los permisos del catálogo con alcance "todos" en los dos portales, igual que el Administrador (D-029). Reemplaza la lectura de A1.
+
+- **Qué suma:** crear, editar y archivar en todos los módulos; escribir lo clínico (historial, plan, informes), y gestionar usuarios, roles y configuración.
+- **Cómo:** migración `20261228120000`, solo datos de `rol_permiso`. Se puede acotar desde **Roles**. Un recurso nuevo no se suma solo: cada migración que agregue permisos tiene que dárselos también a Dirección.
+- **Se mantiene:** la auditoría de cada lectura clínica y cada cambio. El Administrador sigue siendo el único rol que no puede perder la gestión de usuarios.
+- **Autoría clínica:** igual que el Administrador, para cargar una entrada del historial necesita una ficha de profesional vinculada a su usuario (es quien firma) y no edita entradas de otro autor. No es un permiso: es la regla del historial (D-048).
+- **Riesgo:** con D-059, otra cuenta con todos los permisos entra solo con contraseña. Se recomienda exigirle el segundo factor antes de cargar datos reales (`faltantes.md`).
+- **Alternativa descartada:** darle solo el alta de instituciones; el usuario pidió todo.
+
+### D-062 · Arreglos de la auditoría de interfaz (2026-12-28)
+
+Pedido del usuario ("fix de todo") sobre la auditoría técnica del frontend. No cambia permisos, datos ni la API.
+
+- **Título de la pestaña:** dice la pantalla ("Ficha del paciente · CIEP CENTRO"), nunca el nombre del paciente, porque queda en el historial del navegador. Al cambiar de pantalla, el foco pasa al contenido (`shared/ui/useMarco.ts`).
+- **Barra en el celular:** deja de estar fija y no muestra el nombre del usuario; con el texto agrandado tapaba media pantalla.
+- **Descarga por partes:** las pantallas del Centro van en un archivo aparte (`RutasCentro`). El portal DAI queda en el principal a propósito: es el que tiene que abrir sin señal (D-058) y el service worker solo precarga lo que nombra `index.html`.
+- **Pestañas:** son botones con `aria-pressed`, no pestañas ARIA: filtran la misma vista. Alternativa descartada: el patrón completo de pestañas con flechas, más código para el mismo resultado.
+- **Confirmaciones:** `DialogoConfirmar` reemplaza los cuadros del navegador, con el motivo obligatorio donde ya lo era.

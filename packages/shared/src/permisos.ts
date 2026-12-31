@@ -201,6 +201,12 @@ export const CATALOGO_PERMISOS: readonly RecursoDelCatalogo[] = [
     portal: 'DAI',
   },
   { recurso: 'dai_reportes', etiqueta: 'Reportes DAI', acciones: ['ver'], portal: 'DAI' },
+  {
+    recurso: 'dai_mapa',
+    etiqueta: 'Mapa de DAI e instituciones (editar = marcar un punto a mano)',
+    acciones: ['ver', 'editar'],
+    portal: 'DAI',
+  },
 ];
 
 export const RECURSOS_CLINICOS = CATALOGO_PERMISOS.filter((r) => r.clinico).map((r) => r.recurso);
@@ -454,6 +460,12 @@ export const ACCIONES_AUDITORIA = {
   DAI_ARCHIVADO: { categoria: 'CAMBIO', etiqueta: 'DAI archivado' },
   DAI_REACTIVADO: { categoria: 'CAMBIO', etiqueta: 'DAI reactivado' },
   DAI_DOMICILIO_CONSULTADO: { categoria: 'ACCESO', etiqueta: 'Domicilio de un DAI consultado' },
+  MAPA_DAI_CONSULTADO: { categoria: 'ACCESO', etiqueta: 'Mapa con domicilios de DAI consultado' },
+  MAPA_DIRECCIONES_BUSCADAS: {
+    categoria: 'CAMBIO',
+    etiqueta: 'Direcciones buscadas para el mapa',
+  },
+  MAPA_PUNTO_MARCADO: { categoria: 'CAMBIO', etiqueta: 'Punto del mapa marcado a mano' },
   DOCUMENTO_DAI_CREADO: { categoria: 'CAMBIO', etiqueta: 'Documento de un DAI cargado' },
   DOCUMENTO_DAI_ARCHIVADO: { categoria: 'CAMBIO', etiqueta: 'Documento de un DAI archivado' },
   DOCUMENTO_DAI_DESCARGADO: { categoria: 'ACCESO', etiqueta: 'Documento de un DAI descargado' },

@@ -17,6 +17,7 @@ import {
 import cookieParser from 'cookie-parser';
 import express, { Router, type Express, type RequestHandler } from 'express';
 import helmet from 'helmet';
+import { rutasMapaDai } from './modules/dai-mapa/dai-mapa.routes';
 import { sql } from 'kysely';
 import type { Deps } from './core/http/deps';
 import { manejarErrores, rutaNoEncontrada } from './core/http/errores';
@@ -123,6 +124,7 @@ export function crearApp(deps: Deps): Express {
   api.use('/dai/hoy', rutasHoyDai(deps));
   api.use('/dai/acompanamientos', rutasAcompanamientosDai(deps));
   api.use('/dai/pacientes', rutasPacientesDai(deps));
+  api.use('/dai/mapa', rutasMapaDai(deps));
   api.use('/', rutasCatalogos(deps));
 
   app.get('/health', salud(deps));

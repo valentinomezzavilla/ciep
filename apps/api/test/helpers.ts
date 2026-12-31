@@ -5,6 +5,7 @@ import { crearApp } from '../src/app';
 import { cargarConfig, type Config } from '../src/config/env';
 import { crearDb, type Db } from '../src/core/db';
 import { crearLogger } from '../src/core/http/logger';
+import type { Geocodificador, PuntoEncontrado } from '../src/core/geo/geocodificador';
 import type { Mailer, MensajeCorreo } from '../src/core/mail/mailer';
 import { hashearPassword } from '../src/core/auth/passwords';
 import { generateSecret, generateSync } from 'otplib';
@@ -59,6 +60,18 @@ export class MailerDePrueba implements Mailer {
   }
 }
 
+/** Reemplaza a OpenStreetMap: los tests nunca salen a internet. */
+export class GeocodificadorDePrueba implements Geocodificador {
+  consultas: string[] = [];
+  puntos: Record<string, PuntoEncontrado> = {};
+  fallar = false;
+  async buscar(direccion: string) {
+    if (this.fallar) throw new Error('servicio caído');
+    this.consultas.push(direccion);
+    return this.puntos[direccion] ?? null;
+  }
+}
+
 export interface Contexto {
   app: Express;
   /** Conexión del dueño de la base, para preparar y comprobar datos. La API usa otra, de menos permisos. */
@@ -67,6 +80,7 @@ export interface Contexto {
   dbApp: Db;
   config: Config;
   mailer: MailerDePrueba;
+  geocodificador: GeocodificadorDePrueba;
   /** Cierra las dos conexiones. */
   cerrar: () => Promise<void>;
 }
@@ -83,10 +97,12 @@ export function crearContexto(entorno: Record<string, string> = {}): Contexto {
   const dbApp = crearDb(config.databaseUrl);
   const db = crearDb(URL_BASE_DE_PRUEBA);
   const mailer = new MailerDePrueba();
+  const geocodificador = new GeocodificadorDePrueba();
   const app = crearApp({
     db: dbApp,
     config,
     mailer,
+    geocodificador,
     logger: crearLogger(config),
     reloj: relojDePrueba.ahora,
   });
@@ -96,6 +112,7 @@ export function crearContexto(entorno: Record<string, string> = {}): Contexto {
     dbApp,
     config,
     mailer,
+    geocodificador,
     cerrar: async () => {
       await Promise.all([db.destroy(), dbApp.destroy()]);
     },

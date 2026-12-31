@@ -16,7 +16,7 @@ import { useCallback, useEffect, useId, useState, type FormEvent } from 'react';
 import { api, ErrorDeApi } from '../../../shared/api/cliente';
 import { useAuth } from '../../../shared/auth/AuthContext';
 import { Alerta, Campo, Cargando } from '../../../shared/ui/componentes';
-import { Dialogo } from '../../../shared/ui/Dialogo';
+import { Dialogo, DialogoConfirmar } from '../../../shared/ui/Dialogo';
 
 const fechaCorta = (iso: string) => formatearFecha(new Date(`${iso}T12:00:00-03:00`));
 export const peso = (bytes: number) =>
@@ -58,6 +58,13 @@ export function AdjuntarOtros({ pacienteId, editable }: { pacienteId: string; ed
   const [lista, setLista] = useState<AdjuntoListado[] | null>(null);
   const [verArchivados, setVerArchivados] = useState(false);
   const [cargando, setCargando] = useState(false);
+  const [confirmar, setConfirmar] = useState<{
+    titulo: string;
+    texto?: string;
+    boton: string;
+    ruta: string;
+    listo: string;
+  } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [ok, setOk] = useState<string | null>(null);
 
@@ -75,9 +82,7 @@ export function AdjuntarOtros({ pacienteId, editable }: { pacienteId: string; ed
     return () => clearTimeout(t);
   }, [cargar]);
 
-  async function conMotivo(pregunta: string, ruta: string, listo: string) {
-    const motivo = window.prompt(pregunta);
-    if (!motivo) return;
+  async function conMotivo(ruta: string, listo: string, motivo: string) {
     setError(null);
     setOk(null);
     try {
@@ -160,11 +165,12 @@ export function AdjuntarOtros({ pacienteId, editable }: { pacienteId: string; ed
                     <button
                       className="enlace peligro"
                       onClick={() =>
-                        void conMotivo(
-                          'Motivo de la revocación',
-                          `/pacientes/${pacienteId}/consentimientos/${a.consentimiento!.id}/revocar`,
-                          'Consentimiento revocado.',
-                        )
+                        setConfirmar({
+                          titulo: 'Revocar el consentimiento',
+                          boton: 'Revocar',
+                          ruta: `/pacientes/${pacienteId}/consentimientos/${a.consentimiento!.id}/revocar`,
+                          listo: 'Consentimiento revocado.',
+                        })
                       }
                     >
                       Revocar
@@ -177,11 +183,13 @@ export function AdjuntarOtros({ pacienteId, editable }: { pacienteId: string; ed
                     <button
                       className="enlace peligro"
                       onClick={() =>
-                        void conMotivo(
-                          'Motivo por el que se archiva (se conserva, no se borra)',
-                          `/pacientes/${pacienteId}/adjuntos/${a.id}/archivar`,
-                          'Adjunto archivado. Se conserva en el historial.',
-                        )
+                        setConfirmar({
+                          titulo: `Archivar "${a.titulo}"`,
+                          texto: 'Se conserva, no se borra.',
+                          boton: 'Archivar',
+                          ruta: `/pacientes/${pacienteId}/adjuntos/${a.id}/archivar`,
+                          listo: 'Adjunto archivado. Se conserva en el historial.',
+                        })
                       }
                     >
                       Archivar
@@ -201,6 +209,16 @@ export function AdjuntarOtros({ pacienteId, editable }: { pacienteId: string; ed
           />{' '}
           Ver archivados
         </label>
+      )}
+      {confirmar && (
+        <DialogoConfirmar
+          titulo={confirmar.titulo}
+          texto={confirmar.texto}
+          boton={confirmar.boton}
+          pideMotivo
+          alConfirmar={(motivo) => void conMotivo(confirmar.ruta, confirmar.listo, motivo)}
+          alCerrar={() => setConfirmar(null)}
+        />
       )}
       {cargando && (
         <DialogoAdjunto

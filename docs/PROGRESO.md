@@ -1,8 +1,8 @@
 # PROGRESO
 
-**Fase activa: 2 · Portal DAI (activada el 2026-12-21)** · **Etapa actual: D4 (uso desde el celular) terminada · esperando aprobación**
+**Fase activa: 2 · Portal DAI (activada el 2026-12-21)** · **Etapa actual: Mapa de DAI e instituciones (D-060) terminado · esperando aprobación**
 
-Última actualización: 2026-12-24 (D3 aprobada por el usuario con "Aprobar y seguir D4"; cierre de la etapa D4, D-058)
+Última actualización: 2026-12-28 (D4 aprobada por el usuario al elegir hacer el mapa antes de D5; D-059 y D-060; arreglos de la auditoría de interfaz en D-062)
 
 ## Fases y etapas
 
@@ -33,7 +33,8 @@ Validación D0 con CIEP: **aprobada** por el usuario el 2026-12-21, sin cambios 
 | D1 | Directorio DAI e instituciones | **aprobada (2026-12-21)** |
 | D2 | Solicitudes y asignaciones | **aprobada (2026-12-24)** |
 | D3 | Cronograma y acompañamientos | **aprobada (2026-12-24)** |
-| D4 | Uso desde el celular | terminada, esperando aprobación |
+| D4 | Uso desde el celular | **aprobada (2026-12-28)** |
+| Mapa | DAI e instituciones en un mapa, para Dirección (D-060) | terminada, esperando aprobación |
 | D5 | Seguimiento e informes | pendiente |
 | D6 | Comunicación, panel y reportes de cobertura | pendiente |
 | D7 | Cierre | pendiente |
@@ -143,7 +144,7 @@ Validación D0 con CIEP: **aprobada** por el usuario el 2026-12-21, sin cambios 
 | RNF-15 | Cubierto | `Dockerfile` y `docker-compose.prod.yml` con variables de entorno; instalación paso a paso en `docs/DESPLIEGUE.md`, probada de punta a punta |
 | RNF-11 | Parcial | UTC en la base, `America/Argentina/Cordoba` en pantalla (`@ciep/shared/fechas`) |
 | A1 | Cubierto, con cambio | Dirección con lectura clínica; configurable desde la interfaz. Por decisión del usuario (2026-12-01, D-029) el **Administrador tiene todos los permisos, también los clínicos**, en lugar del valor por defecto original |
-| A10 | Cubierto, con cambio | TOTP obligatorio para Dirección, con códigos de respaldo y reinicio por un administrador. Por decisión del usuario (2026-12-16, D-053) el **Administrador ingresa solo con contraseña**; se le puede volver a exigir desde Roles |
+| A10 | Cubierto, con cambio | TOTP con códigos de respaldo y reinicio por un administrador, exigible por rol. Por decisión del usuario **Administrador** (2026-12-16, D-053) y **Dirección** (2026-12-28, D-059) **ingresan solo con contraseña**; se les puede volver a exigir desde Roles |
 | A11 | Cubierto | `/health` (API y base), logs sin datos personales y con tope, Caddy sin log de accesos, monitor externo con aviso y monitor del respaldo documentados (`infra/monitoring/README.md`) |
 
 ### Fase 2 · Portal DAI
@@ -165,7 +166,7 @@ Validación D0 con CIEP: **aprobada** por el usuario el 2026-12-21, sin cambios 
 | RF-D13 | Cubierto (D1, D2) | Pacientes vinculados y DAI con tramo vigente o futuro; el DAI ve solo sus propios pacientes en esa institución |
 | RF-D14 | Cubierto (D1) | Archivar con motivo y reactivar; una archivada no se ofrece para pacientes nuevos y sigue en las fichas que ya la tenían |
 | RN-D05 | Cubierta (D1) | Estado calculado (función compartida y SQL); nunca se carga a mano |
-| RN-D15 | Cubierta (D1) | El domicilio exacto solo llega con `dai_domicilio.ver` (Líder, Recepción, Administrador, y cada DAI el suyo); verlo de otra persona se audita |
+| RN-D15 | Cubierta (D1) | El domicilio exacto solo llega con `dai_domicilio.ver` (Líder, Recepción, Administrador, Dirección desde D-060, y cada DAI el suyo); verlo de otra persona se audita |
 | RN-D16 | Cubierta (D1, D2) | Aviso diario a quienes gestionan la documentación y al propio DAI; con `dai_bloquear_doc_vencida` activo, asignar o reemplazar con ese DAI se rechaza y no aparece en las sugerencias |
 | RN-D18 | Cubierta (D1) | Sin DELETE ni TRUNCATE para la aplicación en perfiles, documentos, instituciones, contactos y requisitos |
 | RF-D20 | Cubierto (D2) | Solicitud con paciente, institución, origen, fecha, necesidad (cifrada), especialidad, franjas pedidas y prioridad 1 a 5; edición y cancelación con motivo |
@@ -243,6 +244,9 @@ Los resultados de la Etapa 4 y de sus ajustes están en sus secciones, más abaj
 | `20261214100000_historial_clinico.sql` | Etapa 6: `entrada_clinica`, `version_entrada`, `plan_terapeutico`, `version_plan` (versiones de solo agregado), adjuntos con `entrada_id` y `cifrado`, plan inicial como legado; sin DELETE para la aplicación (D-048) |
 | `20261215100000_asistencia_alertas_notificaciones.sql` | Etapa 7: `notificacion` (outbox), `regla_alerta` (dos reglas iniciales), `alerta` (RN-14 por índice único, trigger de solo cierre), `gestion_alerta` (cifrada, solo agregado), `tarea_diaria` y la clave `alertas_notificar` (D-049) |
 | `20261217100000_administrador_sin_segundo_factor_obligatorio.sql` | D-053: `rol.requiere_2fa = false` para el Administrador (Dirección lo sigue exigiendo) |
+| `20261228100000_direccion_sin_segundo_factor_obligatorio.sql` | D-059: `rol.requiere_2fa = false` para Dirección |
+| `20261228110000_dai_mapa.sql` | D-060: `ubicacion_mapa`, recurso `dai_mapa` (Dirección y Administrador) y `dai_domicilio.ver` para Dirección |
+| `20261228120000_direccion_todos_los_permisos.sql` | D-061: Dirección recibe todos los permisos con alcance "todos" |
 | `20261216100000_equipos_jerarquia_comunicacion.sql` | Etapa 8: `equipo` con tipo, descripción y estado; `integrante_equipo` con cargo, superior (clave compuesta), `desde` y `hasta`, trigger de RN-19; `accion_equipo`, `conversacion`, `mensaje` (cifrado, sin UPDATE), `lectura_conversacion`, `aviso`; permiso `mensajes → archivar` (D-050) |
 | `20261222100000_dai_directorio_instituciones.sql` | Fase 2 · D1: `zona`, `perfil_dai`, `zona_dai`, `documento_dai` (cifrado), `institucion`, `contacto_institucion`, `requisito_institucion`; `paciente.institucion_id` con la migración del texto; portal DAI disponible; rol Profesional DAI; 15 recursos nuevos y su matriz (§5.2 del plan); claves `dai_documento_aviso_dias` y `dai_bloquear_doc_vencida` |
 | `20261223100000_dai_solicitudes_asignaciones.sql` | Fase 2 · D2: `solicitud_acompanamiento` (necesidad cifrada), `asignacion_dai`, `tramo_asignacion` (sin superposición, trigger de inmutabilidad) y `cronograma_asignacion` (con vigencia y anulación); sin DELETE ni TRUNCATE |
@@ -253,7 +257,7 @@ Cambios de entorno: `DATABASE_URL` pasa a ser el usuario `ciep_api` de la aplica
 
 ## Decisiones tomadas
 
-`docs/DECISIONES.md`: D-001 a D-012 (Etapa 0), D-013 a D-020 (Etapa 1) y D-021 a D-029 (Etapa 2; D-021 reemplaza a D-019; D-029 es del 2026-12-01 y modifica D-025 y A1) y D-030 a D-038 (Etapa 3), D-039 a D-042 (Etapa 4) D-043 (ajuste "Adjuntar otros"), D-044 (mantenimiento), D-045 (Profesional Líder y Recepción), D-046 (respuestas para las Etapas 5 a 9), D-047 (criterios de la agenda, Etapa 5), D-048 (historial clínico, Etapa 6), D-049 (asistencia, alertas y notificaciones, Etapa 7), D-050 (equipos, jerarquía y comunicación, Etapa 8) D-051 (panel, reportes, despliegue y respaldo, Etapa 9), D-052 (Coolify), D-053 (Administrador sin segundo factor obligatorio), D-054 (Fase 2: lectura de la D0 y plan), D-055 (criterios de la etapa D1), D-056 (criterios de la etapa D2) y D-057 (criterios de la etapa D3), D-058 (criterios de la etapa D4).
+`docs/DECISIONES.md`: D-001 a D-012 (Etapa 0), D-013 a D-020 (Etapa 1) y D-021 a D-029 (Etapa 2; D-021 reemplaza a D-019; D-029 es del 2026-12-01 y modifica D-025 y A1) y D-030 a D-038 (Etapa 3), D-039 a D-042 (Etapa 4) D-043 (ajuste "Adjuntar otros"), D-044 (mantenimiento), D-045 (Profesional Líder y Recepción), D-046 (respuestas para las Etapas 5 a 9), D-047 (criterios de la agenda, Etapa 5), D-048 (historial clínico, Etapa 6), D-049 (asistencia, alertas y notificaciones, Etapa 7), D-050 (equipos, jerarquía y comunicación, Etapa 8) D-051 (panel, reportes, despliegue y respaldo, Etapa 9), D-052 (Coolify), D-053 (Administrador sin segundo factor obligatorio), D-054 (Fase 2: lectura de la D0 y plan), D-055 (criterios de la etapa D1), D-056 (criterios de la etapa D2) y D-057 (criterios de la etapa D3), D-058 (criterios de la etapa D4), D-059 (Dirección sin segundo factor obligatorio), D-060 (mapa de DAI e instituciones), D-061 (Dirección puede hacer todo).
 
 ## Pendientes y deuda técnica
 
@@ -355,6 +359,23 @@ Pedidos del usuario con la Fase 1 aprobada (correcciones, sin funcionalidad de o
 - **Administrador sin segundo factor obligatorio** (cambia A10): migración `20261217100000`, Dirección lo sigue exigiendo y Roles ya no bloquea la casilla del Administrador. Quien ya lo había activado lo sigue usando hasta que otro Administrador se lo reinicie desde **Usuarios**.
 - **Pruebas:** API **310/310** (1 nueva: el Administrador entra solo con la contraseña; los tests de A10 corren con el rol exigiéndolo, como se puede configurar desde Roles), shared **14/14**; migración probada subida, bajada y subida; lint, tipos y formato sin errores. Navegador: ingreso de `admin@` sin QR y el botón del ojo.
 
+## Dirección puede hacer todo (2026-12-28, D-061)
+
+Pedido del usuario: Dirección tiene todos los permisos en los dos portales, como el Administrador. Migración `20261228120000`; solo cambian datos de la matriz, sin código. Los tests que afirmaban "Dirección solo lee" se actualizaron y, donde probaban un rechazo, ahora lo prueban con Recepción o Profesional. **Pruebas:** API **378/378**, shared **27/27**.
+
+## Mapa de DAI e instituciones (2026-12-28, D-060)
+
+Pedido del usuario, con el "Mapa de Contenedores" de Suelosur como referencia.
+
+- **Qué hace:** `/dai/mapa` muestra a los DAI activos (color según su estado) y a las instituciones, busca solas las direcciones nuevas o cambiadas, lista las que no se encontraron y deja marcarlas o corregirlas a mano.
+- **Cómo probarlo:** `npm run db:migrate`, reiniciar API y web, entrar con `direccion@ciep.example` → Portal DAI → **Mapa**. Las direcciones del seed son inventadas y no se encuentran: para ver puntos, cargar una calle real en una institución.
+- **Pruebas:** API **378/378** (13 nuevas), shared **27/27**; tipos, lint y formato sin errores. Navegador, con datos ficticios: búsqueda, globos y marcado a mano.
+- **Pendiente:** no se probó con la CSP de producción (Caddy) ni desde un celular.
+
+## Dirección sin segundo factor (2026-12-28, D-059)
+
+Pedido del usuario (corrección, sin funcionalidad de otra fase): Dirección ingresa con correo y contraseña. Migración `20261228100000`, probada subida, bajada y subida; la casilla de Roles ya no queda fija. **Pruebas:** API **365/365** (1 nueva), shared **26/26**; tipos, lint y formato sin errores en lo modificado.
+
 ## Despliegue con Coolify (2026-12-15, D-052)
 
 Pedido del usuario después de aprobar la Fase 1 (no es una etapa nueva ni funcionalidad de otra fase). `docker-compose.coolify.yml` y la guía `docs/COOLIFY.md`; el `Caddyfile` toma la dirección de `SITIO` (dominio en el VPS solo, `:80` con Coolify); `crear-administrador` compilado en la imagen de la API. Probado con un proxy con HTTPS adelante y comandos por `docker exec` (como la terminal de Coolify): despliegue, primer Administrador, contraseña, segundo factor, panel y PDF; cookie `Secure`; IP real en la auditoría y `X-Forwarded-For` inventado ignorado; respaldo y prueba de restauración; recuperación con `dropdb --force`, restaurar y volver a desplegar. `docker-compose.prod.yml` se volvió a probar (HTTPS propio y redirección). No se probó contra un Coolify real (no hay uno disponible desde acá): los nombres de los menús son los de Coolify 4.
@@ -437,7 +458,7 @@ Pedido del usuario después de aprobar la Fase 1 (no es una etapa nueva ni funci
 1. Agregar `CLINICAL_ENCRYPTION_KEY` al `.env` (copiarla de `.env.example`), `npm run db:migrate`, `npm run db:rol-app`, `npm run db:cifrar-legado`, `npm run db:seed`; reiniciar API y web.
 2. `profesional@ciep.example` → **Pacientes** → Tomás → **Historial clínico**: **Cargar evolutiva** en la sesión pendiente; **Editar** una entrada y abrir "ver las N versiones"; **Actualizar plan** (agregar un objetivo) y "Versiones anteriores"; filtrar por tipo o fechas; **Exportar PDF**.
 3. **Inicio** → **Acceso de emergencia al historial** → buscar "Carla" → **Pedir acceso** con un motivo: lectura sin botones de escribir ni exportar.
-4. `direccion@ciep.example` (segundo factor): abre el historial de Tomás en lectura. `recepcion@ciep.example`: la ficha no muestra "Historial clínico".
+4. `direccion@ciep.example`: abre el historial de Tomás en lectura. `recepcion@ciep.example`: la ficha no muestra "Historial clínico".
 5. `admin@ciep.example` → **Auditoría**: lecturas clínicas, exportación, entradas creadas y editadas, búsqueda y acceso de emergencia, sin contenido en el detalle.
 
 ## Cierre de la Etapa 5 (2026-12-11)

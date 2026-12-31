@@ -83,12 +83,11 @@ export function EquiposPage() {
         Cada equipo tiene un Líder, que coordina y ve los pacientes de sus integrantes, y una
         jerarquía (quién reporta a quién) que habilita las acciones configuradas en cada equipo.
       </p>
-      <div className="pestanas" role="tablist" aria-label="Vista">
+      <div className="pestanas" role="group" aria-label="Vista">
         {pestanas.map(([p, etiqueta]) => (
           <button
             key={p}
-            role="tab"
-            aria-selected={pestana === p}
+            aria-pressed={pestana === p}
             className={pestana === p ? 'activa' : undefined}
             onClick={() => setPestana(p)}
           >

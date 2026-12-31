@@ -642,7 +642,7 @@ export interface Rol {
   id: Generated<string>;
   nombre: string;
   /**
-   * A10: TOTP obligatorio (siempre en Dirección; el Administrador desde D-053 es opcional).
+   * A10: TOTP obligatorio. Opcional por rol desde D-053 y D-059; se exige desde Roles.
    */
   requiere_2fa: Generated<boolean>;
 }
@@ -786,6 +786,17 @@ export interface TurnoParticipante {
   vigente: boolean;
 }
 
+export interface UbicacionMapa {
+  actualizada_en: Generated<Timestamp>;
+  direccion: string;
+  id: Generated<string>;
+  institucion_id: string | null;
+  latitud: number | null;
+  longitud: number | null;
+  precision_punto: string;
+  profesional_id: string | null;
+}
+
 export interface Usuario {
   actualizado_en: Generated<Timestamp>;
   apellido: string;
@@ -919,6 +930,7 @@ export interface DB {
   tramo_asignacion: TramoAsignacion;
   turno: Turno;
   turno_participante: TurnoParticipante;
+  ubicacion_mapa: UbicacionMapa;
   usuario: Usuario;
   usuario_totp: UsuarioTotp;
   version_entrada: VersionEntrada;

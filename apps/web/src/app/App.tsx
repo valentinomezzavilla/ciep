@@ -1,27 +1,7 @@
 import { PORTALES, RECURSOS } from '@ciep/shared';
+import { lazy } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { CentroLayout } from '../portals/centro/CentroLayout';
-import { AdmisionesPage, AdmisionFicha } from '../portals/centro/admisiones/AdmisionesPage';
-import { Inicio } from '../portals/centro/Inicio';
-import { AgendaPage } from '../portals/centro/agenda/AgendaPage';
-import { AlertaPage, AlertasPage } from '../portals/centro/alertas/AlertasPage';
-import { AuditoriaPage } from '../portals/centro/auditoria/AuditoriaPage';
-import { ReportesPage } from '../portals/centro/reportes/ReportesPage';
-import { ConfiguracionPage } from '../portals/centro/configuracion/ConfiguracionPage';
-import { ConsultoriosPage } from '../portals/centro/consultorios/ConsultoriosPage';
-import { FinanciadoresPage } from '../portals/centro/financiadores/FinanciadoresPage';
-import { EmergenciaPage } from '../portals/centro/historial/EmergenciaPage';
-import { HistorialPage } from '../portals/centro/historial/HistorialPage';
 import { NotificacionesPage } from '../portals/centro/notificaciones/NotificacionesPage';
-import { AvisosPage } from '../portals/centro/comunicacion/AvisosPage';
-import { MensajesPage } from '../portals/centro/comunicacion/MensajesPage';
-import { EquipoPage, EquiposPage } from '../portals/centro/equipos/EquiposPage';
-import { PacienteFicha } from '../portals/centro/pacientes/PacienteFicha';
-import { PacientesPage } from '../portals/centro/pacientes/PacientesPage';
-import { ProfesionalFicha } from '../portals/centro/profesionales/ProfesionalFicha';
-import { ProfesionalesPage } from '../portals/centro/profesionales/ProfesionalesPage';
-import { RolesPage } from '../portals/centro/roles/RolesPage';
-import { UsuariosPage } from '../portals/centro/usuarios/UsuariosPage';
 import { DaiLayout } from '../portals/dai/DaiLayout';
 import { AcompanamientoFicha } from '../portals/dai/acompanamientos/AcompanamientoFicha';
 import { AgendaDai } from '../portals/dai/acompanamientos/AgendaDai';
@@ -43,6 +23,8 @@ import { Restablecer } from '../portals/selector/Restablecer';
 import { SegundoFactor } from '../portals/selector/SegundoFactor';
 import { SelectorPortal } from '../portals/selector/SelectorPortal';
 import { AuthProvider, useAuth } from '../shared/auth/AuthContext';
+import { RequierePermiso } from '../shared/auth/RequierePermiso';
+import { Diferido } from '../shared/ui/Diferido';
 import { Cargando, TarjetaCentrada } from '../shared/ui/componentes';
 
 function RequiereSesion({ children }: { children: React.ReactNode }) {
@@ -55,6 +37,16 @@ function RequiereSesion({ children }: { children: React.ReactNode }) {
   if (estado === 'sin-conexion') return <SinConexion />;
   return <>{children}</>;
 }
+
+// Aparte del resto: trae la librería del mapa, que solo usa Dirección (los DAI entran desde el celular).
+const MapaPage = lazy(() =>
+  import('../portals/dai/mapa/MapaPage').then((m) => ({ default: m.MapaPage })),
+);
+
+// El portal DAI queda en el archivo principal: es el que tiene que abrir sin señal (D4).
+const RutasCentro = lazy(() =>
+  import('../portals/centro/RutasCentro').then((m) => ({ default: m.RutasCentro })),
+);
 
 /** D4: se abrió la app sin señal. Lo guardado en el celular se envía solo cuando vuelve la conexión. */
 function SinConexion() {
@@ -70,28 +62,6 @@ function SinConexion() {
       </button>
     </TarjetaCentrada>
   );
-}
-
-/** El frontend solo oculta opciones; el servidor valida cada petición (AD-04). Alcanza con uno de los permisos. */
-function RequierePermiso({
-  portal = PORTALES.CENTRO,
-  recurso,
-  accion,
-  o,
-  children,
-}: {
-  /** El permiso se mira con el rol de este portal (por defecto, el Centro). */
-  portal?: string;
-  recurso: string;
-  accion: string;
-  /** Alternativa: otro [recurso, acción] que también habilita la pantalla. */
-  o?: [string, string];
-  children: React.ReactNode;
-}) {
-  const { puede } = useAuth();
-  const permitido = puede(portal, recurso, accion) || (o ? puede(portal, o[0], o[1]) : false);
-  const inicio = portal === PORTALES.DAI ? '/dai' : '/centro';
-  return permitido ? <>{children}</> : <Navigate to={inicio} replace />;
 }
 
 /** Pantalla del portal DAI que exige un permiso del rol DAI. */
@@ -127,207 +97,15 @@ export function App() {
             }
           />
           <Route
-            path="/centro"
+            path="/centro/*"
             element={
               <RequiereSesion>
-                <CentroLayout />
+                <Diferido>
+                  <RutasCentro />
+                </Diferido>
               </RequiereSesion>
             }
-          >
-            <Route index element={<Inicio />} />
-            <Route
-              path="admisiones"
-              element={
-                <RequierePermiso recurso="admisiones" accion="ver">
-                  <AdmisionesPage />
-                </RequierePermiso>
-              }
-            />
-            <Route
-              path="admisiones/:id"
-              element={
-                <RequierePermiso recurso="admisiones" accion="ver">
-                  <AdmisionFicha />
-                </RequierePermiso>
-              }
-            />
-            <Route
-              path="usuarios"
-              element={
-                <RequierePermiso recurso={RECURSOS.USUARIOS} accion="ver">
-                  <UsuariosPage />
-                </RequierePermiso>
-              }
-            />
-            <Route
-              path="roles"
-              element={
-                <RequierePermiso recurso={RECURSOS.USUARIOS} accion="ver">
-                  <RolesPage />
-                </RequierePermiso>
-              }
-            />
-            <Route
-              path="pacientes"
-              element={
-                <RequierePermiso recurso={RECURSOS.PACIENTES} accion="ver">
-                  <PacientesPage />
-                </RequierePermiso>
-              }
-            />
-            <Route
-              path="pacientes/:id"
-              element={
-                <RequierePermiso recurso={RECURSOS.PACIENTES} accion="ver">
-                  <PacienteFicha />
-                </RequierePermiso>
-              }
-            />
-            <Route
-              path="pacientes/:id/historial"
-              element={
-                <RequierePermiso recurso={RECURSOS.HISTORIAL_CLINICO} accion="ver">
-                  <HistorialPage />
-                </RequierePermiso>
-              }
-            />
-            <Route
-              path="historial/emergencia"
-              element={
-                <RequierePermiso recurso={RECURSOS.HISTORIAL_CLINICO} accion="ver">
-                  <EmergenciaPage />
-                </RequierePermiso>
-              }
-            />
-            <Route
-              path="profesionales"
-              element={
-                <RequierePermiso
-                  recurso={RECURSOS.PROFESIONALES}
-                  accion="ver"
-                  o={[RECURSOS.PROFESIONALES_DATOS_BASICOS, 'ver']}
-                >
-                  <ProfesionalesPage />
-                </RequierePermiso>
-              }
-            />
-            <Route
-              path="profesionales/:id"
-              element={
-                <RequierePermiso
-                  recurso={RECURSOS.PROFESIONALES}
-                  accion="ver"
-                  o={[RECURSOS.PROFESIONALES_DATOS_BASICOS, 'ver']}
-                >
-                  <ProfesionalFicha />
-                </RequierePermiso>
-              }
-            />
-            <Route
-              path="financiadores"
-              element={
-                <RequierePermiso recurso={RECURSOS.FINANCIADORES} accion="ver">
-                  <FinanciadoresPage />
-                </RequierePermiso>
-              }
-            />
-            <Route
-              path="agenda"
-              element={
-                <RequierePermiso recurso={RECURSOS.AGENDA} accion="ver">
-                  <AgendaPage />
-                </RequierePermiso>
-              }
-            />
-            <Route
-              path="consultorios"
-              element={
-                <RequierePermiso recurso={RECURSOS.CONSULTORIOS} accion="ver">
-                  <ConsultoriosPage />
-                </RequierePermiso>
-              }
-            />
-            <Route
-              path="configuracion"
-              element={
-                <RequierePermiso recurso={RECURSOS.CONFIGURACION} accion="ver">
-                  <ConfiguracionPage />
-                </RequierePermiso>
-              }
-            />
-            <Route
-              path="alertas"
-              element={
-                <RequierePermiso
-                  recurso={RECURSOS.ALERTAS}
-                  accion="ver"
-                  o={[RECURSOS.REGLAS_ALERTA, 'ver']}
-                >
-                  <AlertasPage />
-                </RequierePermiso>
-              }
-            />
-            <Route
-              path="alertas/:id"
-              element={
-                <RequierePermiso recurso={RECURSOS.ALERTAS} accion="ver">
-                  <AlertaPage />
-                </RequierePermiso>
-              }
-            />
-            <Route path="notificaciones" element={<NotificacionesPage />} />
-            <Route
-              path="equipos"
-              element={
-                <RequierePermiso recurso={RECURSOS.EQUIPOS} accion="ver">
-                  <EquiposPage />
-                </RequierePermiso>
-              }
-            />
-            <Route
-              path="equipos/:id"
-              element={
-                <RequierePermiso recurso={RECURSOS.EQUIPOS} accion="ver">
-                  <EquipoPage />
-                </RequierePermiso>
-              }
-            />
-            {['mensajes', 'mensajes/:id'].map((ruta) => (
-              <Route
-                key={ruta}
-                path={ruta}
-                element={
-                  <RequierePermiso recurso={RECURSOS.MENSAJES} accion="ver">
-                    <MensajesPage />
-                  </RequierePermiso>
-                }
-              />
-            ))}
-            <Route
-              path="avisos"
-              element={
-                <RequierePermiso recurso={RECURSOS.MENSAJES} accion="ver">
-                  <AvisosPage />
-                </RequierePermiso>
-              }
-            />
-            <Route
-              path="reportes"
-              element={
-                <RequierePermiso recurso={RECURSOS.REPORTES} accion="ver">
-                  <ReportesPage />
-                </RequierePermiso>
-              }
-            />
-            <Route
-              path="auditoria"
-              element={
-                <RequierePermiso recurso={RECURSOS.AUDITORIA} accion="ver">
-                  <AuditoriaPage />
-                </RequierePermiso>
-              }
-            />
-          </Route>
+          />
           <Route
             path="/dai"
             element={
@@ -438,6 +216,16 @@ export function App() {
               element={
                 <Dai recurso={RECURSOS.INSTITUCIONES}>
                   <InstitucionFicha />
+                </Dai>
+              }
+            />
+            <Route
+              path="mapa"
+              element={
+                <Dai recurso={RECURSOS.DAI_MAPA}>
+                  <Diferido>
+                    <MapaPage />
+                  </Diferido>
                 </Dai>
               }
             />
