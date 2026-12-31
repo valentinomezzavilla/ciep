@@ -13,7 +13,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api, ErrorDeApi } from '../../../shared/api/cliente';
 import { useAuth } from '../../../shared/auth/AuthContext';
-import { Alerta, Campo, Cargando } from '../../../shared/ui/componentes';
+import { Alerta, Campo, Cargando, Paginacion } from '../../../shared/ui/componentes';
 import { Dialogo } from '../../../shared/ui/Dialogo';
 
 export function useZonas() {
@@ -120,15 +120,12 @@ export function InstitucionesPage() {
                   <th>Tipo</th>
                   <th>Zona</th>
                   <th>Pacientes</th>
-                  <th>
-                    <span className="solo-lectores">Acciones</span>
-                  </th>
                 </tr>
               </thead>
               <tbody>
                 {datos.items.length === 0 && (
                   <tr>
-                    <td colSpan={5} className="vacio">
+                    <td colSpan={4} className="vacio">
                       No hay instituciones que coincidan con la búsqueda.
                     </td>
                   </tr>
@@ -136,40 +133,22 @@ export function InstitucionesPage() {
                 {datos.items.map((i) => (
                   <tr key={i.id} className={i.archivada ? 'fila-archivada' : undefined}>
                     <td>
-                      {i.nombre}
+                      <Link to={`/dai/instituciones/${i.id}`}>{i.nombre}</Link>
                       {i.archivada && <em className="etiqueta">archivada</em>}
                     </td>
                     <td>{ETIQUETA_TIPO_INSTITUCION[i.tipo]}</td>
                     <td>{i.zona?.nombre ?? '—'}</td>
                     <td>{i.cantidadPacientes}</td>
-                    <td className="acciones">
-                      <Link to={`/dai/instituciones/${i.id}`}>Ver ficha</Link>
-                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <div className="paginacion">
-            <span>
-              {datos.total} {datos.total === 1 ? 'institución' : 'instituciones'}
-            </span>
-            <button
-              className="boton"
-              disabled={pagina <= 1}
-              onClick={() => setPagina((p) => p - 1)}
-            >
-              Anterior
-            </button>
-            <span>Página {datos.pagina}</span>
-            <button
-              className="boton"
-              disabled={datos.pagina * datos.porPagina >= datos.total}
-              onClick={() => setPagina((p) => p + 1)}
-            >
-              Siguiente
-            </button>
-          </div>
+          <Paginacion
+            datos={datos}
+            nombres={['institución', 'instituciones']}
+            alCambiar={setPagina}
+          />
         </>
       )}
       {nueva && (

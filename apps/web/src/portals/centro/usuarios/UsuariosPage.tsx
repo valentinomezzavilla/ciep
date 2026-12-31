@@ -13,7 +13,7 @@ import {
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { api, ErrorDeApi } from '../../../shared/api/cliente';
 import { useAuth } from '../../../shared/auth/AuthContext';
-import { Alerta, Campo, Cargando } from '../../../shared/ui/componentes';
+import { Alerta, Campo, Cargando, Paginacion } from '../../../shared/ui/componentes';
 import { DialogoConfirmar } from '../../../shared/ui/Dialogo';
 
 const ETIQUETA_ESTADO: Record<string, string> = {
@@ -24,7 +24,7 @@ const ETIQUETA_ESTADO: Record<string, string> = {
 
 /** RF-05: crear, editar y desactivar usuarios, asignando acceso y rol por portal. */
 export function UsuariosPage() {
-  const { puede, sesion } = useAuth();
+  const { puede, sesion, refrescarSesion } = useAuth();
   const [q, setQ] = useState('');
   const [estado, setEstado] = useState('');
   const [pagina, setPagina] = useState(1);
@@ -136,8 +136,7 @@ export function UsuariosPage() {
             <table>
               <thead>
                 <tr>
-                  <th>Nombre</th>
-                  <th>Correo</th>
+                  <th>Persona</th>
                   <th>Estado</th>
                   <th>Accesos</th>
                   <th>Dos pasos</th>
@@ -150,7 +149,7 @@ export function UsuariosPage() {
               <tbody>
                 {datos.items.length === 0 && (
                   <tr>
-                    <td colSpan={7} className="vacio">
+                    <td colSpan={6} className="vacio">
                       No hay usuarios que coincidan con la búsqueda.
                     </td>
                   </tr>
@@ -162,8 +161,9 @@ export function UsuariosPage() {
                       <td>
                         {u.apellido}, {u.nombre}
                         {esYo && <em className="etiqueta"> vos</em>}
+                        <small className="sub bloque">{u.correo}</small>
                       </td>
-                      <td>{u.correo}</td>
+
                       <td>
                         <span className={`estado estado-${u.estado.toLowerCase()}`}>
                           {ETIQUETA_ESTADO[u.estado]}
@@ -181,7 +181,7 @@ export function UsuariosPage() {
                       <td>{u.segundoFactorActivo ? 'Activo' : '—'}</td>
                       <td>{formatearFechaHora(u.ultimoIngreso)}</td>
                       <td className="acciones">
-                        {puedeEditar && !esYo && (
+                        {puedeEditar && (
                           <button className="enlace" onClick={() => setEditando(u)}>
                             Accesos
                           </button>
@@ -262,26 +262,7 @@ export function UsuariosPage() {
               </tbody>
             </table>
           </div>
-          <div className="paginacion">
-            <span>
-              {datos.total} {datos.total === 1 ? 'usuario' : 'usuarios'}
-            </span>
-            <button
-              className="boton"
-              disabled={pagina <= 1}
-              onClick={() => setPagina((p) => p - 1)}
-            >
-              Anterior
-            </button>
-            <span>Página {datos.pagina}</span>
-            <button
-              className="boton"
-              disabled={datos.pagina * datos.porPagina >= datos.total}
-              onClick={() => setPagina((p) => p + 1)}
-            >
-              Siguiente
-            </button>
-          </div>
+          <Paginacion datos={datos} nombres={['usuario', 'usuarios']} alCambiar={setPagina} />
         </>
       )}
 
@@ -325,6 +306,8 @@ export function UsuariosPage() {
           alCerrar={() => setEditando(null)}
           alGuardar={async (valores) => {
             await api('PUT', `/usuarios/${editando.id}/accesos`, { accesos: valores.accesos });
+            // Si cambió los suyos, el menú y los portales se actualizan sin volver a ingresar.
+            if (editando.id === sesion?.usuario.id) await refrescarSesion();
             setEditando(null);
             setMensaje('Accesos actualizados.');
             await cargar();

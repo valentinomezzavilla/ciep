@@ -137,13 +137,13 @@ export function AgendaPage() {
         </div>
         <div className="navegacion-fecha">
           <button className="boton secundario" onClick={() => mover(-1)} aria-label="Anterior">
-            ‹
+            ←
           </button>
           <button className="boton secundario" onClick={() => cambiar({ fecha: '' })}>
             Hoy
           </button>
           <button className="boton secundario" onClick={() => mover(1)} aria-label="Siguiente">
-            ›
+            →
           </button>
           <input
             type="date"

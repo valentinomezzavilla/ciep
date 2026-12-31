@@ -208,7 +208,7 @@ export function DialogoDetalleTurno({
               {t.habilitaEvolutiva &&
                 puede(PORTALES.CENTRO, RECURSOS.HISTORIAL_CLINICO, 'crear') && (
                   <div className="evolutivas-turno">
-                    <h3 className="subtitulo">Evolutiva (RF-30)</h3>
+                    <h3 className="subtitulo">Evolutiva</h3>
                     <p className="ayuda">
                       Turno realizado: la evolutiva la carga quien atendió, para cada paciente
                       presente.
@@ -479,7 +479,7 @@ function AlcanceSerieCampo({
   if (!t.serie) return null;
   return (
     <div className="campo">
-      <span className="etiqueta-campo">Aplicar a (RN-06)</span>
+      <span className="etiqueta-campo">Aplicar a</span>
       <div className="opciones-en-linea">
         <label className="casilla">
           <input type="radio" checked={valor === 'ESTE'} onChange={() => alCambiar('ESTE')} />
@@ -718,7 +718,7 @@ function FormReprogramar({
         )}
       </div>
       <Campo
-        etiqueta="Motivo (RN-05)"
+        etiqueta="Motivo"
         value={motivo}
         maxLength={500}
         onChange={(e) => setMotivo(e.target.value)}
@@ -796,7 +796,7 @@ function FormCancelar({
         </label>
       </div>
       <Campo
-        etiqueta="Motivo (RN-05)"
+        etiqueta="Motivo"
         value={motivo}
         maxLength={500}
         onChange={(e) => setMotivo(e.target.value)}
@@ -860,7 +860,7 @@ function FormFinalizar({
     >
       <h3 className="subtitulo">Finalizar turno</h3>
       <div className="campo">
-        <label htmlFor="fin-atendio">Profesional que atendió (A6)</label>
+        <label htmlFor="fin-atendio">Profesional que atendió</label>
         <select id="fin-atendio" value={atendio} onChange={(e) => setAtendio(e.target.value)}>
           {profesionales.map((p) => (
             <option key={p.id} value={p.id}>

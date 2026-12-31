@@ -878,7 +878,7 @@ function SeccionPlan({
           )}
           {plan.fechaRevision &&
             (plan.revisionVencida ? (
-              <Alerta tipo="info">
+              <Alerta tipo="aviso">
                 La revisión del plan estaba prevista para el {fechaCorta(plan.fechaRevision)}.
               </Alerta>
             ) : (

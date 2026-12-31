@@ -159,7 +159,18 @@ export const crearTurnoSchema = z
     recurrencia: z
       .object({
         frecuenciaSemanas: z.number().int().min(1).max(4),
-        hasta: fechaSchema,
+        /** La serie termina en una fecha o al completar una cantidad de sesiones (la primera incluida). */
+        hasta: fechaSchema.optional(),
+        cantidad: z
+          .number('Indicá la cantidad de sesiones')
+          .int('Indicá un número entero')
+          .min(2, 'Una serie tiene al menos 2 sesiones')
+          .max(53, 'Una serie puede durar hasta un año')
+          .optional(),
+      })
+      .refine((r) => (r.hasta === undefined) !== (r.cantidad === undefined), {
+        message: 'Indicá hasta qué fecha se repite o cuántas sesiones son',
+        path: ['hasta'],
       })
       .nullish(),
     /** Si hay ocurrencias de la serie con conflicto, crear el resto igual. */
@@ -169,7 +180,7 @@ export const crearTurnoSchema = z
     message: 'Los turnos presenciales llevan consultorio; los virtuales, no',
     path: ['consultorioId'],
   })
-  .refine((t) => !t.recurrencia || t.recurrencia.hasta > t.fecha, {
+  .refine((t) => !t.recurrencia?.hasta || t.recurrencia.hasta > t.fecha, {
     message: 'La serie tiene que terminar después del primer turno',
     path: ['recurrencia', 'hasta'],
   });

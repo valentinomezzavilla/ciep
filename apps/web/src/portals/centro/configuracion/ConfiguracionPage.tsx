@@ -383,7 +383,7 @@ function TiposDeTurno({ editable }: { editable: boolean }) {
       </div>
       <p className="sub">
         La duración es la sugerida al agendar. Los tipos grupales (talleres) tienen cupo. La
-        evaluación de admisión es del sistema (A7).
+        evaluación de admisión es del sistema.
       </p>
       {mensaje && <Alerta tipo="ok">{mensaje}</Alerta>}
       {error && <Alerta>{error}</Alerta>}

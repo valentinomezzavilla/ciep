@@ -37,7 +37,7 @@ export const PARAMETROS_CONFIGURACION = {
     grupo: 'Agenda',
     etiqueta: 'Horario de atención de la sede',
     ayuda:
-      'Los turnos en la sede y los virtuales solo se agendan dentro de estas franjas (RN-04). Un día sin franjas queda cerrado.',
+      'Los turnos en la sede y los virtuales solo se agendan dentro de estas franjas. Un día sin franjas queda cerrado.',
     esquema: z
       .array(franjaHorariaSchema)
       .max(28)
@@ -55,8 +55,7 @@ export const PARAMETROS_CONFIGURACION = {
   admision_consentimientos_requeridos: {
     grupo: 'Admisiones',
     etiqueta: 'Consentimientos requeridos para el ingreso',
-    ayuda:
-      'Tipos de consentimiento que tienen que estar vigentes para completar el ingreso (RN-12).',
+    ayuda: 'Tipos de consentimiento que tienen que estar vigentes para completar el ingreso.',
     esquema: z
       .array(z.string().trim().min(2, 'Mínimo 2 caracteres').max(100))
       .min(1, 'Tiene que haber al menos un consentimiento requerido')
@@ -69,7 +68,7 @@ export const PARAMETROS_CONFIGURACION = {
   acceso_emergencia_minutos: {
     grupo: 'Historial clínico',
     etiqueta: 'Duración del acceso de emergencia (minutos)',
-    ayuda: 'Cuánto dura la lectura de emergencia de un paciente fuera del caseload (RF-07).',
+    ayuda: 'Cuánto dura la lectura de emergencia de un paciente fuera del caseload.',
     esquema: z.number().int().min(15, 'Mínimo 15 minutos').max(1440, 'Máximo 24 horas'),
   },
   alertas_notificar: {
@@ -83,21 +82,21 @@ export const PARAMETROS_CONFIGURACION = {
     grupo: 'DAI',
     etiqueta: 'Aviso de vencimiento de la documentación de un DAI (días antes)',
     ayuda:
-      'Con cuánta anticipación se avisa en la app que vence un título, seguro o certificado de un DAI (RN-D16).',
+      'Con cuánta anticipación se avisa en la app que vence un título, seguro o certificado de un DAI.',
     esquema: z.number().int().min(1, 'Mínimo 1 día').max(180, 'Máximo 180 días'),
   },
   dai_bloquear_doc_vencida: {
     grupo: 'DAI',
     etiqueta: 'Impedir asignar un DAI con documentación vencida',
     ayuda:
-      'Si está activo, un DAI con algún documento vencido no recibe asignaciones nuevas (RN-D16). Si no, solo se advierte.',
+      'Si está activo, un DAI con algún documento vencido no recibe asignaciones nuevas. Si no, solo se advierte.',
     esquema: z.boolean(),
   },
   dai_plazo_registro_horas: {
     grupo: 'DAI',
     etiqueta: 'Plazo para registrar un acompañamiento (horas)',
     ayuda:
-      'Horas desde el fin de la jornada en que el DAI (o su suplente) puede registrarla. Después, solo la corrigen el Líder o el Administrador (RN-D09).',
+      'Horas desde el fin de la jornada en que el DAI (o su suplente) puede registrarla. Después, solo la corrigen el Líder o el Administrador.',
     esquema: z.number().int().min(1, 'Mínimo 1 hora').max(720, 'Máximo 30 días'),
   },
   dai_sin_conexion_vencimiento_horas: {
@@ -111,7 +110,7 @@ export const PARAMETROS_CONFIGURACION = {
     grupo: 'DAI',
     etiqueta: 'Semanas de acompañamientos que se generan por adelantado',
     ayuda:
-      'El cronograma genera las jornadas hasta esta cantidad de semanas adelante; la tarea diaria va extendiendo el horizonte (RF-D31).',
+      'El cronograma genera las jornadas hasta esta cantidad de semanas adelante; la tarea diaria va extendiendo el horizonte.',
     esquema: z.number().int().min(1, 'Mínimo 1 semana').max(12, 'Máximo 12 semanas'),
   },
 } as const;

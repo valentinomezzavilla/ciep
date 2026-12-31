@@ -61,15 +61,12 @@ export function PacientesDaiPage() {
                 <th>Paciente</th>
                 <th>Edad</th>
                 <th>Institución</th>
-                <th>
-                  <span className="solo-lectores">Acciones</span>
-                </th>
               </tr>
             </thead>
             <tbody>
               {lista.length === 0 && (
                 <tr>
-                  <td colSpan={4} className="vacio">
+                  <td colSpan={3} className="vacio">
                     No hay pacientes para mostrar.
                   </td>
                 </tr>
@@ -77,13 +74,12 @@ export function PacientesDaiPage() {
               {lista.map((p) => (
                 <tr key={p.id}>
                   <td>
-                    {p.apellido}, {p.nombre}
+                    <Link to={`/dai/pacientes/${p.id}`}>
+                      {p.apellido}, {p.nombre}
+                    </Link>
                   </td>
                   <td>{p.edad ?? '—'}</td>
                   <td>{p.instituciones.join(' · ') || '—'}</td>
-                  <td className="acciones">
-                    <Link to={`/dai/pacientes/${p.id}`}>Ver</Link>
-                  </td>
                 </tr>
               ))}
             </tbody>

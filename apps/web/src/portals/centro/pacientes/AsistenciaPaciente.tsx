@@ -68,7 +68,7 @@ export function AsistenciaPaciente({ pacienteId }: { pacienteId: string }) {
         el centro (no cuentan): {r.canceladosCentro}
       </p>
       {abiertas.map((a) => (
-        <Alerta key={a.id} tipo="info">
+        <Alerta key={a.id} tipo="aviso">
           Alerta abierta: {a.regla.nombre} ({describirValor(a.regla.tipo, a.valor)}) desde{' '}
           {formatearFechaHora(a.abiertaEn)}. <Link to={`/centro/alertas/${a.id}`}>Gestionar</Link>
         </Alerta>

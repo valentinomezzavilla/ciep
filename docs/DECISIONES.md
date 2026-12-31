@@ -494,3 +494,30 @@ Pedido del usuario: "quiero que el header quede mejor organizado". No cambia per
 - **DAI:** sus opciones entran en un renglón, sin agrupar.
 - **Cómo:** un solo componente para los dos portales (`shared/ui/Barra.tsx`) y el `popover` del navegador, sin dependencias. Sin soporte (iOS 16 o anterior), las opciones quedan todas a la vista.
 - **Alternativa descartada:** menú lateral; ocupa ancho en la agenda y cambia más de lo pedido.
+
+### D-064 · Cada administrador puede cambiar sus propios accesos (2026-12-31)
+
+Pedido del usuario: "quiero que se puedan editar los permisos de los usuarios ya existentes". Los de los demás ya se podían editar; los propios estaban bloqueados y, con un solo Administrador, nadie podía sumarle un portal.
+
+- **Qué cambia:** quien puede editar usuarios edita también sus accesos desde **Usuarios**, igual que ya puede editar su propio rol (D-029).
+- **Se mantiene:** el servidor rechaza el cambio si uno se queda sin ver o editar usuarios en el Centro. Nadie puede desactivarse a sí mismo. Todo cambio queda auditado.
+- **Alternativa descartada:** permisos por persona; los permisos siguen siendo del rol (`rol_permiso`).
+
+### D-065 · Criterios de interfaz comunes a los dos portales (2026-12-31)
+
+Pedido del usuario: "quiero que veas puntos débiles del diseño y arregla eso". Se revisaron 33 pantallas en computadora y celular y se unificó lo que cambiaba de una a otra, sin tocar la identidad.
+
+- **Listados:** el nombre abre la ficha (se quitaron las columnas "Ver"); las demás acciones van a la derecha. La paginación es un solo componente (`Paginacion`) y sus botones aparecen solo si hay más de una página.
+- **Color con significado:** amarillo es "requiere atención" (`Alerta tipo="aviso"`, `.etiqueta-advertencia`), rojo es error o vencido, celeste es información y gris es un dato neutro (`.etiqueta`).
+- **Formularios y filtros:** los campos sueltos tienen un ancho máximo de 36rem; en el celular los filtros completan cada renglón.
+- **Textos:** los códigos internos (RN-04, A7) no se muestran en pantalla; quedan en el código y en `docs/`.
+- **Pendiente:** en el celular, las tablas anchas (Usuarios, Auditoría, Reportes) se siguen desplazando hacia el costado.
+
+### D-066 · Series de turnos por cantidad de sesiones (2026-12-31)
+
+Pedido del usuario: "quiero que también se pueda configurar la cantidad de sesiones". Amplía RF-41 y D-047.
+
+- **Fin de la serie:** en una fecha (como antes) o al completar una cantidad de 2 a 53 sesiones, contando la primera. Una u otra, no las dos. Sigue el tope de un año.
+- **Fechas ocupadas:** con "saltar esas fechas", lo omitido no cuenta como sesión y la serie se extiende hasta completar la cantidad, sin pasar el año. Por fecha de fin no cambia nada: se agendan las demás.
+- **Sin migración:** `serie_turnos.fecha_fin` guarda la fecha de la última sesión creada.
+- **Alternativa descartada:** contar las fechas omitidas como sesiones; quedaban menos que las pedidas.

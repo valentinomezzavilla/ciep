@@ -38,6 +38,7 @@
   --borde-fuerte: #8f8798;
   --fondo: #f8f6f9;
   --superficie-2: #f3eff6;
+  --superficie-3: #ebe5ef;
   --blanco: #ffffff;
   --error: #a8262e;
   --error-fondo: #fdeaea;
@@ -243,6 +244,8 @@ textarea[aria-invalid='true'] {
   font-size: 0.875rem;
 }
 fieldset {
+  /* Por defecto no baja del ancho de su contenido y se sale del diálogo en el celular. */
+  min-width: 0;
   border: 1px solid var(--borde);
   border-radius: var(--radio);
   margin: 0 0 1rem;
@@ -268,6 +271,12 @@ button:not([class]) {
   cursor: pointer;
   text-decoration: none;
   text-align: center;
+}
+/* Un enlace con forma de botón no centra su texto solo, como sí hace un <button>. */
+a.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 .boton:hover:not(:disabled),
 button:not([class]):hover:not(:disabled) {
@@ -331,6 +340,14 @@ label.casilla {
   background: var(--info-fondo);
   color: var(--info);
 }
+.alerta-aviso {
+  background: var(--aviso-fondo);
+  color: var(--aviso);
+}
+.alerta a {
+  color: inherit;
+  font-weight: 600;
+}
 .cargando {
   padding: 2rem;
   text-align: center;
@@ -387,14 +404,32 @@ label.casilla {
   color: var(--suave);
 }
 .etiqueta {
+  /* Neutra: solo aclara. Lo que pide atención usa .etiqueta-advertencia o .etiqueta-vencida. */
+  display: inline-block;
   font-style: normal;
   font-size: 0.75rem;
-  background: var(--aviso-fondo);
-  color: var(--aviso);
+  font-weight: 600;
+  background: var(--superficie-3);
+  color: var(--suave);
   border-radius: 999px;
   padding: 0.1rem 0.55rem;
   justify-self: start;
   margin-top: 0.25rem;
+}
+dd:has(> .etiqueta) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.5rem;
+}
+dd > .etiqueta {
+  margin: 0;
+}
+:is(h1, h2) > .etiqueta {
+  margin: 0 0 0 0.5rem;
+  letter-spacing: 0;
+  white-space: nowrap;
+  vertical-align: middle;
 }
 
 /* Marco del portal */
@@ -481,8 +516,26 @@ label.casilla {
   gap: 1rem;
   margin-bottom: 1rem;
 }
-.encabezado-pagina h1 {
+.encabezado-pagina :is(h1, h2) {
   margin: 0;
+}
+/* Dentro de una tarjeta: título y acción en el mismo renglón, también en el celular. */
+.tarjeta-seccion > .encabezado-pagina {
+  flex-flow: row wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  min-height: 0;
+  margin-bottom: 0.75rem;
+}
+.encabezado-pagina + .sub {
+  margin-top: -0.5rem;
+}
+/* Enlace para volver, arriba del título. */
+.contenido > p:first-child:has(> a:first-child) {
+  margin: 0 0 0.5rem;
+}
+.fecha-hoy::first-letter {
+  text-transform: uppercase;
 }
 
 /* Tablas */
@@ -536,8 +589,24 @@ tr:last-child td {
   color: var(--suave);
   padding: 2rem;
 }
-.acciones {
-  min-width: 15rem;
+.tarjeta-seccion p.vacio {
+  margin: 0;
+  padding: 0.25rem 0;
+  text-align: left;
+}
+td.acciones {
+  text-align: right;
+}
+td.acciones .enlace {
+  white-space: nowrap;
+}
+/* Con varias acciones, que no se apilen de a una cuando la tabla se angosta. */
+td.acciones:has(> :nth-child(2)) {
+  min-width: 13rem;
+}
+td .bloque {
+  display: block;
+  margin: 0;
 }
 .estado {
   font-size: 0.8rem;
@@ -560,8 +629,9 @@ tr:last-child td {
 .paginacion {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 0.75rem;
+  gap: 0.5rem 0.75rem;
   margin-top: 1rem;
   color: var(--suave);
 }
@@ -600,11 +670,14 @@ tr:last-child td {
 
 @media (max-width: 40rem) {
   .dos-columnas {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .encabezado-pagina {
     flex-direction: column;
     align-items: stretch;
+  }
+  .encabezado-pagina > .acciones-inicio > .boton {
+    flex: 1 1 auto;
   }
   .campo.fila {
     flex-direction: column;
@@ -821,8 +894,8 @@ tr.fila-archivada td,
 }
 .casilla input[type='checkbox'] {
   flex: none;
-  width: auto;
-  height: auto;
+  width: 1.1rem;
+  height: 1.1rem;
   margin: 0;
   padding: 0;
 }
@@ -976,7 +1049,7 @@ td button:not(.enlace) {
   gap: 0.75rem;
 }
 .accesos .boton {
-  text-align: left;
+  justify-content: flex-start;
   padding: 0.9rem 1.1rem;
   background: var(--blanco);
 }
@@ -1124,11 +1197,37 @@ td {
 .filtros {
   align-items: center;
 }
+/* Con campos que llevan rótulo arriba, todo se apoya en la misma línea. */
+.filtros:has(> .filtro-fecha) {
+  align-items: flex-end;
+}
+.filtros:has(> .filtro-fecha) > .casilla {
+  min-height: 2.75rem;
+}
+@media (max-width: 40rem) {
+  /* Cada renglón de filtros se completa: sin bordes a distinta altura. */
+  .filtros > :is(select, input, .campo, .filtro-fecha, .navegacion-fecha) {
+    flex: 1 1 auto;
+  }
+  .filtros > input[type='search'],
+  .filtros > .casilla {
+    flex-basis: 100%;
+  }
+}
 .encabezado-pagina {
   min-height: 2.75rem;
 }
 .pestanas {
   overflow-x: auto;
+  background:
+    linear-gradient(to right, var(--fondo) 40%, transparent) left / 3rem 100% no-repeat local,
+    linear-gradient(to left, var(--fondo) 40%, transparent) right / 3rem 100% no-repeat local,
+    linear-gradient(to right, rgb(58 30 74 / 18%), transparent) left / 0.75rem 100% no-repeat,
+    linear-gradient(to left, rgb(58 30 74 / 18%), transparent) right / 0.75rem 100% no-repeat;
+}
+/* En un diálogo el fondo es blanco y las opciones entran. */
+.dialogo .pestanas {
+  background: none;
 }
 .pestanas button {
   white-space: nowrap;
@@ -1555,6 +1654,13 @@ textarea[aria-invalid='true']:focus-visible {
   }
 }
 
+/* Un campo suelto a todo el ancho separa el rótulo del dato: tope de medida. */
+.tarjeta-seccion form:not(.form-en-linea) > :is(label, .campo):not(:has(textarea)) {
+  max-width: 36rem;
+}
+.tarjeta-seccion .form-en-linea > .campo {
+  max-width: 36rem;
+}
 .tarjeta-seccion form + form {
   margin-top: 1.25rem;
   padding-top: 1.25rem;
@@ -2060,10 +2166,6 @@ textarea[aria-invalid='true']:focus-visible {
     grid-template-columns: 1fr;
   }
 }
-.acciones-inicio a.boton {
-  display: inline-flex;
-  align-items: center;
-}
 
 /* Etapa 7 · Alertas, asistencia y notificaciones */
 .boton.peligro {
@@ -2110,6 +2212,9 @@ textarea[aria-invalid='true']:focus-visible {
   .fila-campos {
     grid-template-columns: 1fr;
   }
+  .indicadores dd {
+    font-size: 1.2rem;
+  }
 }
 .form-gestion {
   border-bottom: 1px solid var(--borde);
@@ -2123,9 +2228,9 @@ textarea[aria-invalid='true']:focus-visible {
   display: grid;
   gap: 0.75rem;
 }
-.lista-gestiones li {
-  border-left: 3px solid var(--violeta-logo);
-  padding: 0.25rem 0 0.25rem 0.75rem;
+.lista-gestiones li + li {
+  border-top: 1px solid var(--borde);
+  padding-top: 0.75rem;
 }
 .gestion-encabezado {
   display: flex;
@@ -2487,6 +2592,23 @@ textarea[aria-invalid='true']:focus-visible {
   border-radius: var(--radio);
   background: var(--blanco);
 }
+.tarjeta-seccion .lista-avisos {
+  gap: 0;
+}
+.tarjeta-seccion .aviso {
+  padding: 0.75rem 0;
+  border: 0;
+  border-radius: 0;
+}
+.tarjeta-seccion .aviso:first-child {
+  padding-top: 0;
+}
+.tarjeta-seccion .aviso:last-child {
+  padding-bottom: 0;
+}
+.tarjeta-seccion .aviso + .aviso {
+  border-top: 1px solid var(--borde);
+}
 .aviso h3 {
   margin: 0;
 }
@@ -2519,7 +2641,13 @@ textarea[aria-invalid='true']:focus-visible {
 }
 .filtros-reporte select {
   width: auto;
-  min-width: 11rem;
+  min-width: 10rem;
+}
+.filtros-reporte .boton.chico {
+  min-height: 2.75rem;
+}
+.filtros-reporte .exportar .boton {
+  padding-inline: 0.8rem;
 }
 .periodos-rapidos {
   display: flex;
@@ -2579,7 +2707,18 @@ tfoot .barra-ocupacion {
   margin-bottom: 1rem;
 }
 .panel-rol .tarjeta-seccion {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
   margin: 0;
+}
+/* Los accesos del DAI: el enlace siempre al pie, a la misma altura. */
+.panel-rol .tarjeta-seccion > h2 {
+  margin-bottom: 0;
+}
+.panel-rol .tarjeta-seccion > a {
+  align-self: flex-start;
+  margin-top: auto;
 }
 .panel-rol ul {
   list-style: none;
@@ -2649,6 +2788,12 @@ tfoot .barra-ocupacion {
   display: block;
   width: fit-content;
   margin-left: 0;
+}
+
+/* Con el correo debajo, la etiqueta acompaña al nombre. */
+.tabla-contenedor td:has(> .bloque) .etiqueta:first-of-type {
+  display: inline-block;
+  margin: 0 0 0 0.35rem;
 }
 
 /* Fase 2 · D2: solicitudes y asignaciones */
@@ -2788,6 +2933,10 @@ h1 .etiqueta {
   border-color: var(--violeta);
   box-shadow: inset 0 0 0 1px var(--violeta);
 }
+.dia-agenda .vacio {
+  margin: 0;
+  padding: 0.25rem;
+}
 .dia-agenda h2 {
   font-size: 0.9rem;
   margin: 0;
@@ -2893,9 +3042,9 @@ h1 .etiqueta {
   display: grid;
   gap: 0.6rem;
 }
-.lista-novedades li {
-  border-left: 3px solid var(--violeta-logo);
-  padding-left: 0.6rem;
+.lista-novedades li + li {
+  border-top: 1px solid var(--borde);
+  padding-top: 0.6rem;
 }
 .lista-novedades p {
   margin: 0 0 0.2rem;

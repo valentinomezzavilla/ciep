@@ -1,10 +1,12 @@
-import type {
-  AccesoInput,
-  ActualizarUsuarioInput,
-  CrearUsuarioInput,
-  EstadoUsuario,
-  Pagina,
-  UsuarioListado,
+import {
+  PORTALES,
+  RECURSOS,
+  type AccesoInput,
+  type ActualizarUsuarioInput,
+  type CrearUsuarioInput,
+  type EstadoUsuario,
+  type Pagina,
+  type UsuarioListado,
 } from '@ciep/shared';
 import { sql } from 'kysely';
 import { auditar, type Actor } from '../../core/audit/auditoria';
@@ -12,6 +14,7 @@ import { revocarSesionesDeUsuario } from '../../core/auth/sesiones';
 import type { Db } from '../../core/db';
 import { ErrorApp, noEncontrado } from '../../core/http/errores';
 import type { Deps } from '../../core/http/deps';
+import { cargarPortalesDelUsuario, tienePermiso } from '../../core/permissions/permisos';
 import { enlaceDeToken } from './auth.service';
 import { requisitoSegundoFactor } from './segundo-factor.service';
 import { emitirToken } from './tokens';
@@ -313,7 +316,6 @@ export async function activarUsuario(db: Db, id: string, actor: Actor) {
 }
 
 export async function reemplazarAccesos(db: Db, id: string, accesos: AccesoInput[], actor: Actor) {
-  if (id === actor.usuarioId) throw noAutoModificar('No podés cambiar tus propios accesos');
   const filas = await resolverAccesos(db, accesos);
   await db.transaction().execute(async (trx) => {
     const existe = await trx
@@ -335,6 +337,19 @@ export async function reemplazarAccesos(db: Db, id: string, accesos: AccesoInput
         .insertInto('acceso_usuario')
         .values(filas.map((f) => ({ ...f, usuario_id: id })))
         .execute();
+    }
+    // D-064: cada uno puede cambiar sus accesos, pero no quedarse sin la gestión de usuarios (como en D-029).
+    if (id === actor.usuarioId) {
+      const centro = (await cargarPortalesDelUsuario(trx, id)).find(
+        (p) => p.codigo === PORTALES.CENTRO,
+      );
+      if (
+        !centro ||
+        !['ver', 'editar'].every((accion) => tienePermiso(centro, RECURSOS.USUARIOS, accion))
+      )
+        throw noAutoModificar(
+          'Con ese cambio perderías la gestión de usuarios. Pedile a otro administrador que lo haga.',
+        );
     }
     // A10: si ahora tiene un rol que exige el segundo factor y todavía no lo activó, vuelve a ingresar para activarlo.
     const { requerido, enrolado } = await requisitoSegundoFactor(trx, id);

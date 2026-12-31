@@ -484,20 +484,25 @@ export async function crearTurnos(
   for (const p of datos.pacienteIds)
     coberturas.set(p, await coberturaElegida(db, p, datos.fecha, datos.coberturas?.[p]));
 
-  // RF-41: ocurrencias de la serie.
-  const fechas = [datos.fecha];
-  if (datos.recurrencia) {
-    if (diasEntre(datos.fecha, datos.recurrencia.hasta) > MAXIMO_DIAS_SERIE)
-      throw invalido('Una serie puede durar hasta un año', 'recurrencia.hasta');
-    const paso = 7 * datos.recurrencia.frecuenciaSemanas;
-    for (let f = sumarDias(datos.fecha, paso); f <= datos.recurrencia.hasta; f = sumarDias(f, paso))
-      fechas.push(f);
-  }
+  // RF-41: la serie termina en una fecha o al completar una cantidad de sesiones.
+  const { recurrencia } = datos;
+  const paso = 7 * (recurrencia?.frecuenciaSemanas ?? 1);
+  const cantidad = recurrencia ? (recurrencia.cantidad ?? Infinity) : 1;
+  if (recurrencia?.hasta && diasEntre(datos.fecha, recurrencia.hasta) > MAXIMO_DIAS_SERIE)
+    throw invalido('Una serie puede durar hasta un año', 'recurrencia.hasta');
+  if (recurrencia?.cantidad && (recurrencia.cantidad - 1) * paso > MAXIMO_DIAS_SERIE)
+    throw invalido('Una serie puede durar hasta un año', 'recurrencia.cantidad');
+  const tope = recurrencia?.hasta ?? sumarDias(datos.fecha, MAXIMO_DIAS_SERIE);
   const duracion = datos.duracionMinutos ?? tipo.duracion_minutos;
   const ctx = await contextoDeAgenda(db, datos.profesionalId);
-  const candidatos: Candidato[] = fechas.map((f) => {
+  const conflictos: ConflictoAgenda[] = [];
+  const validos: Candidato[] = [];
+  let ultimaFecha = datos.fecha;
+  // Por cantidad: lo omitido no cuenta como sesión, así que la serie sigue hasta completarla.
+  const sesiones = () => validos.length + (datos.omitirConflictos ? 0 : conflictos.length);
+  for (let f = datos.fecha; f <= tope && sesiones() < cantidad; f = sumarDias(f, paso)) {
     const inicio = instanteCordoba(f, datos.hora);
-    return {
+    const c: Candidato = {
       profesionalId: datos.profesionalId,
       consultorioId: datos.consultorioId ?? null,
       modalidad: datos.modalidad,
@@ -506,17 +511,18 @@ export async function crearTurnos(
       fin: new Date(inicio.getTime() + duracion * 60_000),
       excluir: [],
     };
-  });
-  const conflictos: ConflictoAgenda[] = [];
-  const validos: Candidato[] = [];
-  for (const c of candidatos) {
     const motivo = await verificarCandidato(db, ctx, c);
     if (motivo) conflictos.push(conflictoDe(c.inicio, motivo));
-    else validos.push(c);
+    else {
+      validos.push(c);
+      ultimaFecha = f;
+    }
+    // Un turno suelto no tiene otra fecha que probar.
+    if (!recurrencia) break;
   }
-  if (conflictos.length && (!datos.omitirConflictos || fechas.length === 1 || !validos.length)) {
+  if (conflictos.length && (!datos.omitirConflictos || !validos.length)) {
     const sugerencia =
-      fechas.length === 1
+      conflictos.length + validos.length === 1
         ? await sugerirHorario(db, {
             profesionalId: datos.profesionalId,
             fecha: datos.fecha,
@@ -534,13 +540,13 @@ export async function crearTurnos(
   const ids = await conCarrera(() =>
     db.transaction().execute(async (trx) => {
       let serieId: string | null = null;
-      if (datos.recurrencia) {
+      if (recurrencia) {
         serieId = (
           await trx
             .insertInto('serie_turnos')
             .values({
-              frecuencia_semanas: datos.recurrencia.frecuenciaSemanas,
-              fecha_fin: datos.recurrencia.hasta,
+              frecuencia_semanas: recurrencia.frecuenciaSemanas,
+              fecha_fin: recurrencia.hasta ?? ultimaFecha,
               creada_por: actor.usuarioId!,
             })
             .returning('id')

@@ -140,7 +140,7 @@ export function AlertasPage() {
                   </td>
                   <td>
                     {a.gestiones === 0 ? (
-                      <em className="etiqueta">sin gestiones</em>
+                      <em className="etiqueta etiqueta-advertencia">sin gestiones</em>
                     ) : (
                       <>
                         {a.gestiones}
