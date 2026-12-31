@@ -10,7 +10,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { api, ErrorDeApi } from '../../../shared/api/cliente';
 import { useAuth } from '../../../shared/auth/AuthContext';
-import { Alerta, Cargando } from '../../../shared/ui/componentes';
+import { Alerta, Cargando, Paginacion } from '../../../shared/ui/componentes';
 import {
   CamposPersona,
   normalizarForm,
@@ -97,15 +97,12 @@ export function PacientesPage() {
                 <tr>
                   <th>Apellido y nombre</th>
                   <th>Documento</th>
-                  <th>
-                    <span className="solo-lectores">Acciones</span>
-                  </th>
                 </tr>
               </thead>
               <tbody>
                 {datos.items.length === 0 && (
                   <tr>
-                    <td colSpan={3} className="vacio">
+                    <td colSpan={2} className="vacio">
                       No hay pacientes que coincidan con la búsqueda.
                     </td>
                   </tr>
@@ -113,38 +110,18 @@ export function PacientesPage() {
                 {datos.items.map((p) => (
                   <tr key={p.id} className={p.archivado ? 'fila-archivada' : undefined}>
                     <td>
-                      {p.apellido}, {p.nombre}
+                      <Link to={`/centro/pacientes/${p.id}`}>
+                        {p.apellido}, {p.nombre}
+                      </Link>
                       {p.archivado && <em className="etiqueta"> archivado</em>}
                     </td>
                     <td>{p.documentoNumero ? `${p.documentoTipo} ${p.documentoNumero}` : '—'}</td>
-                    <td className="acciones">
-                      <Link to={`/centro/pacientes/${p.id}`}>Abrir ficha</Link>
-                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <div className="paginacion">
-            <span>
-              {datos.total} {datos.total === 1 ? 'paciente' : 'pacientes'}
-            </span>
-            <button
-              className="boton"
-              disabled={pagina <= 1}
-              onClick={() => setPagina((p) => p - 1)}
-            >
-              Anterior
-            </button>
-            <span>Página {datos.pagina}</span>
-            <button
-              className="boton"
-              disabled={datos.pagina * datos.porPagina >= datos.total}
-              onClick={() => setPagina((p) => p + 1)}
-            >
-              Siguiente
-            </button>
-          </div>
+          <Paginacion datos={datos} nombres={['paciente', 'pacientes']} alCambiar={setPagina} />
         </>
       )}
       {nuevo && (
@@ -237,7 +214,7 @@ export function DialogoPaciente({
         <form onSubmit={enviar} noValidate>
           {error && <Alerta>{error}</Alerta>}
           {duplicados && (
-            <Alerta tipo="info">
+            <Alerta tipo="aviso">
               <strong>Ya hay un paciente con ese documento.</strong> Revisá si es la misma persona:
               <ul className="lista-simple">
                 {duplicados.map((c) => (

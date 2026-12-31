@@ -196,14 +196,31 @@ describe('RF-05 · crear, editar y desactivar usuarios', () => {
     ).toBe(200);
   });
 
-  it('no permite desactivarse ni cambiarse los accesos a uno mismo', async () => {
+  it('no permite desactivarse a uno mismo', async () => {
     const autoBaja = await admin.post(`/api/v1/usuarios/${admin.usuarioId}/desactivar`);
     expect(autoBaja.status).toBe(400);
     expect(autoBaja.body.error.code).toBe('NO_AUTOCAMBIO');
-    const autoAcceso = await admin.put(`/api/v1/usuarios/${admin.usuarioId}/accesos`, {
-      accesos: [],
+  });
+
+  it('permite cambiarse los accesos, sin quedarse sin la gestión de usuarios (D-064)', async () => {
+    const ruta = `/api/v1/usuarios/${admin.usuarioId}/accesos`;
+    const centro = { portal: 'CENTRO', rolId: rolIds.ADMINISTRADOR };
+    const suma = await admin.put(ruta, {
+      accesos: [centro, { portal: 'DAI', rolId: rolIds.ADMINISTRADOR }],
     });
-    expect(autoAcceso.status).toBe(400);
+    expect(suma.status).toBe(200);
+    expect(suma.body.accesos).toHaveLength(2);
+    for (const accesos of [
+      [],
+      [{ portal: 'DAI', rolId: rolIds.ADMINISTRADOR }],
+      [{ portal: 'CENTRO', rolId: rolIds.PROFESIONAL }],
+    ]) {
+      const res = await admin.put(ruta, { accesos });
+      expect(res.status).toBe(400);
+      expect(res.body.error.code).toBe('NO_AUTOCAMBIO');
+    }
+    // Lo rechazado no cambió nada.
+    expect((await admin.get(`/api/v1/usuarios/${admin.usuarioId}`)).body.accesos).toHaveLength(2);
   });
 
   it('devuelve 404 para un usuario inexistente y 400 para un id mal formado', async () => {

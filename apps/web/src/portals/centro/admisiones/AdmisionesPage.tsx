@@ -81,7 +81,7 @@ export function AdmisionesPage() {
         <input type="checkbox" checked={espera} onChange={(e) => setEspera(e.target.checked)} />{' '}
         Solo lista de espera
       </label>
-      <p>
+      <p className="sub">
         Prioridad 1: más urgente. A igual prioridad, primero quien ingresó antes a la lista. Se
         muestran hasta 200 admisiones.
       </p>
@@ -115,7 +115,7 @@ export function AdmisionesPage() {
       {puede(PORTALES.CENTRO, 'admisiones', 'crear') && (
         <section className="tarjeta-seccion">
           <h2>Nueva consulta inicial</h2>
-          <form onSubmit={(e) => void buscar(e)}>
+          <form className="form-en-linea" onSubmit={(e) => void buscar(e)}>
             <Campo
               etiqueta="Buscar paciente"
               required
@@ -220,8 +220,7 @@ export function AdmisionFicha() {
               Agendar evaluación
             </button>{' '}
             <small className="sub">
-              La evaluación de admisión es un turno (A7); al agendarla, la admisión pasa a
-              Evaluación.
+              La evaluación de admisión es un turno; al agendarla, la admisión pasa a Evaluación.
             </small>
           </p>
         )}

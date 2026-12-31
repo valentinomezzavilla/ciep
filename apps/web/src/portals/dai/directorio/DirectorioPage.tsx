@@ -15,7 +15,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api, ErrorDeApi } from '../../../shared/api/cliente';
 import { useAuth } from '../../../shared/auth/AuthContext';
-import { Alerta, Cargando } from '../../../shared/ui/componentes';
+import { Alerta, Cargando, Paginacion } from '../../../shared/ui/componentes';
 import { Dialogo } from '../../../shared/ui/Dialogo';
 import { DialogoDai } from './DialogoDai';
 
@@ -198,15 +198,12 @@ export function DirectorioPage() {
                   <th>Zonas</th>
                   <th>Disponibilidad semanal</th>
                   <th>Estado</th>
-                  <th>
-                    <span className="solo-lectores">Acciones</span>
-                  </th>
                 </tr>
               </thead>
               <tbody>
                 {datos.items.length === 0 && (
                   <tr>
-                    <td colSpan={7} className="vacio">
+                    <td colSpan={6} className="vacio">
                       No hay profesionales DAI que coincidan con la búsqueda.
                     </td>
                   </tr>
@@ -214,11 +211,15 @@ export function DirectorioPage() {
                 {datos.items.map((d) => (
                   <tr key={d.id} className={d.estado === 'INACTIVO' ? 'fila-archivada' : undefined}>
                     <td>
-                      {d.apellido}, {d.nombre}
+                      <Link to={`/dai/directorio/${d.id}`}>
+                        {d.apellido}, {d.nombre}
+                      </Link>
                       {d.documentacionVencida && (
                         <em className="etiqueta etiqueta-vencida">documentación vencida</em>
                       )}
-                      {d.datosIncompletos && <em className="etiqueta">faltan zonas o franjas</em>}
+                      {d.datosIncompletos && (
+                        <em className="etiqueta etiqueta-advertencia">faltan zonas o franjas</em>
+                      )}
                     </td>
                     <td>{d.edad ?? '—'}</td>
                     <td>{d.especialidades.map((e) => e.nombre).join(', ') || '—'}</td>
@@ -230,34 +231,16 @@ export function DirectorioPage() {
                     <td>
                       <EtiquetaEstado estado={d.estado} />
                     </td>
-                    <td className="acciones">
-                      <Link to={`/dai/directorio/${d.id}`}>Ver ficha</Link>
-                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <div className="paginacion">
-            <span>
-              {datos.total} {datos.total === 1 ? 'profesional' : 'profesionales'}
-            </span>
-            <button
-              className="boton"
-              disabled={pagina <= 1}
-              onClick={() => setPagina((p) => p - 1)}
-            >
-              Anterior
-            </button>
-            <span>Página {datos.pagina}</span>
-            <button
-              className="boton"
-              disabled={datos.pagina * datos.porPagina >= datos.total}
-              onClick={() => setPagina((p) => p + 1)}
-            >
-              Siguiente
-            </button>
-          </div>
+          <Paginacion
+            datos={datos}
+            nombres={['profesional', 'profesionales']}
+            alCambiar={setPagina}
+          />
         </>
       )}
       {nuevo && (

@@ -1,5 +1,6 @@
 import {
   hoyCordoba,
+  sumarDias,
   type ConflictoAgenda,
   type HorarioLibre,
   type Modalidad,
@@ -252,6 +253,8 @@ export function DialogoNuevoTurno({
   const [observaciones, setObservaciones] = useState('');
   const [repetir, setRepetir] = useState(false);
   const [frecuencia, setFrecuencia] = useState(1);
+  const [terminaPor, setTerminaPor] = useState<'CANTIDAD' | 'FECHA'>('CANTIDAD');
+  const [cantidad, setCantidad] = useState<number | ''>('');
   const [hasta, setHasta] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [campos, setCampos] = useState<Record<string, string>>({});
@@ -288,6 +291,8 @@ export function DialogoNuevoTurno({
     }
   }, [pacientes, coberturasVigentes]);
 
+  const porCantidad = terminaPor === 'CANTIDAD';
+
   function elegirHorario(h: HorarioLibre) {
     setHora(h.hora);
     setConsultoriosLibres(h.consultorios);
@@ -317,7 +322,12 @@ export function DialogoNuevoTurno({
         observaciones: observaciones.trim() || null,
         admisionId: inicial.admisionId ?? null,
         recurrencia:
-          repetir && !tipo.esEvaluacion ? { frecuenciaSemanas: frecuencia, hasta } : null,
+          repetir && !tipo.esEvaluacion
+            ? {
+                frecuenciaSemanas: frecuencia,
+                ...(porCantidad ? { cantidad } : { hasta }),
+              }
+            : null,
         omitirConflictos,
       });
       alCreado(
@@ -347,7 +357,7 @@ export function DialogoNuevoTurno({
     pacientes.length > 0 &&
     !!hora &&
     (modalidad === 'VIRTUAL' || !!consultorioId) &&
-    (!repetir || !!hasta);
+    (!repetir || (porCantidad ? Number(cantidad) >= 2 : !!hasta));
 
   return (
     <Dialogo
@@ -582,14 +592,51 @@ export function DialogoNuevoTurno({
                       <option value={4}>Cada 4 semanas</option>
                     </select>
                   </div>
-                  <Campo
-                    etiqueta="Hasta"
-                    type="date"
-                    min={fecha}
-                    value={hasta}
-                    onChange={(e) => setHasta(e.target.value)}
-                    error={campos['recurrencia.hasta']}
-                  />
+                  <div className="campo">
+                    <label htmlFor="nt-termina">Termina</label>
+                    <select
+                      id="nt-termina"
+                      value={terminaPor}
+                      onChange={(e) => {
+                        setTerminaPor(e.target.value as typeof terminaPor);
+                        setConflicto(null);
+                      }}
+                    >
+                      <option value="CANTIDAD">Por cantidad de sesiones</option>
+                      <option value="FECHA">En una fecha</option>
+                    </select>
+                  </div>
+                  {porCantidad ? (
+                    <Campo
+                      etiqueta="Cantidad de sesiones"
+                      type="number"
+                      inputMode="numeric"
+                      min={2}
+                      max={53}
+                      value={cantidad}
+                      onChange={(e) => {
+                        setCantidad(e.target.value ? Number(e.target.value) : '');
+                        setConflicto(null);
+                      }}
+                      ayuda={
+                        fecha && Number.isInteger(cantidad) && Number(cantidad) >= 2
+                          ? `Contando la primera. La última sería el ${fechaCorta(
+                              sumarDias(fecha, (Number(cantidad) - 1) * 7 * frecuencia),
+                            )}.`
+                          : 'Contando la primera.'
+                      }
+                      error={campos['recurrencia.cantidad']}
+                    />
+                  ) : (
+                    <Campo
+                      etiqueta="Hasta"
+                      type="date"
+                      min={fecha}
+                      value={hasta}
+                      onChange={(e) => setHasta(e.target.value)}
+                      error={campos['recurrencia.hasta']}
+                    />
+                  )}
                 </div>
               )}
             </fieldset>
@@ -624,7 +671,9 @@ export function DialogoNuevoTurno({
                     disabled={enviando}
                     onClick={() => void guardar(null, true)}
                   >
-                    Agendar igual las demás fechas
+                    {porCantidad
+                      ? `Saltar esas fechas y completar las ${cantidad} sesiones`
+                      : 'Agendar igual las demás fechas'}
                   </button>
                 )}
               </>

@@ -8,7 +8,7 @@ import {
 } from '@ciep/shared';
 import { useCallback, useEffect, useState } from 'react';
 import { api, ErrorDeApi } from '../../../shared/api/cliente';
-import { Alerta, Cargando } from '../../../shared/ui/componentes';
+import { Alerta, Cargando, Paginacion } from '../../../shared/ui/componentes';
 
 interface AccionCatalogo {
   codigo: string;
@@ -242,26 +242,7 @@ export function AuditoriaPage() {
               </tbody>
             </table>
           </div>
-          <div className="paginacion">
-            <span>
-              {datos.total} {datos.total === 1 ? 'evento' : 'eventos'}
-            </span>
-            <button
-              className="boton"
-              disabled={pagina <= 1}
-              onClick={() => setPagina((p) => p - 1)}
-            >
-              Anterior
-            </button>
-            <span>Página {datos.pagina}</span>
-            <button
-              className="boton"
-              disabled={datos.pagina * datos.porPagina >= datos.total}
-              onClick={() => setPagina((p) => p + 1)}
-            >
-              Siguiente
-            </button>
-          </div>
+          <Paginacion datos={datos} nombres={['evento', 'eventos']} alCambiar={setPagina} />
         </>
       )}
     </>

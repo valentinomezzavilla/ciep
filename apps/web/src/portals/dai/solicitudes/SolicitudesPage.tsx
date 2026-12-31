@@ -19,7 +19,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api, ErrorDeApi } from '../../../shared/api/cliente';
 import { useAuth } from '../../../shared/auth/AuthContext';
-import { Alerta, Campo, Cargando } from '../../../shared/ui/componentes';
+import { Alerta, Campo, Cargando, Paginacion } from '../../../shared/ui/componentes';
 import { Dialogo } from '../../../shared/ui/Dialogo';
 import {
   EditorFranjas,
@@ -200,15 +200,12 @@ export function SolicitudesPage() {
                       <th>Recibida</th>
                       <th>Franjas pedidas</th>
                       <th>Estado</th>
-                      <th>
-                        <span className="solo-lectores">Acciones</span>
-                      </th>
                     </tr>
                   </thead>
                   <tbody>
                     {lista.items.length === 0 && (
                       <tr>
-                        <td colSpan={7} className="vacio">
+                        <td colSpan={6} className="vacio">
                           No hay solicitudes.
                         </td>
                       </tr>
@@ -219,40 +216,24 @@ export function SolicitudesPage() {
                           <Prioridad valor={s.prioridad} />
                         </td>
                         <td>
-                          {s.paciente.apellido}, {s.paciente.nombre}
+                          <Link to={`/dai/solicitudes/${s.id}`}>
+                            {s.paciente.apellido}, {s.paciente.nombre}
+                          </Link>
                         </td>
                         <td>{s.institucion.nombre}</td>
                         <td>{fechaCorta(s.recibidaEl)}</td>
                         <td>{textoFranjas(s.franjas)}</td>
                         <td>{ETIQUETA_ESTADO_SOLICITUD[s.estado]}</td>
-                        <td className="acciones">
-                          <Link to={`/dai/solicitudes/${s.id}`}>Ver</Link>
-                        </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
-              <div className="paginacion">
-                <span>
-                  {lista.total} {lista.total === 1 ? 'solicitud' : 'solicitudes'}
-                </span>
-                <button
-                  className="boton"
-                  disabled={pagina <= 1}
-                  onClick={() => setPagina((p) => p - 1)}
-                >
-                  Anterior
-                </button>
-                <span>Página {lista.pagina}</span>
-                <button
-                  className="boton"
-                  disabled={lista.pagina * lista.porPagina >= lista.total}
-                  onClick={() => setPagina((p) => p + 1)}
-                >
-                  Siguiente
-                </button>
-              </div>
+              <Paginacion
+                datos={lista}
+                nombres={['solicitud', 'solicitudes']}
+                alCambiar={setPagina}
+              />
             </>
           )}
         </>

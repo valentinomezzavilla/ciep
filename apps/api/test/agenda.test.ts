@@ -510,6 +510,48 @@ describe('RF-41, RN-06 · series recurrentes', () => {
     expect(omitiendo.body.omitidos).toHaveLength(1);
   });
 
+  it('RF-41: una serie por cantidad crea esas sesiones y guarda la fecha de la última', async () => {
+    const r = await crear(recep, { recurrencia: { frecuenciaSemanas: 2, cantidad: 3 } });
+    expect(r.status).toBe(201);
+    expect(r.body.ids).toHaveLength(3);
+    const ultimo = (await recep.get(`/api/v1/turnos/${r.body.ids[2]}`)).body;
+    expect(ultimo.fecha).toBe(lunes(4));
+    expect(ultimo.serie).toEqual({ frecuenciaSemanas: 2, fechaFin: lunes(4) });
+  });
+
+  it('RF-41: por cantidad, omitir una fecha ocupada extiende la serie hasta completarla', async () => {
+    await crear(recep, { fecha: lunes(1), pacienteIds: [paciente2] });
+    const recurrencia = { frecuenciaSemanas: 1, cantidad: 3 };
+    const frenada = await crear(recep, { recurrencia });
+    expect(frenada.status).toBe(409);
+    expect(frenada.body.error.extra.conflictos).toHaveLength(1);
+    const r = await crear(recep, { recurrencia, omitirConflictos: true });
+    expect(r.status).toBe(201);
+    expect(r.body.omitidos).toHaveLength(1);
+    const lista = await recep.get(
+      `/api/v1/turnos?desde=${lunes()}&hasta=${lunes(5)}&pacienteId=${paciente}`,
+    );
+    expect(lista.body.map((t: { fecha: string }) => t.fecha)).toEqual([
+      lunes(),
+      lunes(2),
+      lunes(3),
+    ]);
+  });
+
+  it('RF-41: la serie lleva fecha de fin o cantidad, no las dos, y dura hasta un año', async () => {
+    for (const fin of [
+      {},
+      { cantidad: 3, hasta: lunes(3) },
+      { cantidad: 1 },
+      { cantidad: 2.5 },
+      { cantidad: 54 },
+      { frecuenciaSemanas: 4, cantidad: 15 },
+    ])
+      expect((await crear(recep, { recurrencia: { frecuenciaSemanas: 1, ...fin } })).status).toBe(
+        400,
+      );
+  });
+
   it('RN-06: editar una ocurrencia no toca el resto; "esta y las siguientes" sí', async () => {
     const r = await crear(recep, { recurrencia: { frecuenciaSemanas: 1, hasta: lunes(3) } });
     const [primero, segundo, tercero, cuarto] = r.body.ids as string[];

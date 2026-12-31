@@ -5,7 +5,6 @@ import {
   PORTALES,
   RECURSOS,
   enCordoba,
-  formatearFechaHora,
   hoyCordoba,
   type AdmisionResumen,
   type AlertaResumen,
@@ -18,7 +17,7 @@ import { api } from '../../shared/api/cliente';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { Cargando } from '../../shared/ui/componentes';
 import { describirValor } from './alertas/AlertasPage';
-import { nombrePersona, pacientesDe } from './agenda/comun';
+import { nombrePersona, pacientesDe, textoDia } from './agenda/comun';
 import { TarjetaAviso } from './comunicacion/AvisosPage';
 
 /** Carga una lista del panel; si falla, la tarjeta se oculta (el resto del panel sigue). */
@@ -183,8 +182,8 @@ export function Inicio() {
   const verAdmisiones = puede(PORTALES.CENTRO, RECURSOS.ADMISIONES, 'ver');
   return (
     <>
-      <h1>Bienvenido/a, {sesion?.usuario.nombre}</h1>
-      <p className="sub">Sesión iniciada · {formatearFechaHora(new Date())} (hora de Córdoba)</p>
+      <h1>Hola, {sesion?.usuario.nombre}</h1>
+      <p className="sub fecha-hoy">{textoDia(hoy)}</p>
       {(verAgenda || verAlertas || verAdmisiones) && (
         <div className="panel-rol">
           {verAgenda && <TurnosDeHoy hoy={hoy} />}

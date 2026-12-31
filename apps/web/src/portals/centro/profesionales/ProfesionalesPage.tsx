@@ -15,7 +15,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { api, ErrorDeApi } from '../../../shared/api/cliente';
 import { useAuth } from '../../../shared/auth/AuthContext';
-import { Alerta, Campo, Cargando } from '../../../shared/ui/componentes';
+import { Alerta, Campo, Cargando, Paginacion } from '../../../shared/ui/componentes';
 import {
   CamposPersona,
   normalizarForm,
@@ -147,15 +147,12 @@ export function ProfesionalesPage() {
                   <th>Tipo</th>
                   <th>Especialidades</th>
                   <th>Estado</th>
-                  <th>
-                    <span className="solo-lectores">Acciones</span>
-                  </th>
                 </tr>
               </thead>
               <tbody>
                 {datos.items.length === 0 && (
                   <tr>
-                    <td colSpan={5} className="vacio">
+                    <td colSpan={4} className="vacio">
                       No hay profesionales que coincidan con la búsqueda.
                     </td>
                   </tr>
@@ -163,39 +160,23 @@ export function ProfesionalesPage() {
                 {datos.items.map((p) => (
                   <tr key={p.id} className={p.estado === 'ACTIVO' ? undefined : 'fila-archivada'}>
                     <td>
-                      {p.apellido}, {p.nombre}
+                      <Link to={`/centro/profesionales/${p.id}`}>
+                        {p.apellido}, {p.nombre}
+                      </Link>
                     </td>
                     <td>{ETIQUETA_TIPO_PROFESIONAL[p.tipo]}</td>
                     <td>{p.especialidades.map((e) => e.nombre).join(', ') || '—'}</td>
                     <td>{p.estado === 'ACTIVO' ? 'Activo' : 'Inactivo'}</td>
-                    <td className="acciones">
-                      <Link to={`/centro/profesionales/${p.id}`}>Ver ficha</Link>
-                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <div className="paginacion">
-            <span>
-              {datos.total} {datos.total === 1 ? 'profesional' : 'profesionales'}
-            </span>
-            <button
-              className="boton"
-              disabled={pagina <= 1}
-              onClick={() => setPagina((p) => p - 1)}
-            >
-              Anterior
-            </button>
-            <span>Página {datos.pagina}</span>
-            <button
-              className="boton"
-              disabled={datos.pagina * datos.porPagina >= datos.total}
-              onClick={() => setPagina((p) => p + 1)}
-            >
-              Siguiente
-            </button>
-          </div>
+          <Paginacion
+            datos={datos}
+            nombres={['profesional', 'profesionales']}
+            alCambiar={setPagina}
+          />
         </>
       )}
       {nuevo && (

@@ -59,7 +59,7 @@ export function Alerta({
   tipo = 'error',
   children,
 }: {
-  tipo?: 'error' | 'ok' | 'info';
+  tipo?: 'error' | 'ok' | 'info' | 'aviso';
   children: ReactNode;
 }) {
   return (
@@ -80,6 +80,44 @@ export function Cargando({ texto = 'Cargando…' }: { texto?: string }) {
       </span>
       {texto}
     </p>
+  );
+}
+
+/** Total del listado y, solo si hay más de una página, los botones para recorrerlas. */
+export function Paginacion({
+  datos,
+  nombres: [singular, plural],
+  alCambiar,
+}: {
+  datos: { total: number; pagina: number; porPagina: number };
+  nombres: [singular: string, plural: string];
+  alCambiar: (pagina: number) => void;
+}) {
+  const { total, pagina } = datos;
+  const paginas = Math.max(1, Math.ceil(total / datos.porPagina));
+  return (
+    <div className="paginacion">
+      <span>
+        {total} {total === 1 ? singular : plural}
+      </span>
+      {(paginas > 1 || pagina > 1) && (
+        <>
+          <button className="boton" disabled={pagina <= 1} onClick={() => alCambiar(pagina - 1)}>
+            Anterior
+          </button>
+          <span>
+            Página {pagina} de {paginas}
+          </span>
+          <button
+            className="boton"
+            disabled={pagina >= paginas}
+            onClick={() => alCambiar(pagina + 1)}
+          >
+            Siguiente
+          </button>
+        </>
+      )}
+    </div>
   );
 }
 

@@ -122,9 +122,7 @@ export function DialogoDai({
             soloContacto={soloContacto}
           />
           {!veDomicilio && (
-            <p className="ayuda">
-              El domicilio exacto solo lo ve quien tiene ese permiso (RN-D15).
-            </p>
+            <p className="ayuda">El domicilio exacto solo lo ve quien tiene ese permiso.</p>
           )}
           {!soloContacto && (
             <>

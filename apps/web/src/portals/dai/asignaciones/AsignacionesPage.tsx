@@ -8,7 +8,7 @@ import {
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../../../shared/api/cliente';
-import { Alerta, Cargando } from '../../../shared/ui/componentes';
+import { Alerta, Cargando, Paginacion } from '../../../shared/ui/componentes';
 import { fechaCorta, horas, mensajeDe } from './comunes';
 
 export function EtiquetaAsignacion({ estado }: { estado: EstadoAsignacion }) {
@@ -78,15 +78,12 @@ export function AsignacionesPage() {
                   <th>Período</th>
                   <th>Semana</th>
                   <th>Estado</th>
-                  <th>
-                    <span className="solo-lectores">Acciones</span>
-                  </th>
                 </tr>
               </thead>
               <tbody>
                 {datos.items.length === 0 && (
                   <tr>
-                    <td colSpan={7} className="vacio">
+                    <td colSpan={6} className="vacio">
                       No hay asignaciones.
                     </td>
                   </tr>
@@ -94,7 +91,9 @@ export function AsignacionesPage() {
                 {datos.items.map((a) => (
                   <tr key={a.id}>
                     <td>
-                      {a.paciente.apellido}, {a.paciente.nombre}
+                      <Link to={`/dai/asignaciones/${a.id}`}>
+                        {a.paciente.apellido}, {a.paciente.nombre}
+                      </Link>
                     </td>
                     <td>{a.institucion.nombre}</td>
                     <td>
@@ -108,34 +107,16 @@ export function AsignacionesPage() {
                     <td>
                       <EtiquetaAsignacion estado={a.estado} />
                     </td>
-                    <td className="acciones">
-                      <Link to={`/dai/asignaciones/${a.id}`}>Ver</Link>
-                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <div className="paginacion">
-            <span>
-              {datos.total} {datos.total === 1 ? 'asignación' : 'asignaciones'}
-            </span>
-            <button
-              className="boton"
-              disabled={pagina <= 1}
-              onClick={() => setPagina((p) => p - 1)}
-            >
-              Anterior
-            </button>
-            <span>Página {datos.pagina}</span>
-            <button
-              className="boton"
-              disabled={datos.pagina * datos.porPagina >= datos.total}
-              onClick={() => setPagina((p) => p + 1)}
-            >
-              Siguiente
-            </button>
-          </div>
+          <Paginacion
+            datos={datos}
+            nombres={['asignación', 'asignaciones']}
+            alCambiar={setPagina}
+          />
         </>
       )}
     </>

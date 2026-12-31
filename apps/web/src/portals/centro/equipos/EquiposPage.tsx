@@ -244,7 +244,7 @@ export function EquipoPage() {
           {e.nombre}
           {!activo && <span className="estado estado-inactivo"> Archivado</span>}
         </h1>
-        <div className="acciones-fila">
+        <div className="acciones-inicio">
           {activo && e.soyIntegrante && puede(PORTALES.CENTRO, RECURSOS.MENSAJES, 'ver') && (
             <button className="boton secundario" onClick={() => void escribir()}>
               Mensajes del equipo
@@ -256,12 +256,12 @@ export function EquipoPage() {
             </button>
           )}
           {e.puede.editarJerarquia && (
-            <button className="boton primario" onClick={() => setDialogo('editar')}>
+            <button className="boton" onClick={() => setDialogo('editar')}>
               {e.puede.editarTodo ? 'Editar equipo' : 'Editar jerarquía'}
             </button>
           )}
           {e.puede.archivar && (
-            <button className="boton peligro" onClick={() => setDialogo('archivar')}>
+            <button className="boton" onClick={() => setDialogo('archivar')}>
               Archivar
             </button>
           )}

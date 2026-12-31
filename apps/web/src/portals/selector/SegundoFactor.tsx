@@ -124,7 +124,7 @@ function Enrolar({ alSalir }: { alSalir: () => void }) {
   if (respaldo) {
     return (
       <TarjetaCentrada titulo="Guardá tus códigos de respaldo">
-        <Alerta tipo="info">
+        <Alerta tipo="aviso">
           Cada código sirve una sola vez si perdés el acceso a tu app. Se muestran ahora y no van a
           volver a mostrarse: guardalos en un lugar seguro.
         </Alerta>

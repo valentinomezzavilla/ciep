@@ -280,7 +280,7 @@ function DialogoRol({ rol, catalogo, soloLectura, alCerrar, alGuardado }: PropsD
           acceso.
         </p>
         {tocoClinico && (
-          <Alerta tipo="info">
+          <Alerta tipo="aviso">
             Estás cambiando permisos sobre contenido clínico. El cambio queda registrado en la
             auditoría.
           </Alerta>
@@ -310,7 +310,7 @@ function DialogoRol({ rol, catalogo, soloLectura, alCerrar, alGuardado }: PropsD
                   <tr className={r.clinico ? 'fila-clinica' : undefined}>
                     <th scope="row">
                       {r.etiqueta}
-                      {r.clinico && <em className="etiqueta"> clínico</em>}
+                      {r.clinico && <em className="etiqueta etiqueta-advertencia"> clínico</em>}
                     </th>
                     {ACCIONES.map((a) => (
                       <td key={a}>

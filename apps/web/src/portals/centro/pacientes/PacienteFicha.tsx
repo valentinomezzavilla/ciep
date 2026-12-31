@@ -125,7 +125,7 @@ export function PacienteFicha() {
         </Alerta>
       )}
       {p.esMenor && !p.tieneResponsableLegalVigente && !p.archivado && (
-        <Alerta tipo="info">
+        <Alerta tipo="aviso">
           Es menor de edad y todavía no tiene un responsable legal vigente. Se necesita para
           completar el ingreso.
         </Alerta>
@@ -433,7 +433,7 @@ function DialogoVinculo({
             </button>
           </div>
           {existentes && (
-            <Alerta tipo="info">
+            <Alerta tipo="aviso">
               <strong>Ya hay una persona con ese documento.</strong> Usala en lugar de cargarla de
               nuevo:
               <ul className="lista-simple">
