@@ -431,17 +431,22 @@ label.casilla {
   gap: 0.25rem;
   flex: 1;
 }
-.barra nav a {
+.barra nav > :is(a, button) {
   text-decoration: none;
+  font: inherit;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  min-height: 0;
   color: var(--texto);
   font-weight: 500;
   padding: 0.4rem 0.75rem;
   border-radius: var(--radio);
 }
-.barra nav a:hover {
+.barra nav > :is(a, button):hover {
   background: var(--superficie-2);
 }
-.barra nav a.active {
+.barra nav > .active {
   background: var(--violeta-tinte);
   color: var(--violeta-oscuro);
   font-weight: 650;
@@ -941,8 +946,7 @@ td button:not(.enlace) {
     min-height: 2.75rem;
   }
   .enlace,
-  .barra nav a,
-  .barra-usuario > a {
+  .barra nav > :is(a, button) {
     display: inline-flex;
     align-items: center;
     min-height: 2.75rem;
@@ -987,24 +991,131 @@ td button:not(.enlace) {
   z-index: 20;
   padding-inline: 1.5rem;
 }
-.barra-usuario > a,
-.barra-usuario .enlace {
-  color: var(--violeta);
+.cuenta {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 2.5rem;
+  padding: 0.2rem 0.5rem 0.2rem 0.25rem;
+  font: inherit;
+  color: var(--texto);
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
 }
-.barra-usuario > span {
-  max-width: 12rem;
+.cuenta:hover {
+  background: var(--superficie-2);
+}
+.iniciales {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  background: var(--violeta-tinte);
+  color: var(--violeta-oscuro);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.cuenta-datos,
+.menu-cuenta {
+  display: grid;
+  line-height: 1.25;
+}
+.cuenta-datos > * {
+  max-width: 11rem;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.barra-usuario > a {
-  padding: 0.35rem 0.6rem;
-  border-radius: var(--radio);
+.cuenta-datos strong {
   font-weight: 600;
-  text-decoration: none;
 }
-.barra-usuario > a:hover {
+.cuenta-datos small,
+.menu-cuenta small {
+  color: var(--suave);
+  font-size: 0.8rem;
+}
+.flecha {
+  flex: none;
+  color: var(--suave);
+  transition: transform 150ms ease-out;
+}
+.barra nav .flecha {
+  margin-left: 0.35rem;
+}
+.barra button:has(+ .menu:popover-open) .flecha {
+  transform: rotate(180deg);
+}
+
+/* Menús de la barra: van en la capa superior del navegador; Barra.tsx mide dónde abren. */
+.menu {
+  --menu-ancho: min(15rem, calc(100vw - 2rem));
+  position: fixed;
+  inset: auto;
+  top: calc(var(--menu-y) + 0.4rem);
+  left: min(var(--menu-x), calc(100vw - var(--menu-ancho) - 1rem));
+  width: var(--menu-ancho);
+  max-height: calc(100dvh - var(--menu-y) - 1.4rem);
+  overflow-y: auto;
+  margin: 0;
+  padding: 0.4rem;
+  color: var(--texto);
+  background: var(--blanco);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-grande);
+  box-shadow: var(--sombra);
+}
+.menu:popover-open {
+  display: grid;
+  animation: aparecer 160ms var(--salida) both;
+}
+.menu :is(a, button) {
+  display: flex;
+  align-items: center;
+  min-height: 2.25rem;
+  padding: 0.4rem 0.7rem;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--texto);
+  text-align: left;
+  text-decoration: none;
+  background: none;
+  border: 0;
+  border-radius: var(--radio);
+  cursor: pointer;
+}
+.menu :is(a, button):hover {
+  background: var(--superficie-2);
+}
+.menu a.active {
   background: var(--violeta-tinte);
+  color: var(--violeta-oscuro);
+  font-weight: 650;
+}
+@media (pointer: coarse) {
+  .menu :is(a, button) {
+    min-height: 2.75rem;
+  }
+}
+/* El nombre ya está en el botón; en el celular el botón muestra solo las iniciales. */
+.menu-cuenta {
+  display: none;
+  margin: 0;
+  padding: 0.4rem 0.7rem 0.6rem;
+}
+/* Navegadores sin popover (iOS 16 y anteriores): las opciones quedan a la vista, como antes. */
+@supports not selector(:popover-open) {
+  .menu {
+    display: contents;
+  }
+  .barra button:has(+ .menu) {
+    display: none;
+  }
 }
 th,
 td {
@@ -1229,13 +1340,13 @@ textarea[aria-invalid='true']:focus-visible {
     transform 340ms var(--salida),
     width 340ms var(--salida);
 }
-.barra nav a {
+.barra nav > :is(a, button) {
   position: relative;
 }
-.barra nav a.active {
+.barra nav > .active {
   background: transparent;
 }
-.barra nav a {
+.barra nav > :is(a, button) {
   transition: color 200ms ease-out;
 }
 .pestanas button {
@@ -1376,24 +1487,24 @@ textarea[aria-invalid='true']:focus-visible {
   flex-wrap: wrap;
   max-width: 100%;
 }
-.barra nav a {
+.barra nav > :is(a, button) {
   white-space: nowrap;
   font-size: 0.9rem;
+  line-height: 1.3;
   padding-inline: 0.5rem;
 }
 .barra nav {
+  align-items: center;
   gap: 0.1rem;
 }
 .barra-usuario {
   margin-left: auto;
 }
-/* Con muchas opciones (Dirección, Administrador), el menú va entero en su renglón, debajo de la marca y el usuario. */
-@media (max-width: 110rem) {
-  .barra:has(nav a:nth-child(9)) nav {
-    order: 3;
-  }
-}
 @media (max-width: 79rem) {
+  /* La fila se desplaza y recorta lo que sobresale: el anillo de foco va hacia adentro. */
+  .barra nav > :focus-visible {
+    outline-offset: -3px;
+  }
   .barra nav {
     order: 3;
     flex-basis: 100%;
@@ -1425,9 +1536,16 @@ textarea[aria-invalid='true']:focus-visible {
   .barra-usuario {
     gap: 0;
   }
-  .barra-usuario > span,
-  .solo-ancho {
+  .cuenta-datos {
     display: none;
+  }
+  .menu-cuenta {
+    display: grid;
+  }
+  /* La barra se va con la página: el menú también. */
+  .menu {
+    position: absolute;
+    top: calc(var(--menu-y) + var(--menu-scroll) + 0.4rem);
   }
   .contenido {
     padding-inline: 1rem;

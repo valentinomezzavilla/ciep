@@ -48,7 +48,7 @@ export function useMarco(pathname: string, portal: string, listo: boolean) {
     const el = nav.current;
     if (!el) return;
     const mover = () => {
-      const activo = el.querySelector<HTMLElement>('a.active');
+      const activo = el.querySelector<HTMLElement>(':scope > .active');
       el.style.setProperty('--x', `${activo?.offsetLeft ?? 0}px`);
       el.style.setProperty('--ancho', `${activo?.offsetWidth ?? 0}px`);
       el.style.setProperty('--y', `${activo?.offsetTop ?? 0}px`);
