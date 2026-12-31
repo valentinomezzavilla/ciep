@@ -484,3 +484,13 @@ Pedido del usuario ("fix de todo") sobre la auditoría técnica del frontend. No
 - **Descarga por partes:** las pantallas del Centro van en un archivo aparte (`RutasCentro`). El portal DAI queda en el principal a propósito: es el que tiene que abrir sin señal (D-058) y el service worker solo precarga lo que nombra `index.html`.
 - **Pestañas:** son botones con `aria-pressed`, no pestañas ARIA: filtran la misma vista. Alternativa descartada: el patrón completo de pestañas con flechas, más código para el mismo resultado.
 - **Confirmaciones:** `DialogoConfirmar` reemplaza los cuadros del navegador, con el motivo obligatorio donde ya lo era.
+
+### D-063 · Barra de navegación reorganizada (2026-12-31)
+
+Pedido del usuario: "quiero que el header quede mejor organizado". No cambia permisos, rutas ni la API.
+
+- **Qué se ve:** en el Centro quedan a la vista Inicio, Agenda, Pacientes, Admisiones, Alertas y Mensajes. **Gestión** reúne Reportes, Equipos, Profesionales, Consultorios y Financiadores; **Sistema**, Usuarios, Roles, Configuración y Auditoría. Si a un rol le queda una sola opción en un menú, se muestra como enlace directo.
+- **Cuenta:** nombre, rol, "Cambiar de portal" y "Salir" van en un menú. En el celular el botón muestra las iniciales (sigue sin mostrar el nombre, D-062).
+- **DAI:** sus opciones entran en un renglón, sin agrupar.
+- **Cómo:** un solo componente para los dos portales (`shared/ui/Barra.tsx`) y el `popover` del navegador, sin dependencias. Sin soporte (iOS 16 o anterior), las opciones quedan todas a la vista.
+- **Alternativa descartada:** menú lateral; ocupa ancho en la agenda y cambia más de lo pedido.

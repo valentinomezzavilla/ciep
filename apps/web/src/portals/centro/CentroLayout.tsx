@@ -1,15 +1,16 @@
 import { PORTALES, RECURSOS } from '@ciep/shared';
 import { useEffect, useState } from 'react';
-import { Link, NavLink, Navigate, Outlet, useLocation } from 'react-router-dom';
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { api } from '../../shared/api/cliente';
 import { useAuth } from '../../shared/auth/AuthContext';
+import { Barra, type EnlaceBarra } from '../../shared/ui/Barra';
 import { Cargando } from '../../shared/ui/componentes';
 import { useMarco } from '../../shared/ui/useMarco';
-import { Campanita, MensajesSinLeer } from './notificaciones/NotificacionesPage';
+import { MensajesSinLeer } from './notificaciones/NotificacionesPage';
 
 /** Marco del portal CENTRO CIEP. Confirma con el servidor que el usuario puede ingresar (RN-21). */
 export function CentroLayout() {
-  const { sesion, portal, puede, cerrarSesion } = useAuth();
+  const { portal, puede, cerrarSesion } = useAuth();
   const { pathname } = useLocation();
   const [verificado, setVerificado] = useState<'pendiente' | 'ok' | 'denegado'>('pendiente');
   const { nav, main, titulo } = useMarco(pathname, 'CENTRO', verificado === 'ok');
@@ -24,87 +25,62 @@ export function CentroLayout() {
     return <Navigate to="/portales" replace />;
   if (verificado === 'pendiente') return <Cargando />;
 
-  const rol = portal(PORTALES.CENTRO)!.rol.nombre;
+  const ve = (...recursos: string[]) => recursos.some((r) => puede(PORTALES.CENTRO, r, 'ver'));
+  const enlaces: EnlaceBarra[] = [
+    { a: '/centro/agenda', texto: 'Agenda', ver: ve(RECURSOS.AGENDA) },
+    { a: '/centro/pacientes', texto: 'Pacientes', ver: ve(RECURSOS.PACIENTES) },
+    { a: '/centro/admisiones', texto: 'Admisiones', ver: ve('admisiones') },
+    { a: '/centro/alertas', texto: 'Alertas', ver: ve(RECURSOS.ALERTAS, RECURSOS.REGLAS_ALERTA) },
+    {
+      a: '/centro/mensajes',
+      texto: 'Mensajes',
+      ver: ve(RECURSOS.MENSAJES),
+      tambien: '/centro/avisos',
+      extra: <MensajesSinLeer />,
+    },
+    { a: '/centro/reportes', texto: 'Reportes', ver: ve(RECURSOS.REPORTES), grupo: 'Gestión' },
+    { a: '/centro/equipos', texto: 'Equipos', ver: ve(RECURSOS.EQUIPOS), grupo: 'Gestión' },
+    {
+      a: '/centro/profesionales',
+      texto: 'Profesionales',
+      ver: ve(RECURSOS.PROFESIONALES, RECURSOS.PROFESIONALES_DATOS_BASICOS),
+      grupo: 'Gestión',
+    },
+    {
+      a: '/centro/consultorios',
+      texto: 'Consultorios',
+      ver: ve(RECURSOS.CONSULTORIOS),
+      grupo: 'Gestión',
+    },
+    {
+      a: '/centro/financiadores',
+      texto: 'Financiadores',
+      ver: ve(RECURSOS.FINANCIADORES),
+      grupo: 'Gestión',
+    },
+    { a: '/centro/usuarios', texto: 'Usuarios', ver: ve(RECURSOS.USUARIOS), grupo: 'Sistema' },
+    { a: '/centro/roles', texto: 'Roles', ver: ve(RECURSOS.USUARIOS), grupo: 'Sistema' },
+    {
+      a: '/centro/configuracion',
+      texto: 'Configuración',
+      ver: ve(RECURSOS.CONFIGURACION),
+      grupo: 'Sistema',
+    },
+    { a: '/centro/auditoria', texto: 'Auditoría', ver: ve(RECURSOS.AUDITORIA), grupo: 'Sistema' },
+  ];
   return (
     <div className="app">
       <a className="saltar" href="#contenido">
         Saltar al contenido
       </a>
-      <header className="barra">
-        <Link to="/centro" className="marca-barra">
-          <img src="/marca-ciep.png" alt="" />
-          CIEP <span>CENTRO</span>
-        </Link>
-        <nav aria-label="Principal" ref={nav}>
-          <NavLink to="/centro" end>
-            Inicio
-          </NavLink>
-          {puede(PORTALES.CENTRO, RECURSOS.AGENDA, 'ver') && (
-            <NavLink to="/centro/agenda">Agenda</NavLink>
-          )}
-          {puede(PORTALES.CENTRO, 'admisiones', 'ver') && (
-            <NavLink to="/centro/admisiones">Admisiones</NavLink>
-          )}
-          {puede(PORTALES.CENTRO, RECURSOS.PACIENTES, 'ver') && (
-            <NavLink to="/centro/pacientes">Pacientes</NavLink>
-          )}
-          {(puede(PORTALES.CENTRO, RECURSOS.ALERTAS, 'ver') ||
-            puede(PORTALES.CENTRO, RECURSOS.REGLAS_ALERTA, 'ver')) && (
-            <NavLink to="/centro/alertas">Alertas</NavLink>
-          )}
-          {puede(PORTALES.CENTRO, RECURSOS.MENSAJES, 'ver') && (
-            <NavLink
-              to="/centro/mensajes"
-              className={({ isActive }) =>
-                isActive || pathname.startsWith('/centro/avisos') ? 'active' : undefined
-              }
-            >
-              Mensajes
-              <MensajesSinLeer />
-            </NavLink>
-          )}
-          {puede(PORTALES.CENTRO, RECURSOS.EQUIPOS, 'ver') && (
-            <NavLink to="/centro/equipos">Equipos</NavLink>
-          )}
-          {puede(PORTALES.CENTRO, RECURSOS.REPORTES, 'ver') && (
-            <NavLink to="/centro/reportes">Reportes</NavLink>
-          )}
-          {(puede(PORTALES.CENTRO, RECURSOS.PROFESIONALES, 'ver') ||
-            puede(PORTALES.CENTRO, RECURSOS.PROFESIONALES_DATOS_BASICOS, 'ver')) && (
-            <NavLink to="/centro/profesionales">Profesionales</NavLink>
-          )}
-          {puede(PORTALES.CENTRO, RECURSOS.CONSULTORIOS, 'ver') && (
-            <NavLink to="/centro/consultorios">Consultorios</NavLink>
-          )}
-          {puede(PORTALES.CENTRO, RECURSOS.FINANCIADORES, 'ver') && (
-            <NavLink to="/centro/financiadores">Financiadores</NavLink>
-          )}
-          {puede(PORTALES.CENTRO, RECURSOS.USUARIOS, 'ver') && (
-            <NavLink to="/centro/usuarios">Usuarios</NavLink>
-          )}
-          {puede(PORTALES.CENTRO, RECURSOS.USUARIOS, 'ver') && (
-            <NavLink to="/centro/roles">Roles</NavLink>
-          )}
-          {puede(PORTALES.CENTRO, RECURSOS.CONFIGURACION, 'ver') && (
-            <NavLink to="/centro/configuracion">Configuración</NavLink>
-          )}
-          {puede(PORTALES.CENTRO, RECURSOS.AUDITORIA, 'ver') && (
-            <NavLink to="/centro/auditoria">Auditoría</NavLink>
-          )}
-        </nav>
-        <div className="barra-usuario">
-          <Campanita />
-          <span>
-            {sesion?.usuario.nombre} {sesion?.usuario.apellido} · {rol}
-          </span>
-          <Link to="/portales" aria-label="Cambiar de portal">
-            Cambiar<span className="solo-ancho"> de portal</span>
-          </Link>
-          <button className="enlace" onClick={() => void cerrarSesion()}>
-            Salir
-          </button>
-        </div>
-      </header>
+      <Barra
+        portal="CENTRO"
+        inicio="/centro"
+        rol={portal(PORTALES.CENTRO)!.rol.nombre}
+        enlaces={enlaces}
+        nav={nav}
+        alSalir={() => void cerrarSesion()}
+      />
       <main
         id="contenido"
         className="contenido"

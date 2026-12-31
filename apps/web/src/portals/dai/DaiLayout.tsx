@@ -1,6 +1,6 @@
 import { PORTALES, RECURSOS } from '@ciep/shared';
 import { useEffect, useState } from 'react';
-import { Link, NavLink, Navigate, Outlet, useLocation } from 'react-router-dom';
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { api } from '../../shared/api/cliente';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { prepararCola } from '../../shared/sin-conexion/cola';
@@ -8,10 +8,10 @@ import {
   sincronizarPendientes,
   useColaSinConexion,
 } from '../../shared/sin-conexion/sincronizacion';
+import { Barra, type EnlaceBarra } from '../../shared/ui/Barra';
 import { Cargando } from '../../shared/ui/componentes';
 import { Dialogo } from '../../shared/ui/Dialogo';
 import { useMarco } from '../../shared/ui/useMarco';
-import { Campanita } from '../centro/notificaciones/NotificacionesPage';
 
 /**
  * Marco del portal DAI (Fase 2). Confirma con el servidor que el usuario puede ingresar (RN-21).
@@ -44,50 +44,35 @@ export function DaiLayout() {
     return <Navigate to="/portales" replace />;
   if (verificado === 'pendiente') return <Cargando />;
 
-  const p = (recurso: string, accion = 'ver') => puede(PORTALES.DAI, recurso, accion);
-  const rol = portal(PORTALES.DAI)!.rol.nombre;
+  const ve = (recurso: string) => puede(PORTALES.DAI, recurso, 'ver');
+  const enlaces: EnlaceBarra[] = [
+    {
+      a: '/dai/hoy',
+      texto: 'Hoy',
+      ver: alcance(PORTALES.DAI, RECURSOS.DAI_ACOMPANAMIENTOS, 'crear') === 'propio',
+    },
+    { a: '/dai/agenda', texto: 'Agenda', ver: ve(RECURSOS.DAI_ACOMPANAMIENTOS) },
+    { a: '/dai/pacientes', texto: 'Pacientes', ver: ve(RECURSOS.DAI_PACIENTES) },
+    { a: '/dai/solicitudes', texto: 'Solicitudes', ver: ve(RECURSOS.DAI_SOLICITUDES) },
+    { a: '/dai/asignaciones', texto: 'Asignaciones', ver: ve(RECURSOS.DAI_ASIGNACIONES) },
+    { a: '/dai/directorio', texto: 'Directorio', ver: ve(RECURSOS.DAI_DIRECTORIO) },
+    { a: '/dai/instituciones', texto: 'Instituciones', ver: ve(RECURSOS.INSTITUCIONES) },
+    { a: '/dai/mapa', texto: 'Mapa', ver: ve(RECURSOS.DAI_MAPA) },
+    { a: '/dai/zonas', texto: 'Zonas', ver: ve(RECURSOS.CONFIGURACION) },
+  ];
   return (
     <div className="app">
       <a className="saltar" href="#contenido">
         Saltar al contenido
       </a>
-      <header className="barra">
-        <Link to="/dai" className="marca-barra">
-          <img src="/marca-ciep.png" alt="" />
-          CIEP <span>DAI</span>
-        </Link>
-        <nav aria-label="Principal" ref={nav}>
-          <NavLink to="/dai" end>
-            Inicio
-          </NavLink>
-          {alcance(PORTALES.DAI, RECURSOS.DAI_ACOMPANAMIENTOS, 'crear') === 'propio' && (
-            <NavLink to="/dai/hoy">Hoy</NavLink>
-          )}
-          {p(RECURSOS.DAI_ACOMPANAMIENTOS) && <NavLink to="/dai/agenda">Agenda</NavLink>}
-          {p(RECURSOS.DAI_PACIENTES) && <NavLink to="/dai/pacientes">Pacientes</NavLink>}
-          {p(RECURSOS.DAI_SOLICITUDES) && <NavLink to="/dai/solicitudes">Solicitudes</NavLink>}
-          {p(RECURSOS.DAI_ASIGNACIONES) && <NavLink to="/dai/asignaciones">Asignaciones</NavLink>}
-          {p(RECURSOS.DAI_DIRECTORIO) && <NavLink to="/dai/directorio">Directorio</NavLink>}
-          {p(RECURSOS.INSTITUCIONES) && <NavLink to="/dai/instituciones">Instituciones</NavLink>}
-          {p(RECURSOS.DAI_MAPA) && <NavLink to="/dai/mapa">Mapa</NavLink>}
-          {p(RECURSOS.CONFIGURACION) && <NavLink to="/dai/zonas">Zonas</NavLink>}
-        </nav>
-        <div className="barra-usuario">
-          <Campanita destino="/dai/notificaciones" />
-          <span>
-            {sesion?.usuario.nombre} {sesion?.usuario.apellido} · {rol}
-          </span>
-          <Link to="/portales" aria-label="Cambiar de portal">
-            Cambiar<span className="solo-ancho"> de portal</span>
-          </Link>
-          <button
-            className="enlace"
-            onClick={() => (pendientes.length ? setConfirmarSalida(true) : void cerrarSesion())}
-          >
-            Salir
-          </button>
-        </div>
-      </header>
+      <Barra
+        portal="DAI"
+        inicio="/dai"
+        rol={portal(PORTALES.DAI)!.rol.nombre}
+        enlaces={enlaces}
+        nav={nav}
+        alSalir={() => (pendientes.length ? setConfirmarSalida(true) : void cerrarSesion())}
+      />
       {(!enLinea || pendientes.length > 0) && (
         <div className="aviso-sin-conexion" role="status">
           {!enLinea && <strong>Sin señal.</strong>}{' '}
